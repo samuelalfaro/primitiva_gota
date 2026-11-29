@@ -11,3 +11,7 @@ No toca la API. Compila junto a `../prototipo/Rejilla.java` (reutiliza `Rejilla.
 - Modelo de composición: sRGB frente a LINEAL difiere hasta 36 niveles (media 4,1 en los píxeles que cambian) y frente a OKLAB hasta 33 (media 2,7). Se nota en los solapes, no en las gotas sueltas.
 - Opacidad como canal propio (curva x³, centros casi transparentes y borde marcado): da el aro de pigmento acumulado sin tocar el croma.
 - No medido: coste (esta versión crea un objeto por aporte, solo vale para estudiar), ni Grafos con color en float (solo entran por el puente ARGB).
+
+## PruebaAcuarela (trazos curvos, Grafos y degradados)
+Ocho trazos (Grafos de cuatro nodos en cadena, ancho en el medio y fino en los extremos, con un tono por nodo: el degradado a lo largo del trazo sale de los colores de los nodos) sobre cuatro manchas de fondo (Gotas en float, lavado de croma y opacidad baja). Cada nodo lleva su función radial (`Nodo.radio(Degradado)`, que el Grafo ya admite) con croma PIGMENTO y opacidad que sube al borde (x³). Los Grafos entran por el puente ARGB (8 bits) y no hacen nudos en las uniones; las manchas usan el color en float. Resultado en `acuarela_oklab.png` (modelo OKLAB, N=3; unos 12 s a 720×720 en cualquiera de los tres modelos).
+Pendiente de la propuesta de funciones por nodo: sectores en nodos de grado ≥ 3 y color en float en el Grafo.
