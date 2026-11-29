@@ -37,8 +37,8 @@ public class PruebaAcuarela {
     static int hsb(double h, double s, double b) { return Color.HSBtoRGB((float) h, (float) s, (float) b) & 0xFFFFFF; }
 
     /** Un trazo: cadena de 4 nodos por una curva suave; el tono va de h0 a h1 a lo largo del trazo. */
-    static Grafo trazo(Random r, double altura, double h0, double h1) {
-        DoubleUnaryOperator cPig = x -> 0.35 + 0.65 * x * x, oBorde = x -> 0.25 + 0.75 * x * x * x;
+    static Grafo trazo(Random r, double altura, double h0, double h1, DoubleUnaryOperator cPig) {
+        DoubleUnaryOperator oBorde = x -> 0.25 + 0.75 * x * x * x;
         double x = 80 + r.nextDouble() * (W - 160), y = 80 + r.nextDouble() * (H - 160), ang = r.nextDouble() * 2 * Math.PI, giro = (r.nextDouble() - 0.5) * 1.3;
         double paso = 90 + r.nextDouble() * 50, a0 = 0.7 + 0.25 * r.nextDouble();
         double[] radios = { 6 + 3 * r.nextDouble(), 17 + 8 * r.nextDouble(), 15 + 8 * r.nextDouble(), 5 + 3 * r.nextDouble() };
@@ -64,13 +64,13 @@ public class PruebaAcuarela {
         return Aporte.gota(g, f, f, f, f, altura, Opciones.POR_DEFECTO);
     }
 
-    static BufferedImage pinta(RejillaF.Modelo modelo, Rejilla.Estadisticas[] st) {
+    static BufferedImage pinta(RejillaF.Modelo modelo, DoubleUnaryOperator croma, Rejilla.Estadisticas[] st) {
         Random r = new Random(2026);
         RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, modelo);
         Opciones op = Opciones.POR_DEFECTO;
         for (int i = 0; i < 4; i++) rj.aporta(mancha(r, i * 0.5, 0.05 + 0.25 * i));
         double[][] tonos = { { 0.58, 0.72 }, { 0.95, 0.08 }, { 0.30, 0.50 }, { 0.75, 0.90 }, { 0.10, 0.02 }, { 0.50, 0.62 }, { 0.88, 0.78 }, { 0.38, 0.20 } };
-        for (int i = 0; i < tonos.length; i++) rj.aporta(Aporte.de(trazo(r, 3 + i * 0.8 + r.nextDouble() * 0.3, tonos[i][0], tonos[i][1]), op));
+        for (int i = 0; i < tonos.length; i++) rj.aporta(Aporte.de(trazo(r, 3 + i * 0.8 + r.nextDouble() * 0.3, tonos[i][0], tonos[i][1], croma), op));
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         st[0] = rj.prensa(im);
@@ -80,11 +80,26 @@ public class PruebaAcuarela {
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : ".");
         dir.mkdirs();
-        for (RejillaF.Modelo m : RejillaF.Modelo.values()) {
+        // la opacidad (x³ hacia el borde) es la misma en los tres: solo cambia el croma del pigmento
+        DoubleUnaryOperator[] croma = { x -> 0.35 + 0.65 * x * x, x -> 1.0, x -> 1.5 - 0.5 * x * x };
+        String[] nom = { "croma menor en el centro (0,35 → 1)", "croma idéntica (1)", "croma mayor en el centro (1,5 → 1)" };
+        BufferedImage[] im = new BufferedImage[3];
+        for (int i = 0; i < 3; i++) {
             Rejilla.Estadisticas[] st = new Rejilla.Estadisticas[1];
-            BufferedImage im = pinta(m, st);
-            ImageIO.write(im, "png", new File(dir, "acuarela_" + m.name().toLowerCase() + ".png"));
-            System.out.printf("%s: %.1f s, aportes=%d, profundidad máxima=%d%n", m, st[0].nanos() / 1e9, st[0].aportes(), st[0].maxProfundidad());
+            im[i] = pinta(RejillaF.Modelo.OKLAB, croma[i], st);
+            ImageIO.write(im[i], "png", new File(dir, "acuarela_croma" + i + ".png"));
+            System.out.printf("%s: %.1f s%n", nom[i], st[0].nanos() / 1e9);
         }
+        int w = 480, h = 502;
+        BufferedImage m = new BufferedImage(3 * w, h, BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = m.createGraphics();
+        g.setColor(Color.WHITE); g.fillRect(0, 0, m.getWidth(), m.getHeight());
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        for (int i = 0; i < 3; i++) {
+            g.drawImage(im[i], i * w, 22, 480, 480, null);
+            g.setColor(Color.DARK_GRAY); g.drawString(nom[i], i * w + 8, 15);
+        }
+        g.dispose();
+        ImageIO.write(m, "png", new File(dir, "acuarela_croma_comparacion.png"));
     }
 }
