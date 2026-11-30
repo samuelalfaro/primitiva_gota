@@ -12,7 +12,11 @@ import java.util.stream.IntStream;
  * (sin premultiplicar en el aporte), se promedian las N×N muestras y solo en el prensado se recorta a sRGB de 8 bits.
  */
 public final class RejillaF {
-    public enum Modelo { SRGB, LINEAL, OKLAB }
+    public enum Modelo { SRGB, LINEAL, OKLAB,
+        /** Kubelka-Munk (dos flujos) por canal en RGB lineal: el color del aporte es su reflectancia a espesor infinito y la opacidad, su espesor (× {@link #XMAX}). */
+        KM }
+    /** Espesor máximo (con S = 1) que corresponde a opacidad 1 en el modelo KM. */
+    public static double XMAX = 2.5;
 
     private final int n, franja;
     private final Rejilla.Cobertura cobertura;
@@ -110,6 +114,25 @@ public final class RejillaF {
                             while (b2 >= 0 && f.alt[ord[b2]] > f.alt[e]) { ord[b2 + 1] = ord[b2]; b2--; }
                             ord[b2 + 1] = e;
                         }
+                        if (modelo == Modelo.KM) {
+                            int px = s / n;
+                            int d = datos[j * w + px];
+                            double[] R = { Oklab.lin(((d >> 16) & 255) / 255.0), Oklab.lin(((d >> 8) & 255) / 255.0), Oklab.lin((d & 255) / 255.0) };
+                            for (int a = 0; a < cnt; a++) {
+                                int e = ord[a];
+                                double X = f.op[e] * XMAX, cb = f.cb[e];
+                                double[] ci = { f.c0[e], f.c1[e], f.c2[e] };
+                                for (int ch = 0; ch < 3; ch++) {
+                                    double ri = Math.max(0.003, Math.min(0.997, ci[ch]));
+                                    double aa = 1 + (1 - ri) * (1 - ri) / (2 * ri), bb = Math.sqrt(aa * aa - 1);
+                                    double cth = 1 / Math.tanh(Math.max(1e-9, bb * X));
+                                    double rn = (1 - R[ch] * (aa - bb * cth)) / (aa - R[ch] + bb * cth);
+                                    R[ch] = cb * rn + (1 - cb) * R[ch];
+                                }
+                            }
+                            acc[px * 4] += 1; acc[px * 4 + 1] += R[0]; acc[px * 4 + 2] += R[1]; acc[px * 4 + 3] += R[2];
+                            continue;
+                        }
                         double pa = 0, p0 = 0, p1 = 0, p2 = 0;
                         for (int a = 0; a < cnt; a++) {
                             int e = ord[a];
@@ -123,6 +146,16 @@ public final class RejillaF {
                 }
                 final double k2 = n * n;
                 for (int i = 0; i < w; i++) {
+                    if (modelo == Modelo.KM) {
+                        if (acc[i * 4] <= 0) continue;
+                        int d = datos[j * w + i];
+                        double hit = acc[i * 4];
+                        double[] sus = { Oklab.lin(((d >> 16) & 255) / 255.0), Oklab.lin(((d >> 8) & 255) / 255.0), Oklab.lin((d & 255) / 255.0) };
+                        double[] c = new double[3];
+                        for (int ch = 0; ch < 3; ch++) c[ch] = Math.max(0, Math.min(1, Oklab.gam((acc[i * 4 + 1 + ch] + (k2 - hit) * sus[ch]) / k2)));
+                        datos[j * w + i] = 0xFF000000 | (int) Math.round(c[0] * 255) << 16 | (int) Math.round(c[1] * 255) << 8 | (int) Math.round(c[2] * 255);
+                        continue;
+                    }
                     double a = acc[i * 4] / k2;
                     if (a <= 0) continue;
                     double[] c = aSrgb(acc[i * 4 + 1] / k2 / a, acc[i * 4 + 2] / k2 / a, acc[i * 4 + 3] / k2 / a);
