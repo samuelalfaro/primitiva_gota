@@ -14,11 +14,19 @@ public record Aporte(double L, double a, double b, double opacidad, double cober
     /** Color de un punto de la geometría: pigmento (Oklab) y opacidad, sin cobertura ni altura. */
     public record Color(double L, double a, double b, double opacidad) {
         /** Espacio en el que se mezclan dos colores de una función (degradados): lineal en Oklab o en K/S (Kubelka-Munk). */
-        public enum Mezcla { OKLAB, KM }
+        public enum Mezcla { OKLAB, KM, ESPECTRAL }
         public static Mezcla MEZCLA = Mezcla.OKLAB;
 
         static Color mezcla(Color p, Color q, double t) {
             double op = p.opacidad + (q.opacidad - p.opacidad) * t;
+            if (MEZCLA == Mezcla.ESPECTRAL) {
+                double[] a = new double[3], b = new double[3], o = new double[3];
+                Oklab.aLineal(p.L, p.a, p.b, a); Oklab.aLineal(q.L, q.a, q.b, b);
+                for (int i = 0; i < 3; i++) { a[i] = Math.max(0, Math.min(1, a[i])); b[i] = Math.max(0, Math.min(1, b[i])); }
+                double[] m = Espectral.mezcla(a, b, 1 - t, t);
+                Oklab.desdeLineal(m[0], m[1], m[2], o);
+                return new Color(o[0], o[1], o[2], op);
+            }
             if (MEZCLA == Mezcla.KM) {
                 double[] a = new double[3], b = new double[3], o = new double[3], m = new double[3];
                 Oklab.aLineal(p.L, p.a, p.b, a); Oklab.aLineal(q.L, q.a, q.b, b);
