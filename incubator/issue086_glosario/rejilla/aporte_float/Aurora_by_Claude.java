@@ -18,7 +18,10 @@ import javax.imageio.ImageIO;
  * Cada pincelada es una gota: las cortinas de la aurora son gotas muy largas con los tiradores cruzados (curva en S extrema) y
  * vientre cargado, los rayos son trazos finos paralelos a la misma curva, las estrellas gotitas, los pinos un tronco y ramas de
  * una gota cada uno. El cielo es un lavado oscuro de opacidad pareja (guache); lo demás, técnica «acuarela» (croma constante y
- * opacidad que sube al borde). Las hojas de papel quedan como margen. Escribe aurora_by_claude.png.
+ * opacidad que sube al borde). Las hojas de papel quedan como margen.
+ * <p>
+ * Nota posterior (ver Muestrario_by_Claude): las cortinas salieron enormes porque {@code Perfil.central(c)} es RELATIVO
+ * (rm = c·(r1+r2)/2): el «radio 32–46» eran en realidad 64–92 px. Para un radio absoluto en el medio, {@code Perfil.radioMedio(rm)}. Escribe aurora_by_claude.png.
  */
 public class Aurora_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
