@@ -1,0 +1,72 @@
+/**
+ * PROTOTIPO #86: la mezcla espectral de {@link Espectral} con menos bandas. A partir de las tablas de 38 bandas (10 nm) se agrupan
+ * {@code g} bandas contiguas: los espectros base se promedian (son reflectancias) y las funciones de igualación del color se suman
+ * (son pesos de una integral), de modo que un blanco sigue dando blanco. Con {@code g = 1} es idéntica a {@link Espectral}.
+ * El resto del modelo (levantar a reflectancia, K/S por banda, concentración = factor² · luminancia, XYZ, RGB lineal) no cambia.
+ * Los datos son los de {@link EspectralDatos} (spectral.js, MIT); no son pigmentos medidos.
+ */
+public final class EspectralG {
+    /** Pigmento preparado: K/S por banda y luminancia. Se calcula una vez por color (p. ej. en {@code Relleno.para}). */
+    public static final class Pig {
+        final double[] ks; final double y;
+        Pig(double[] ks, double y) { this.ks = ks; this.y = y; }
+    }
+
+    public final int g, n;
+    private final double[][] base, cmf;
+
+    public EspectralG(int g) {
+        this.g = g;
+        int s = EspectralDatos.SIZE;
+        n = (s + g - 1) / g;
+        base = new double[7][n]; cmf = new double[3][n];
+        for (int i = 0; i < s; i++) {
+            int j = i / g;
+            for (int k = 0; k < 7; k++) base[k][j] += EspectralDatos.BASE[k][i];
+            for (int k = 0; k < 3; k++) cmf[k][j] += EspectralDatos.CMF[k][i];
+        }
+        for (int j = 0; j < n; j++) {
+            int cnt = Math.min(g, s - j * g);
+            for (int k = 0; k < 7; k++) base[k][j] /= cnt;
+        }
+    }
+
+    double[] reflectancia(double[] l) {
+        double w = Math.min(l[0], Math.min(l[1], l[2]));
+        double r0 = l[0] - w, g0 = l[1] - w, b0 = l[2] - w;
+        double c = Math.min(g0, b0), m = Math.min(r0, b0), y = Math.min(r0, g0);
+        double r = Math.max(0, Math.min(r0 - b0, r0 - g0)), gg = Math.max(0, Math.min(g0 - b0, g0 - r0)), b = Math.max(0, Math.min(b0 - g0, b0 - r0));
+        double[] R = new double[n];
+        for (int i = 0; i < n; i++)
+            R[i] = Math.max(Math.ulp(1.0), w * base[0][i] + c * base[1][i] + m * base[2][i] + y * base[3][i] + r * base[4][i] + gg * base[5][i] + b * base[6][i]);
+        return R;
+    }
+
+    double luminancia(double[] R) { double s = 0; for (int i = 0; i < n; i++) s += cmf[1][i] * R[i]; return s; }
+
+    /** RGB lineal → pigmento preparado. */
+    public Pig prepara(double[] l) {
+        double[] R = reflectancia(l), ks = new double[n];
+        for (int i = 0; i < n; i++) ks[i] = (1 - R[i]) * (1 - R[i]) / (2 * R[i]);
+        return new Pig(ks, Math.max(Math.ulp(1.0), luminancia(R)));
+    }
+
+    /** Mezcla de dos pigmentos preparados; devuelve RGB lineal sin recortar en {@code out}. */
+    public void mezcla(Pig a, Pig b, double fa, double fb, double[] out) {
+        double ca = fa * fa * a.y, cb = fb * fb * b.y, inv = 1 / (ca + cb);
+        double x = 0, y = 0, z = 0;
+        for (int i = 0; i < n; i++) {
+            double k = (a.ks[i] * ca + b.ks[i] * cb) * inv;
+            double r = 1 + k - Math.sqrt(k * k + 2 * k);
+            x += cmf[0][i] * r; y += cmf[1][i] * r; z += cmf[2][i] * r;
+        }
+        double[][] M = EspectralDatos.XYZ_RGB;
+        for (int k = 0; k < 3; k++) out[k] = M[k][0] * x + M[k][1] * y + M[k][2] * z;
+    }
+
+    public double[] mezcla(double[] a, double[] b, double fa, double fb) {
+        double[] o = new double[3];
+        mezcla(prepara(a), prepara(b), fa, fb, o);
+        return o;
+    }
+}

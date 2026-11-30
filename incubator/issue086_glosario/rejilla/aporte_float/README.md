@@ -31,3 +31,21 @@ Lectura visual, sin medir: azul/amarillo en K/S pasa por un verde oscuro y apaga
 `Espectral.java` + `EspectralDatos.java`: un color sRGB se levanta a una reflectancia de 38 bandas (380–750 nm) como combinación de 7 espectros base (blanco, cian, magenta, amarillo, rojo, verde, azul), se mezcla en K/S por banda con concentración = factor² · luminancia, y se vuelve a XYZ y a RGB lineal. **Datos y método: spectral.js de Ronald van Wijnen (MIT, © 2025, https://github.com/rvanwijnen/spectral.js), que a su vez parte de Scott Allen Burns, «Generating Reflectance Curves from sRGB Triplets»**; aquí son un port a Java de la idea con sus tablas (copiadas con `gen.js` y atribuidas en `EspectralDatos`). `ValidaEspectral` reproduce 12 mezclas de spectral.js con una diferencia máxima de 5·10⁻⁶ en RGB lineal.
 `Aporte.Color.MEZCLA = ESPECTRAL` lo usa para los degradados de las funciones. Imágenes: `mezcla_franjas.png` (cuatro espacios) y `mezcla_gotas_espectral.png`.
 Lectura visual: azul/amarillo pasa por un verde azulado y luego verde y amarillo verdoso (también con los primarios RGB puros, que en 3 bandas daban negro); rojo/amarillo pasa por naranja; rojo/azul pasa por un morado oscuro y apagado, como en una paleta real. Límites: los espectros salen de colores sRGB, no de pigmentos medidos (no hay aquí calibración de una paleta real); la fuerza de tinte se deja en 1 y el reparto a lo largo del degradado sigue siendo no lineal en percepción.
+
+### Menos bandas (PruebaBandas, EspectralG)
+`EspectralG(g)` agrupa `g` bandas contiguas de las tablas de 38: los espectros base se promedian y las funciones de igualación del color se suman (el blanco sigue siendo blanco); el resto del modelo no cambia. Con `g = 1` coincide con `Espectral` (diferencia 1,3·10⁻¹⁵). Los grupos del final quedan más cortos cuando 38 no es múltiplo de `g` (5, 6 y 8), cosa que puede añadir algo de irregularidad.
+`PruebaBandas` mide la distancia en Oklab (×100) a las 38 bandas sobre las mezclas de los pares de pigmentos de PruebaMezclaKM (76 mezclas) y sobre 3000 pares de colores sRGB aleatorios (semilla 86):
+
+| bandas | tubo: media / p95 / máx | aleatorios: media / p95 / máx | ns por mezcla |
+|---|---|---|---|
+| 38 | referencia | referencia | 93,5 |
+| 19 | 0,48 / 0,83 / 0,92 | 0,36 / 0,75 / 2,19 | 70,0 |
+| 13 | 0,94 / 1,75 / 2,07 | 0,76 / 1,44 / 2,58 | 56,9 |
+| 10 | 1,88 / 2,92 / 3,72 | 1,65 / 3,26 / 7,37 | 56,5 |
+| 8 | 2,74 / 6,20 / 7,19 | 2,31 / 4,94 / 9,59 | 51,0 |
+| 7 | 4,18 / 7,25 / 7,93 | 3,58 / 7,26 / 14,80 | 45,9 |
+| 5 | 9,26 / 13,81 / 15,88 | 7,54 / 15,07 / 22,72 | 43,5 |
+
+El tiempo es de una mezcla por muestra con los pigmentos ya preparados (K/S precalculado), un hilo, mejor de cinco tandas de un millón; sirve para comparar entre filas, no como cifra absoluta. **El coste no baja en proporción a las bandas**: de 38 a 10 baja a un 60 %, no a un 26 %; queda un coste fijo por mezcla que no hemos analizado. Imagen: `bandas_franjas.png`.
+Lectura visual: hasta 13 bandas las franjas son indistinguibles de la referencia a simple vista; con 10 se nota un poco; con 8 o 7 los extremos puros se desplazan (el rojo tira a naranja) y aparecen verdes más vivos de lo debido; con 5 el degradado cambia de carácter. Referencia de orden de magnitud, citada de memoria: una diferencia apenas visible en Oklab ronda 2 en esta escala.
+Límites: se mide contra las 38 bandas, no contra pigmentos reales; solo hay mezcla de dos colores; el error medio de tubo y aleatorios no tiene por qué representar tus paletas.
