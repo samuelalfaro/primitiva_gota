@@ -13,8 +13,25 @@ public record Aporte(double L, double a, double b, double opacidad, double cober
 
     /** Color de un punto de la geometría: pigmento (Oklab) y opacidad, sin cobertura ni altura. */
     public record Color(double L, double a, double b, double opacidad) {
+        /** Espacio en el que se mezclan dos colores de una función (degradados): lineal en Oklab o en K/S (Kubelka-Munk). */
+        public enum Mezcla { OKLAB, KM }
+        public static Mezcla MEZCLA = Mezcla.OKLAB;
+
         static Color mezcla(Color p, Color q, double t) {
-            return new Color(p.L + (q.L - p.L) * t, p.a + (q.a - p.a) * t, p.b + (q.b - p.b) * t, p.opacidad + (q.opacidad - p.opacidad) * t);
+            double op = p.opacidad + (q.opacidad - p.opacidad) * t;
+            if (MEZCLA == Mezcla.KM) {
+                double[] a = new double[3], b = new double[3], o = new double[3], m = new double[3];
+                Oklab.aLineal(p.L, p.a, p.b, a); Oklab.aLineal(q.L, q.a, q.b, b);
+                for (int i = 0; i < 3; i++) {
+                    double ra = Math.max(0.003, Math.min(0.997, a[i])), rb = Math.max(0.003, Math.min(0.997, b[i]));
+                    double ka = (1 - ra) * (1 - ra) / (2 * ra), kb = (1 - rb) * (1 - rb) / (2 * rb);
+                    double x = ka + (kb - ka) * t;
+                    m[i] = 1 + x - Math.sqrt(x * x + 2 * x);
+                }
+                Oklab.desdeLineal(m[0], m[1], m[2], o);
+                return new Color(o[0], o[1], o[2], op);
+            }
+            return new Color(p.L + (q.L - p.L) * t, p.a + (q.a - p.a) * t, p.b + (q.b - p.b) * t, op);
         }
     }
 
