@@ -37,10 +37,22 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
         void aporta(double x, double y, Consumer<AporteE> out);
     }
 
-    /** Una Gota con las cinco funciones (la espina se toma constante: color del centro), como {@link Aporte#gota}. */
+    /** Una Gota con las cinco funciones y la espina «lineal» (sin corrección), como {@link Aporte#gota}. */
     public static GeometriaE gota(Gota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura, Opciones op) {
+        return gota(gota, normal1, contra1, null, normal2, contra2, altura, op);
+    }
+
+    /**
+     * Una Gota con las cinco funciones, en el orden de {@code Colores.Funciones}. La espina (función de v ∈ [0, 1] entre los dos
+     * centros; {@code null} = lineal) entra como en {@code Colores.CadenaFunciones}: cada mitad del cuerpo es un parche de Coons con
+     * el borde exterior deducido lineal, que se reduce a la mezcla de los dos radios a lo largo de v más la corrección
+     * {@code (1 − x) · (espina(v) − mezcla lineal de los centros)}. Aquí la corrección se aplica solo al espesor: el pigmento
+     * (reflectancia, S, tinte) lo dan los radios y no cambia a lo largo de la pincelada. Las tapas siguen siendo constantes.
+     */
+    public static GeometriaE gota(Gota gota, Degradado normal1, Degradado contra1, Degradado espina, Degradado normal2, Degradado contra2, double altura, Opciones op) {
         final var cortes = op.tira().cortes(gota);
         final double a1 = cortes.c1(), a3 = cortes.c3();
+        final double e1 = espina == null ? 0 : espina.en(0).espesor, e2 = espina == null ? 0 : espina.en(1).espesor;
         return new GeometriaE() {
             @Override public Rectangle2D bounds() { return gota.bounds(); }
             @Override public void aporta(double x, double y, Consumer<AporteE> out) {
@@ -61,7 +73,10 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
                 double v = Math.max(0, Math.min(1, (uv.v() - a1) / (a3 - a1)));
                 boolean haciaContra = u <= 0.5;
                 double x = haciaContra ? 1 - 2 * u : 2 * u - 1;
-                return ColorE.mezcla((haciaContra ? contra1 : normal1).en(x), (haciaContra ? contra2 : normal2).en(x), v);
+                ColorE c = ColorE.mezcla((haciaContra ? contra1 : normal1).en(x), (haciaContra ? contra2 : normal2).en(x), v);
+                if (espina == null) return c;
+                double corr = espina.en(v).espesor - (e1 + (e2 - e1) * v);
+                return new ColorE(c.r, c.s, c.tinte, Math.max(0, c.espesor + (1 - x) * corr));
             }
         };
     }
