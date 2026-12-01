@@ -16,14 +16,18 @@ public record Aporte(double L, double a, double b, double opacidad, double cober
         /** Espacio en el que se mezclan dos colores de una función (degradados): lineal en Oklab o en K/S (Kubelka-Munk). */
         public enum Mezcla { OKLAB, KM, ESPECTRAL }
         public static Mezcla MEZCLA = Mezcla.OKLAB;
+        /** Resolución de la mezcla ESPECTRAL: por defecto las 38 bandas; {@code new EspectralG(3)} son 13 bandas. */
+        public static EspectralG ESP = new EspectralG(1);
 
         static Color mezcla(Color p, Color q, double t) {
             double op = p.opacidad + (q.opacidad - p.opacidad) * t;
+            if (MEZCLA == Mezcla.ESPECTRAL && (t <= 0 || (p.L == q.L && p.a == q.a && p.b == q.b))) return new Color(p.L, p.a, p.b, op);
+            if (MEZCLA == Mezcla.ESPECTRAL && t >= 1) return new Color(q.L, q.a, q.b, op);
             if (MEZCLA == Mezcla.ESPECTRAL) {
                 double[] a = new double[3], b = new double[3], o = new double[3];
                 Oklab.aLineal(p.L, p.a, p.b, a); Oklab.aLineal(q.L, q.a, q.b, b);
                 for (int i = 0; i < 3; i++) { a[i] = Math.max(0, Math.min(1, a[i])); b[i] = Math.max(0, Math.min(1, b[i])); }
-                double[] m = Espectral.mezcla(a, b, 1 - t, t);
+                double[] m = ESP.mezcla(a, b, 1 - t, t);
                 Oklab.desdeLineal(m[0], m[1], m[2], o);
                 return new Color(o[0], o[1], o[2], op);
             }
