@@ -6,22 +6,26 @@ import java.util.function.Consumer;
 
 /**
  * PROTOTIPO #86 (paralelo a {@link Aporte}, no la toca): un aporte cuyo color es una reflectancia espectral (n bandas, 13 con
- * {@code EspectralG(3)}) en lugar de tres números. Opacidad, cobertura y altura siguen siendo canales separados. El degradado de una
- * gota mezcla las reflectancias directamente en K/S (sin pasar por RGB) y la {@link RejillaE} las compone por capas con
- * Kubelka-Munk banda a banda.
+ * {@code EspectralG(3)}) en lugar de tres números. Además del color lleva dos parámetros de pigmento que llegan hasta la
+ * {@link RejillaE}: la dispersión {@code s} (S de Kubelka-Munk, escalar por pigmento; con S = 1 todos los pigmentos cubren igual) y el
+ * espesor de la capa (sustituye a «opacidad × XMAX»). Cobertura y altura siguen siendo canales separados. La fuerza de tinte solo
+ * interviene al mezclar dos pigmentos (el degradado de una gota), así que no viaja con el aporte. El degradado mezcla las
+ * reflectancias directamente en K y S (sin pasar por RGB) y la Rejilla las compone por capas con Kubelka-Munk banda a banda,
+ * con espesor óptico s · espesor.
  */
-public record AporteE(double[] r, double opacidad, double cobertura, double altura) {
+public record AporteE(double[] r, double s, double espesor, double cobertura, double altura) {
 
     /** Resolución espectral de todo el prototipo. */
     public static EspectralG ESP = new EspectralG(3);
 
-    /** Color de un punto: reflectancia a espesor infinito (por banda) y opacidad (espesor de la capa). */
-    public record ColorE(double[] r, double opacidad) {
+    /** Color de un punto: reflectancia a espesor infinito (por banda), dispersión, fuerza de tinte y espesor de la capa. */
+    public record ColorE(double[] r, double s, double tinte, double espesor) {
         static ColorE mezcla(ColorE p, ColorE q, double t) {
-            double op = p.opacidad + (q.opacidad - p.opacidad) * t;
-            if (t <= 0 || p.r == q.r) return new ColorE(p.r, op);
-            if (t >= 1) return new ColorE(q.r, op);
-            return new ColorE(ESP.mezclaR(p.r, q.r, 1 - t, t), op);
+            double e = p.espesor + (q.espesor - p.espesor) * t;
+            if (t <= 0 || p.r == q.r) return new ColorE(p.r, p.s, p.tinte, e);
+            if (t >= 1) return new ColorE(q.r, q.s, q.tinte, e);
+            EspectralG.RS m = ESP.mezclaRS(p.r, q.r, 1 - t, t, p.s, q.s, p.tinte, q.tinte);
+            return new ColorE(m.r(), m.s(), p.tinte + (q.tinte - p.tinte) * t, e);
         }
     }
 
@@ -42,7 +46,7 @@ public record AporteE(double[] r, double opacidad, double cobertura, double altu
             @Override public void aporta(double x, double y, Consumer<AporteE> out) {
                 op.solape().capas(gota, coordenadas.Coordenadas.de(gota, op), x, y, capa -> {
                     ColorE c = color(capa.punto());
-                    out.accept(new AporteE(c.r, c.opacidad, capa.cobertura(), altura));
+                    out.accept(new AporteE(c.r, c.s, c.espesor, capa.cobertura(), altura));
                 });
             }
             ColorE color(Punto p) {

@@ -31,16 +31,25 @@ public final class EspectralG {
         }
     }
 
-    /** Mezcla de dos reflectancias (n bandas) en K/S con la concentración factor² · luminancia; devuelve la reflectancia mezclada. */
-    public double[] mezclaR(double[] ra, double[] rb, double fa, double fb) {
-        double ca = fa * fa * Math.max(Math.ulp(1.0), luminancia(ra)), cb = fb * fb * Math.max(Math.ulp(1.0), luminancia(rb)), inv = 1 / (ca + cb);
+    /** Resultado de mezclar dos pigmentos: reflectancia a espesor infinito (n bandas) y dispersión S resultante. */
+    public record RS(double[] r, double s) {}
+
+    /**
+     * Mezcla de dos pigmentos con sus reflectancias (n bandas), dispersiones S (escalar por pigmento) y fuerzas de tinte. Como en
+     * spectral.js (Ronald van Wijnen, MIT) la concentración es factor² · tinte² · luminancia. K y S se suman ponderados por esa
+     * concentración (K = Σ c·K/S·S, S = Σ c·S), de modo que K/S de la mezcla es la media de K/S ponderada por c·S, y la S de la mezcla
+     * es la media de S ponderada por c. Con S = 1 y tinte = 1 es la mezcla de siempre.
+     */
+    public RS mezclaRS(double[] ra, double[] rb, double fa, double fb, double sa, double sb, double ta, double tb) {
+        double ca = fa * fa * ta * ta * Math.max(Math.ulp(1.0), luminancia(ra)), cb = fb * fb * tb * tb * Math.max(Math.ulp(1.0), luminancia(rb));
+        double wa = ca * sa, wb = cb * sb, inv = 1 / (wa + wb);
         double[] o = new double[n];
         for (int i = 0; i < n; i++) {
             double ka = (1 - ra[i]) * (1 - ra[i]) / (2 * ra[i]), kb = (1 - rb[i]) * (1 - rb[i]) / (2 * rb[i]);
-            double k = (ka * ca + kb * cb) * inv;
+            double k = (ka * wa + kb * wb) * inv;
             o[i] = 1 + k - Math.sqrt(k * k + 2 * k);
         }
-        return o;
+        return new RS(o, (wa + wb) / (ca + cb));
     }
 
     /** Reflectancia (n bandas) → RGB lineal sin recortar. */

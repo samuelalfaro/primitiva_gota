@@ -22,6 +22,15 @@ public class TresPigmentosE_by_Claude {
     static final int W = 960, H = 680, FONDO = 0xFFF5F1E8;
     static final int AZUL = 0x1A33CC, AMARILLO = 0xE6D91A, ROJO = 0xD91A1A;
     static final DoubleUnaryOperator BORDE = x -> 0.25 + 0.75 * x * x * x;
+    /** Espesor de la capa para opacidad 1 (la lámina anterior usaba «opacidad × XMAX» con XMAX = 0,6). */
+    static final double ESP1 = 0.6;
+    /** Parámetros de pigmento (solo con {@link #PARAM}): dispersión S y fuerza de tinte por color. */
+    static boolean PARAM = false;
+    static final Map<Integer, double[]> PIGMENTOS = Map.of(
+        0x1A33CC, new double[] { 0.4, 1.6 },   // ultramar: transparente (S baja), tinte fuerte
+        0xE6D91A, new double[] { 3.0, 0.8 },   // amarillo cadmio: opaco (S alta), tinte débil
+        0xD91A1A, new double[] { 1.5, 1.0 });  // rojo: cubriente medio
+
     static final Map<Integer, double[]> ESPECTROS = new HashMap<>();
 
     /** Reflectancia de 13 bandas de un pigmento sRGB (siempre el mismo array por color). */
@@ -29,16 +38,19 @@ public class TresPigmentosE_by_Claude {
         return ESPECTROS.computeIfAbsent(rgb, k -> AporteE.ESP.reflectancia(new double[] { Oklab.lin(((k >> 16) & 255) / 255.0), Oklab.lin(((k >> 8) & 255) / 255.0), Oklab.lin((k & 255) / 255.0) }));
     }
 
-    /** Acuarela: el croma no cambia y la opacidad sube hacia el borde. */
+    static double s(int rgb) { return PARAM && PIGMENTOS.containsKey(rgb) ? PIGMENTOS.get(rgb)[0] : 1; }
+    static double tinte(int rgb) { return PARAM && PIGMENTOS.containsKey(rgb) ? PIGMENTOS.get(rgb)[1] : 1; }
+
+    /** Acuarela: el croma no cambia y el espesor sube hacia el borde. */
     static AporteE.Degradado pig(int rgb, double a0) {
-        double[] r = espectro(rgb);
-        return x -> { x = Math.max(0, Math.min(1, x)); return new AporteE.ColorE(r, Math.min(1, a0 * BORDE.applyAsDouble(x))); };
+        double[] r = espectro(rgb); double s = s(rgb), t = tinte(rgb);
+        return x -> { x = Math.max(0, Math.min(1, x)); return new AporteE.ColorE(r, s, t, Math.min(1, a0 * BORDE.applyAsDouble(x)) * ESP1); };
     }
 
-    /** Lavado de opacidad pareja. */
+    /** Lavado de espesor parejo. */
     static AporteE.Degradado plano(int rgb, double a0) {
-        double[] r = espectro(rgb);
-        return x -> new AporteE.ColorE(r, a0);
+        double[] r = espectro(rgb); double s = s(rgb), t = tinte(rgb);
+        return x -> new AporteE.ColorE(r, s, t, a0 * ESP1);
     }
 
     static void trazo(RejillaE rj, Gota g, AporteE.Degradado a, AporteE.Degradado b, double altura) {
@@ -53,9 +65,9 @@ public class TresPigmentosE_by_Claude {
         return Gota.curva(new Point2D.Double(x1, y1), 3, new Vec((x2 - x1) * 0.35, -alto), new Point2D.Double(x2, y2), 3, new Vec(-(x2 - x1) * 0.35, -alto), Perfil.radioMedio(rm));
     }
 
-    static void pinta(File png, RejillaE.Almacen alm) throws Exception {
+    static void pinta(File png) throws Exception {
         Random r = new Random(1201);
-        RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA, alm);
+        RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
 
         // cielo: azul arriba que baja a rojo, y rojo que baja a amarillo hacia el horizonte
         for (int i = 0; i < 5; i++) {
@@ -123,12 +135,15 @@ public class TresPigmentosE_by_Claude {
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
         ImageIO.write(im, "png", png);
-        System.out.printf("%s -> %s (%.1f s, profundidad máxima %d, máx. fragmentos por subfila %d)%n", alm, png.getAbsolutePath(), st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
+        System.out.printf("%s (parámetros: %b): %.1f s, profundidad máxima %d, máx. fragmentos por subfila %d%n", png.getName(), PARAM, st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
     }
 
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : ".");
         dir.mkdirs();
-        pinta(new File(dir, "tres_pigmentos_espectral_by_claude.png"), RejillaE.Almacen.BYTE_RAIZ);
+        PARAM = false;
+        pinta(new File(dir, "tres_pigmentos_espectral_by_claude.png"));
+        PARAM = true;
+        pinta(new File(dir, "tres_pigmentos_parametros_by_claude.png"));
     }
 }

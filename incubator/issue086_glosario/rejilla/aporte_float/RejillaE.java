@@ -7,26 +7,22 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * PROTOTIPO #86: Rejilla sobre {@link AporteE}. Cada fragmento guarda su reflectancia espectral (n bandas) en n bytes o en n floats
- * ({@link Almacen}), más opacidad, cobertura (float) y altura (double, sin recortar precisión). La composición es por capas de
- * Kubelka-Munk (dos flujos, S = 1) banda a banda sobre la reflectancia del papel; el espesor es opacidad × {@link #XMAX}. Solo al
- * final se pasa cada muestra a RGB lineal, se promedian las N×N y se recorta a sRGB de 8 bits.
+ * PROTOTIPO #86: Rejilla sobre {@link AporteE}. Cada fragmento guarda su reflectancia espectral (n floats), la dispersión S y el
+ * espesor de la capa, la cobertura (float) y la altura (double, sin recortar precisión). La composición es por capas de
+ * Kubelka-Munk (dos flujos) banda a banda sobre la reflectancia del papel, con espesor óptico S · espesor. Solo al final se pasa cada
+ * muestra a RGB lineal, se promedian las N×N y se recorta a sRGB de 8 bits. (Una versión anterior guardaba la reflectancia en bytes;
+ * se descartó: ver el README.)
  */
 public final class RejillaE {
-    /** Cómo se guarda la reflectancia de cada fragmento: n floats, o n bytes (0..255 → 0..1 lineal, o 0..255 → √R, más fino en los oscuros). */
-    public enum Almacen { FLOAT, BYTE_LINEAL, BYTE_RAIZ }
-    /** Espesor (con S = 1) que corresponde a opacidad 1. */
-    public static double XMAX = 0.6;
     /** Mayor número de fragmentos de una subfila (para estimar memoria). */
     public static volatile long MAXC = 0;
 
     private final int n, franja;
     private final Rejilla.Cobertura cobertura;
-    private final Almacen alm;
     private final List<AporteE.GeometriaE> geos = new ArrayList<>();
 
-    public RejillaE(int n, int franja, Rejilla.Cobertura cobertura, Almacen alm) {
-        this.n = n; this.franja = franja; this.cobertura = cobertura; this.alm = alm;
+    public RejillaE(int n, int franja, Rejilla.Cobertura cobertura) {
+        this.n = n; this.franja = franja; this.cobertura = cobertura;
     }
 
     public RejillaE aporta(AporteE.GeometriaE g) { geos.add(g); return this; }
@@ -42,28 +38,16 @@ public final class RejillaE {
     private static double c01(double v) { return Math.max(0, Math.min(1, v)); }
 
     private static final class Fila {
-        final int b; final boolean bytes;
-        final int[] cabeza; int[] sig = new int[256]; float[] op = new float[256], cb = new float[256]; double[] alt = new double[256];
-        byte[] rb; float[] rf; int cuenta = 0;
-        Fila(int muestras, int b, boolean bytes) {
-            this.b = b; this.bytes = bytes; cabeza = new int[muestras]; Arrays.fill(cabeza, -1);
-            if (bytes) rb = new byte[256 * b]; else rf = new float[256 * b];
-        }
+        final int b;
+        final int[] cabeza; int[] sig = new int[256]; float[] s = new float[256], esp = new float[256], cb = new float[256]; double[] alt = new double[256];
+        float[] rf; int cuenta = 0;
+        Fila(int muestras, int b) { this.b = b; cabeza = new int[muestras]; Arrays.fill(cabeza, -1); rf = new float[256 * b]; }
     }
 
     public Rejilla.Estadisticas prensa(BufferedImage dst) {
         final int w = dst.getWidth(), h = dst.getHeight();
         final EspectralG esp = AporteE.ESP;
         final int B = esp.n;
-        final boolean bytes = alm != Almacen.FLOAT, raiz = alm == Almacen.BYTE_RAIZ;
-        // tablas por byte: reflectancia decodificada y los coeficientes a = 1 + K/S, b = √(a² − 1) de Kubelka-Munk
-        final double[] rLut = new double[256], aaLut = new double[256], bbLut = new double[256];
-        for (int i = 0; i < 256; i++) {
-            double r = raiz ? (i / 255.0) * (i / 255.0) : i / 255.0;
-            rLut[i] = r;
-            double ri = Math.max(0.003, Math.min(0.997, r));
-            aaLut[i] = 1 + (1 - ri) * (1 - ri) / (2 * ri); bbLut[i] = Math.sqrt(aaLut[i] * aaLut[i] - 1);
-        }
         final Rectangle2D[] cajas = new Rectangle2D[geos.size()];
         for (int k = 0; k < cajas.length; k++) cajas[k] = geos.get(k).bounds();
         final int[] datos = ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
@@ -77,7 +61,7 @@ public final class RejillaE {
                 long aportes = 0; int maxProf = 0;
                 for (int q = 0; q < n; q++) {
                     final double ys = j + (q + 0.5) / n;
-                    final Fila f = new Fila(w * n, B, bytes);
+                    final Fila f = new Fila(w * n, B);
                     for (int k = 0; k < geos.size(); k++) {
                         Rectangle2D bb = cajas[k];
                         if (ys < bb.getMinY() - 2 || ys > bb.getMaxY() + 2) continue;
@@ -90,14 +74,13 @@ public final class RejillaE {
                                 if (c <= 0) return;
                                 if (f.cuenta == f.sig.length) {
                                     int m = f.cuenta * 2;
-                                    f.sig = Arrays.copyOf(f.sig, m); f.op = Arrays.copyOf(f.op, m); f.cb = Arrays.copyOf(f.cb, m); f.alt = Arrays.copyOf(f.alt, m);
-                                    if (bytes) f.rb = Arrays.copyOf(f.rb, m * B); else f.rf = Arrays.copyOf(f.rf, m * B);
+                                    f.sig = Arrays.copyOf(f.sig, m); f.s = Arrays.copyOf(f.s, m); f.esp = Arrays.copyOf(f.esp, m); f.cb = Arrays.copyOf(f.cb, m);
+                                    f.alt = Arrays.copyOf(f.alt, m); f.rf = Arrays.copyOf(f.rf, m * B);
                                 }
                                 int e = f.cuenta;
-                                f.sig[e] = f.cabeza[ss]; f.op[e] = (float) ap.opacidad(); f.cb[e] = (float) c; f.alt[e] = ap.altura();
+                                f.sig[e] = f.cabeza[ss]; f.s[e] = (float) ap.s(); f.esp[e] = (float) ap.espesor(); f.cb[e] = (float) c; f.alt[e] = ap.altura();
                                 double[] r = ap.r();
-                                if (bytes) for (int i = 0; i < B; i++) f.rb[e * B + i] = (byte) Math.round(255 * (raiz ? Math.sqrt(c01(r[i])) : c01(r[i])));
-                                else for (int i = 0; i < B; i++) f.rf[e * B + i] = (float) r[i];
+                                for (int i = 0; i < B; i++) f.rf[e * B + i] = (float) r[i];
                                 f.cabeza[ss] = f.cuenta++;
                             });
                         }
@@ -123,15 +106,11 @@ public final class RejillaE {
                         System.arraycopy(R0, 0, Rg, 0, B);
                         for (int a = 0; a < cnt; a++) {
                             int e = ord[a];
-                            double X = f.op[e] * XMAX, cb = f.cb[e];
+                            double X = (double) f.s[e] * f.esp[e], cb = f.cb[e];   // espesor óptico
                             if (X <= 1e-9) continue;
                             for (int i = 0; i < B; i++) {
-                                double aa, bb;
-                                if (bytes) { int v = f.rb[e * B + i] & 255; aa = aaLut[v]; bb = bbLut[v]; }
-                                else {
-                                    double ri = Math.max(0.003, Math.min(0.997, f.rf[e * B + i]));
-                                    aa = 1 + (1 - ri) * (1 - ri) / (2 * ri); bb = Math.sqrt(aa * aa - 1);
-                                }
+                                double ri = Math.max(0.003, Math.min(0.997, f.rf[e * B + i]));
+                                double aa = 1 + (1 - ri) * (1 - ri) / (2 * ri), bb = Math.sqrt(aa * aa - 1);
                                 double ex = Math.exp(-2 * Math.max(1e-9, bb * X)), cth = (1 + ex) / (1 - ex);
                                 double rn = (1 - Rg[i] * (aa - bb * cth)) / (aa - Rg[i] + bb * cth);
                                 Rg[i] = cb * rn + (1 - cb) * Rg[i];
