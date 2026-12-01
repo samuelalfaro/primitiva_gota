@@ -25,11 +25,11 @@ public class PruebaCarga {
     static final Carga.Pigmento[] P = { AZ, AM, RO };
     static final double ESP = 2;
 
-    static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
+    public static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
         return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
     }
 
-    static AporteE.Degradado k(double a, double m, double r, Carga.Concentracion c) {
+    public static AporteE.Degradado k(double a, double m, double r, Carga.Concentracion c) {
         return Carga.carga(P, new double[] { a, m, r }, c, x -> ESP);
     }
 
