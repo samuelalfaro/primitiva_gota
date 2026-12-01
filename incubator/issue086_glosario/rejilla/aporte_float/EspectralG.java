@@ -31,7 +31,28 @@ public final class EspectralG {
         }
     }
 
-    double[] reflectancia(double[] l) {
+    /** Mezcla de dos reflectancias (n bandas) en K/S con la concentración factor² · luminancia; devuelve la reflectancia mezclada. */
+    public double[] mezclaR(double[] ra, double[] rb, double fa, double fb) {
+        double ca = fa * fa * Math.max(Math.ulp(1.0), luminancia(ra)), cb = fb * fb * Math.max(Math.ulp(1.0), luminancia(rb)), inv = 1 / (ca + cb);
+        double[] o = new double[n];
+        for (int i = 0; i < n; i++) {
+            double ka = (1 - ra[i]) * (1 - ra[i]) / (2 * ra[i]), kb = (1 - rb[i]) * (1 - rb[i]) / (2 * rb[i]);
+            double k = (ka * ca + kb * cb) * inv;
+            o[i] = 1 + k - Math.sqrt(k * k + 2 * k);
+        }
+        return o;
+    }
+
+    /** Reflectancia (n bandas) → RGB lineal sin recortar. */
+    public double[] aLineal(double[] R) {
+        double x = 0, y = 0, z = 0;
+        for (int i = 0; i < n; i++) { x += cmf[0][i] * R[i]; y += cmf[1][i] * R[i]; z += cmf[2][i] * R[i]; }
+        double[][] M = EspectralDatos.XYZ_RGB;
+        return new double[] { M[0][0] * x + M[0][1] * y + M[0][2] * z, M[1][0] * x + M[1][1] * y + M[1][2] * z, M[2][0] * x + M[2][1] * y + M[2][2] * z };
+    }
+
+    /** RGB lineal → reflectancia (n bandas). */
+    public double[] reflectancia(double[] l) {
         double w = Math.min(l[0], Math.min(l[1], l[2]));
         double r0 = l[0] - w, g0 = l[1] - w, b0 = l[2] - w;
         double c = Math.min(g0, b0), m = Math.min(r0, b0), y = Math.min(r0, g0);
