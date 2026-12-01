@@ -52,6 +52,29 @@ public final class EspectralG {
         return new RS(o, (wa + wb) / (ca + cb));
     }
 
+    /**
+     * Mezcla de n pigmentos con pesos {@code w}. Concentración de cada uno: si {@code percibida}, w²·tinte²·luminancia (como
+     * spectral.js); si no, w·tinte (proporción de volumen). Después igual que {@link #mezclaRS}: K/S medio ponderado por c·S y S media
+     * ponderada por c. El resultado ya incluye el tinte, así que su RS va con tinte 1.
+     */
+    public RS mezclaN(double[][] r, double[] w, double[] s, double[] tinte, boolean percibida) {
+        int m = r.length;
+        double[] c = new double[m]; double sc = 0, sw = 0;
+        for (int j = 0; j < m; j++) {
+            c[j] = percibida ? w[j] * w[j] * tinte[j] * tinte[j] * Math.max(Math.ulp(1.0), luminancia(r[j])) : w[j] * tinte[j];
+            sc += c[j]; sw += c[j] * s[j];
+        }
+        double inv = 1 / sw;
+        double[] o = new double[n];
+        for (int i = 0; i < n; i++) {
+            double k = 0;
+            for (int j = 0; j < m; j++) k += (1 - r[j][i]) * (1 - r[j][i]) / (2 * r[j][i]) * c[j] * s[j];
+            k *= inv;
+            o[i] = 1 + k - Math.sqrt(k * k + 2 * k);
+        }
+        return new RS(o, sw / sc);
+    }
+
     /** Reflectancia (n bandas) → RGB lineal sin recortar. */
     public double[] aLineal(double[] R) {
         double x = 0, y = 0, z = 0;
