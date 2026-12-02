@@ -30,7 +30,10 @@ public class PruebaRuidoGota {
     static final int W = 1000, H = 760, FONDO = 0xFFF5F1E8;
 
     /** Ruido de gradientes 2D con 4 octavas, cada una girada un ángulo distinto para disimular la rejilla. Valores en [0, 1]. */
-    static final class Perlin {
+    /** Generador de ruido en [0, 1] con longitud de onda base (para poder cambiar de ruido en las pruebas). */
+    interface Ruido { double fbm(double x, double y, double longitudOnda); }
+
+    static final class Perlin implements Ruido {
         final int[] p = new int[512];
         final double[] ang = new double[256];
         Perlin(long semilla) {
@@ -51,7 +54,7 @@ public class PruebaRuidoGota {
             return a + u * (b - a) + v * (c - a) + u * v * (a - b - c + d);   // ≈ [−0,7, 0,7]
         }
         /** 4 octavas de frecuencia ×2,03, amplitud ×0,5 y giro de 37° por octava; resultado en [0, 1]. */
-        double fbm(double x, double y, double longitudOnda) {
+        @Override public double fbm(double x, double y, double longitudOnda) {
             double s = 0, amp = 1, tot = 0, f = 1 / longitudOnda;
             for (int o = 0; o < 4; o++) {
                 double a = Math.toRadians(37 * o), c = Math.cos(a), sn = Math.sin(a);
