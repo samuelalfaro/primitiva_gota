@@ -55,15 +55,18 @@ public final class EspectralG {
     /**
      * Mezcla de n pigmentos con pesos {@code w}. Concentración de cada uno: si {@code percibida}, w²·tinte²·luminancia (como
      * spectral.js); si no, w·tinte (proporción de volumen). Después igual que {@link #mezclaRS}: K/S medio ponderado por c·S y S media
-     * ponderada por c. El resultado ya incluye el tinte, así que su RS va con tinte 1.
+     * ponderada por c. Los pesos deben ser >= 0 y no hace falta que sumen 1 (se normaliza); con un peso negativo, NaN o una suma nula lanza {@link IllegalArgumentException}, en lugar de dar un NaN silencioso (issue #106). El resultado ya incluye el tinte, así que su RS va con tinte 1.
      */
     public RS mezclaN(double[][] r, double[] w, double[] s, double[] tinte, boolean percibida) {
         int m = r.length;
         double[] c = new double[m]; double sc = 0, sw = 0;
+        for (int j = 0; j < m; j++)
+            if (!(w[j] >= 0)) throw new IllegalArgumentException("pesos de la carga no válidos (deben ser >= 0 y no NaN): " + java.util.Arrays.toString(w));
         for (int j = 0; j < m; j++) {
             c[j] = percibida ? w[j] * w[j] * tinte[j] * tinte[j] * Math.max(Math.ulp(1.0), luminancia(r[j])) : w[j] * tinte[j];
             sc += c[j]; sw += c[j] * s[j];
         }
+        if (!(sw > 0)) throw new IllegalArgumentException("carga sin pigmento (la suma de los pesos por S y tinte debe ser > 0): " + java.util.Arrays.toString(w));
         double inv = 1 / sw;
         double[] o = new double[n];
         for (int i = 0; i < n; i++) {
