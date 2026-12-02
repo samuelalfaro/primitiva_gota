@@ -22,8 +22,8 @@ import javax.imageio.ImageIO;
 public class PruebaCarga {
     static final int W = 1000, H = 740, FONDO = 0xFFF5F1E8;
     static final Carga.Pigmento AZ = Carga.Pigmento.de(TresPigmentosE_by_Claude.AZUL, 0.4, 1.6), AM = Carga.Pigmento.de(TresPigmentosE_by_Claude.AMARILLO, 3, 0.8), RO = Carga.Pigmento.de(TresPigmentosE_by_Claude.ROJO, 1.5, 1);
-    static final Carga.Pigmento[] P = { AZ, AM, RO };
-    static final double ESP = 2;
+    public static final Carga.Pigmento[] P = { AZ, AM, RO };
+    public static final double ESP = 2;
 
     public static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
         return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
