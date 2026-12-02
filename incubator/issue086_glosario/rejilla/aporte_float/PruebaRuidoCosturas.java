@@ -22,11 +22,11 @@ import javax.imageio.ImageIO;
  * (×4). Escribe {@code ruido_costuras.png} e imprime la diferencia por zona.
  */
 public class PruebaRuidoCosturas {
-    static final int PW = 440, PH = 340, FONDO = 0xFFF5F1E8;
+    public static final int PW = 440, PH = 340, FONDO = 0xFFF5F1E8;
     static final double E = 45, X1 = 150, X2 = X1 + 5 * E, Y0 = 170, R1 = 3 * E, R2 = 1 * E, L = 5 * E;
 
     /** modo 0: plano; 1: uv; 2: zonas; 3: marco de la espina (muestra). */
-    static AporteE.GeometriaE geo(Gota g, PruebaRuidoGota.Perlin n, int modo, double[][] pig, double signo, Opciones op) {
+    static AporteE.GeometriaE geo(Gota g, PruebaRuidoGota.Ruido n, int modo, double[][] pig, double signo, Opciones op) {
         final var cortes = op.tira().cortes(g);
         final double a1 = cortes.c1(), a3 = cortes.c3();
         return new AporteE.GeometriaE() {
@@ -55,13 +55,13 @@ public class PruebaRuidoCosturas {
         };
     }
 
-    static BufferedImage panel(int modo, double signo, int[] zonaPx) {
+    public static BufferedImage panel(int modo, double signo, PruebaRuidoGota.Ruido n) {
         Gota g = Gota.lineal(new Point2D.Double(X1, Y0), R1, new Point2D.Double(X2, Y0), R2, Perfil.recto());
         double[][] pig = { TresPigmentosE_by_Claude.espectro(TresPigmentosE_by_Claude.AZUL), TresPigmentosE_by_Claude.espectro(TresPigmentosE_by_Claude.AMARILLO), TresPigmentosE_by_Claude.espectro(TresPigmentosE_by_Claude.ROJO) };
         // zonas: tapa 1 roja, cinta amarilla, tapa 2 azul
         double[][] zp = { pig[2], pig[1], pig[0] };
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
-        rj.aporta(geo(g, new PruebaRuidoGota.Perlin(86), modo, modo == 2 ? zp : pig, signo, Opciones.POR_DEFECTO));
+        rj.aporta(geo(g, n, modo, modo == 2 ? zp : pig, signo, Opciones.POR_DEFECTO));
         BufferedImage im = new BufferedImage(PW, PH, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         rj.prensa(im);
@@ -70,8 +70,8 @@ public class PruebaRuidoCosturas {
 
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : "."); dir.mkdirs();
-        BufferedImage plano = panel(0, 1, null), zonas = panel(2, 1, null);
-        BufferedImage[] uv = { panel(1, 1, null), panel(1, -1, null) }, ms = { panel(3, 1, null), panel(3, -1, null) };
+        BufferedImage plano = panel(0, 1, new PruebaRuidoGota.Perlin(86)), zonas = panel(2, 1, new PruebaRuidoGota.Perlin(86));
+        BufferedImage[] uv = { panel(1, 1, new PruebaRuidoGota.Perlin(86)), panel(1, -1, new PruebaRuidoGota.Perlin(86)) }, ms = { panel(3, 1, new PruebaRuidoGota.Perlin(86)), panel(3, -1, new PruebaRuidoGota.Perlin(86)) };
         BufferedImage im2 = mejor(plano, zonas, uv), im3 = mejor(plano, zonas, ms);
         System.out.println("uv (cinta y tapas por discoTapa):"); BufferedImage d2 = difPorZona(plano, zonas, im2);
         System.out.println("marco de la espina (muestra):"); BufferedImage d3 = difPorZona(plano, zonas, im3);
@@ -90,7 +90,7 @@ public class PruebaRuidoCosturas {
     }
 
     /** De los dos signos del lado, el de menor diferencia media con el control. */
-    static BufferedImage mejor(BufferedImage plano, BufferedImage zonas, BufferedImage[] c) {
+    public static BufferedImage mejor(BufferedImage plano, BufferedImage zonas, BufferedImage[] c) {
         double[] med = new double[2];
         for (int k = 0; k < 2; k++) { double s = 0; long n = 0; for (int y = 0; y < PH; y++) for (int x = 0; x < PW; x++) { if ((zonas.getRGB(x, y) & 0xFFFFFF) == (FONDO & 0xFFFFFF)) continue; s += dif(plano.getRGB(x, y), c[k].getRGB(x, y)); n++; } med[k] = s / n; }
         return med[0] <= med[1] ? c[0] : c[1];

@@ -15,6 +15,7 @@ Las citas están hechas de memoria salvo donde se indica un enlace; los años y 
 
 ## Ruido y texturas
 - **Ken Perlin, 1985**, «An image synthesizer» (SIGGRAPH), y **2002**, «Improving noise» (SIGGRAPH). El ruido de gradientes y la interpolación quíntica de `PruebaRuidoGota`. La implementación es propia (gradientes por ángulo aleatorio y permutación), no el código de referencia de Perlin.
+- **Ken Perlin, 2001**, «Noise hardware» (apuntes del curso de SIGGRAPH sobre shading en tiempo real): el ruido simplex. **Stefan Gustavson, 2005**, «Simplex noise demystified»: la descripción del algoritmo en 2D que sigue `PruebaRuidoSimplex` (deformación de la rejilla con F2 y G2, núcleo (0,5 − d²)⁴); la implementación es propia y con gradientes de ángulo aleatorio, no su código. Las dos citas, de memoria.
 - **Andrey Mishkinis**, [«Advanced Terrain Texture Splatting»](https://gamedev.net/articles/programming/graphics/advanced-terrain-texture-splatting-r3287) (el año no se ha comprobado). La mezcla de texturas por altura con un ruido en la zona de transición, de la que parte la idea del pincel seco con borde duro pero irregular (suavizado estrecho de ruido − umbral). Idea de Samuel, con esta familia de técnicas como antecedente.
 
 ## Geometría de la gota
