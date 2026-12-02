@@ -46,13 +46,15 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
      * Una Gota con las cinco funciones, en el orden de {@code Colores.Funciones}. La espina (función de v ∈ [0, 1] entre los dos
      * centros; {@code null} = lineal) entra como en {@code Colores.CadenaFunciones}: cada mitad del cuerpo es un parche de Coons con
      * el borde exterior deducido lineal, que se reduce a la mezcla de los dos radios a lo largo de v más la corrección
-     * {@code (1 − x) · (espina(v) − mezcla lineal de los centros)}. Aquí la corrección se aplica solo al espesor: el pigmento
-     * (reflectancia, S, tinte) lo dan los radios y no cambia a lo largo de la pincelada. Las tapas siguen siendo constantes.
+     * {@code (1 − x) · (espina(v) − mezcla lineal de los centros)}. La corrección se aplica al espesor, a la dispersión S y al color
+     * (en K/S por banda, donde la mezcla es lineal; se recorta a K/S ≥ 0 y S ≥ 0,001): así la carga del pincel puede cambiar a lo largo de la
+     * pincelada con una espina hecha con {@link Carga}. Si la espina es justo la mezcla lineal de sus extremos, o su reflectancia es la misma
+     * en todo v, el color no se toca (solo el espesor). Las tapas siguen siendo constantes.
      */
     public static GeometriaE gota(Gota gota, Degradado normal1, Degradado contra1, Degradado espina, Degradado normal2, Degradado contra2, double altura, Opciones op) {
         final var cortes = op.tira().cortes(gota);
         final double a1 = cortes.c1(), a3 = cortes.c3();
-        final double e1 = espina == null ? 0 : espina.en(0).espesor, e2 = espina == null ? 0 : espina.en(1).espesor;
+        final ColorE ce1 = espina == null ? null : espina.en(0), ce2 = espina == null ? null : espina.en(1);
         return new GeometriaE() {
             @Override public Rectangle2D bounds() { return gota.bounds(); }
             @Override public void aporta(double x, double y, Consumer<AporteE> out) {
@@ -75,9 +77,22 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
                 double x = haciaContra ? 1 - 2 * u : 2 * u - 1;
                 ColorE c = ColorE.mezcla((haciaContra ? contra1 : normal1).en(x), (haciaContra ? contra2 : normal2).en(x), v);
                 if (espina == null) return c;
-                double corr = espina.en(v).espesor - (e1 + (e2 - e1) * v);
-                return new ColorE(c.r, c.s, c.tinte, Math.max(0, c.espesor + (1 - x) * corr));
+                ColorE ev = espina.en(v), lin = ColorE.mezcla(ce1, ce2, v);
+                double w = 1 - x, esp = Math.max(0, c.espesor + w * (ev.espesor - lin.espesor));
+                double[] r = c.r;
+                double ds = ev.s - lin.s;
+                boolean igual = ev.r == lin.r && ds == 0;
+                if (!igual) { igual = ds == 0; for (int i = 0; igual && i < r.length; i++) igual = ev.r[i] == lin.r[i]; }
+                if (igual) return new ColorE(r, c.s, c.tinte, esp);
+                double[] o = new double[r.length];
+                for (int i = 0; i < r.length; i++) {
+                    double k = ks(r[i]) + w * (ks(ev.r[i]) - ks(lin.r[i]));
+                    o[i] = k <= 0 ? 1 : 1 + k - Math.sqrt(k * k + 2 * k);
+                }
+                return new ColorE(o, Math.max(1e-3, c.s + w * ds), c.tinte, esp);
             }
+            /** K/S de una reflectancia a espesor infinito (Kubelka-Munk). */
+            double ks(double r) { r = Math.max(1e-6, Math.min(1, r)); return (1 - r) * (1 - r) / (2 * r); }
         };
     }
 }
