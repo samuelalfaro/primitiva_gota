@@ -24,13 +24,17 @@ public final class Carga {
         return new AporteE.ColorE(m.r(), m.s(), 1, espesor);
     }
 
-    /** Carga constante: la mezcla se hace aquí, una vez; la clausura solo pone el espesor (que puede depender de x). */
+    /**
+     * Carga constante: la mezcla se hace aquí, una vez; la clausura solo pone el espesor (que puede depender de x). Los pesos deben ser &gt;= 0 y no
+     * necesitan sumar 1 (se normalizan); si no, lanza {@link IllegalArgumentException}. El espesor es el de la capa: el óptico es S · espesor, y con un
+     * S alto (el cadmio, 3,0) es fácil salirse de la zona sensible (~0,4) y saturar a pardo oscuro (ver PruebaEspesorTrazo).
+     */
     public static AporteE.Degradado carga(Pigmento[] p, double[] pesos, Concentracion c, DoubleUnaryOperator espesor) {
         AporteE.ColorE base = mezcla(p, pesos, c, 1);
         return x -> new AporteE.ColorE(base.r(), base.s(), 1, espesor.applyAsDouble(x));
     }
 
-    /** Carga que cambia con x: los pesos son una función. */
+    /** Carga que cambia con x: los pesos son una función, con las mismas condiciones; ojo con restar a un peso (cerdas): si cruza a negativo lanza. */
     public static AporteE.Degradado carga(Pigmento[] p, DoubleFunction<double[]> pesos, Concentracion c, DoubleUnaryOperator espesor) {
         return x -> mezcla(p, pesos.apply(x), c, espesor.applyAsDouble(x));
     }
