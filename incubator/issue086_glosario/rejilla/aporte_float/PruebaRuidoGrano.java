@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
  * e imprime los valores antes y después.
  */
 public class PruebaRuidoGrano {
-    static final int N = 512;
+    public static final int N = 512;
     static final double LAMBDA = 30;
 
     static double[][] campo(PruebaRuidoGota.Ruido r, double lambda) {
@@ -23,11 +23,11 @@ public class PruebaRuidoGrano {
         return f;
     }
 
-    static double media(double[][] f) { double s = 0; for (double[] r : f) for (double v : r) s += v; return s / (N * N); }
-    static double desv(double[][] f, double m) { double s = 0; for (double[] r : f) for (double v : r) s += (v - m) * (v - m); return Math.sqrt(s / (N * N)); }
+    public static double media(double[][] f) { double s = 0; for (double[] r : f) for (double v : r) s += v; return s / (N * N); }
+    public static double desv(double[][] f, double m) { double s = 0; for (double[] r : f) for (double v : r) s += (v - m) * (v - m); return Math.sqrt(s / (N * N)); }
 
     /** Distancia a la que la autocorrelación normalizada baja a 0,5, media de 4 direcciones. */
-    static double grano(double[][] f) {
+    public static double grano(double[][] f) {
         double m = media(f), var = Math.pow(desv(f, m), 2), tot = 0;
         int[][] dir = { { 1, 0 }, { 0, 1 }, { 1, 1 }, { 1, -1 } };
         for (int[] d : dir) {
