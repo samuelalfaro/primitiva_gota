@@ -37,7 +37,8 @@ public class Atardecer_by_Mistral {
     /** Pincelada: carga w1 en el extremo 1 y w2 en el 2, espesor(v) por la espina; con cerdas, la raya lleva más azul. */
     static void pincel(RejillaE rj, Gota g, double[] w1, double[] w2, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
         AporteE.Degradado r1 = radial(w1, ley.applyAsDouble(0), cerdas, semilla), r2 = radial(w2, ley.applyAsDouble(1), cerdas, semilla + 1);
-        AporteE.Degradado espina = v -> new AporteE.ColorE(w1, 1, 1, ley.applyAsDouble(v));
+        final AporteE.ColorE c10 = r1.en(0), c20 = r2.en(0);
+        AporteE.Degradado espina = v -> { var m = AporteE.ColorE.mezcla(c10, c20, v); return new AporteE.ColorE(m.r(), m.s(), m.tinte(), ley.applyAsDouble(v)); };
         rj.aporta(AporteE.gota(g, r1, r1, espina, r2, r2, altura, Opciones.POR_DEFECTO));
     }
 
@@ -56,7 +57,6 @@ public class Atardecer_by_Mistral {
     }
 
     public static void main(String[] args) throws Exception {
-        AporteE.ignorarValidacionDeCentros(); // TODO: espina de solo espesor con espectro de relleno; que coincida con los centros
         File dir = new File(args.length > 0 ? args[0] : ".");
         dir.mkdirs();
         Random r = new Random(86);
