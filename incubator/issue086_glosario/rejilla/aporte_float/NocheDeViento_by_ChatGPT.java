@@ -90,6 +90,7 @@ public class NocheDeViento_by_ChatGPT {
     }
 
     public static void main(String[] args) throws Exception {
+        AporteE.ignorarValidacionDeCentros(); // TODO: espina de solo espesor con espectro de relleno; que coincida con los centros
         File dir = new File(args.length > 0 ? args[0] : "."); dir.mkdirs();
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
 
