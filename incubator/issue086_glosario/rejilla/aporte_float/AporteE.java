@@ -99,12 +99,25 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
         };
     }
 
+    private static volatile boolean validarCentros = true;
+
+    /**
+     * Desactiva, para toda la JVM, la validación de los colores de los centros de {@link #gota}. Solo para código anterior a esa regla (espinas
+     * «de solo espesor» con un espectro de relleno) que hay que seguir ejecutando mientras se corrige; con la validación desactivada el color de los
+     * extremos de la espina se ignora, como antes, y las tapas y la cinta pueden quedar discontinuas si no coinciden.
+     *
+     * @deprecated nace obsoleto: la solución es que {@code normal(0)}, {@code contra(0)} y el extremo de la espina coincidan.
+     */
+    @Deprecated(forRemoval = true)
+    public static void ignorarValidacionDeCentros() { validarCentros = false; }
+
     /**
      * Los colores de los centros mandan: las funciones que tocan un centro (normal y contra en s = 0, y el extremo de la espina si la hay)
      * deben valer lo mismo ahí; fuera del centro normal y contra pueden diferir y se interpolan. Si no, la tapa tendría un salto en el
      * centro y la espina no sería continua con las tapas.
      */
     private static void centro(String donde, Gota g, ColorE n, ColorE c, ColorE e) {
+        if (!validarCentros) return;
         String d = difiere(n, c);
         if (d != null) throw new IllegalArgumentException("los colores de los centros deben coincidir (" + donde + "): normal(0) y contra(0) difieren en " + d);
         if (e != null && (d = difiere(n, e)) != null)
