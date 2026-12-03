@@ -29,7 +29,7 @@ public class Bambu_by_Claude {
         double e0 = ley.applyAsDouble(0), e1 = ley.applyAsDouble(1);
         AporteE.Degradado r1 = cerdas ? PruebaEspesorTrazo.cerdas(ra, e0, semilla) : PruebaEspesorTrazo.radial(ra, e0);
         AporteE.Degradado r2 = cerdas ? PruebaEspesorTrazo.cerdas(rb, e1, semilla + 1) : PruebaEspesorTrazo.radial(rb, e1);
-        AporteE.Degradado espina = v -> new AporteE.ColorE(ra, 1, 1, ley.applyAsDouble(v));
+        AporteE.Degradado espina = v -> { var m = AporteE.ColorE.mezcla(r1.en(0), r2.en(0), v); return new AporteE.ColorE(m.r(), m.s(), m.tinte(), ley.applyAsDouble(v)); };
         rj.aporta(AporteE.gota(g, r1, r1, espina, r2, r2, altura, Opciones.POR_DEFECTO));
     }
 
