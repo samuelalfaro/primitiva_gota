@@ -49,12 +49,15 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
      * {@code (1 − x) · (espina(v) − mezcla lineal de los centros)}. La corrección se aplica al espesor, a la dispersión S y al color
      * (en K/S por banda, donde la mezcla es lineal; se recorta a K/S ≥ 0 y S ≥ 0,001): así la carga del pincel puede cambiar a lo largo de la
      * pincelada con una espina hecha con {@link Carga}. Si la espina es justo la mezcla lineal de sus extremos, o su reflectancia es la misma
-     * en todo v, el color no se toca (solo el espesor). Las tapas siguen siendo constantes.
+     * en todo v, el color no se toca (solo el espesor). Los colores de los centros mandan: normal(0), contra(0) y el extremo de la espina deben coincidir (se valida,
+     * {@link IllegalArgumentException}); con eso la espina es continua con las tapas y la corrección es cero en los centros.
      */
     public static GeometriaE gota(Gota gota, Degradado normal1, Degradado contra1, Degradado espina, Degradado normal2, Degradado contra2, double altura, Opciones op) {
         final var cortes = op.tira().cortes(gota);
         final double a1 = cortes.c1(), a3 = cortes.c3();
         final ColorE ce1 = espina == null ? null : espina.en(0), ce2 = espina == null ? null : espina.en(1);
+        centro("extremo 1", gota, normal1.en(0), contra1.en(0), ce1);
+        centro("extremo 2", gota, normal2.en(0), contra2.en(0), ce2);
         return new GeometriaE() {
             @Override public Rectangle2D bounds() { return gota.bounds(); }
             @Override public void aporta(double x, double y, Consumer<AporteE> out) {
@@ -94,5 +97,28 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
             /** K/S de una reflectancia a espesor infinito (Kubelka-Munk). */
             double ks(double r) { r = Math.max(1e-6, Math.min(1, r)); return (1 - r) * (1 - r) / (2 * r); }
         };
+    }
+
+    /**
+     * Los colores de los centros mandan: las funciones que tocan un centro (normal y contra en s = 0, y el extremo de la espina si la hay)
+     * deben valer lo mismo ahí; fuera del centro normal y contra pueden diferir y se interpolan. Si no, la tapa tendría un salto en el
+     * centro y la espina no sería continua con las tapas.
+     */
+    private static void centro(String donde, Gota g, ColorE n, ColorE c, ColorE e) {
+        String d = difiere(n, c);
+        if (d != null) throw new IllegalArgumentException("los colores de los centros deben coincidir (" + donde + "): normal(0) y contra(0) difieren en " + d);
+        if (e != null && (d = difiere(n, e)) != null)
+            throw new IllegalArgumentException("los colores de los centros deben coincidir (" + donde + "): normal(0) y el extremo de la espina difieren en " + d);
+    }
+
+    /** Qué componente difiere entre dos colores (reflectancia, S, tinte o espesor), o {@code null} si son iguales. */
+    private static String difiere(ColorE a, ColorE b) {
+        final double tol = 1e-9;
+        if (a.r.length != b.r.length) return "el número de bandas";
+        for (int i = 0; i < a.r.length; i++) if (Math.abs(a.r[i] - b.r[i]) > tol) return "la reflectancia";
+        if (Math.abs(a.s - b.s) > tol) return "S";
+        if (Math.abs(a.tinte - b.tinte) > tol) return "el tinte";
+        if (Math.abs(a.espesor - b.espesor) > tol) return "el espesor";
+        return null;
     }
 }
