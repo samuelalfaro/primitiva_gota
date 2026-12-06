@@ -2,6 +2,8 @@
 
 Implementación de referencia (raster, píxel a píxel sobre un `BufferedImage` ARGB) de la primitiva y de la composición.
 Está repartida en paquetes por capas: cada paquete solo depende de los anteriores (lo comprueba `common.ArquitecturaPruebas`).
+El [GLOSARIO.md](GLOSARIO.md) define los conceptos que usa el código (familias de coordenadas, tira, solape, altura...) y
+anota los homónimos declarados, de cara a refactorizar sin ambigüedades.
 
 ## Organización
 
