@@ -14,7 +14,7 @@ public interface Geometria {
     Shape silueta();                 // contorno: alambre, SVG, depuración, rechazo rápido
     String label();                  // metadato de depuración
     double altura();                 // nivel entre geometrías de un Grupo (0 por defecto)
-    void aporta(double x, double y, Opciones op, Consumer<Aporte> out);
+    void aporta(double x, double y, Opciones op, Consumer<AporteR> out);
 
     /** Recorrido por visitante: una hoja se entrega a {@link Visitante#hoja}; {@link Grupo} lo redefine para descender. */
     default void acepta(Visitante v) { v.hoja(this); }
