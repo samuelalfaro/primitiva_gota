@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 /**
  * Varias geometrías sin relación topológica (gotas con relleno, grafos u otros grupos) que se pintan juntas. No hay
  * orden de pintado entre ellas: en cada píxel se juntan los aportes de todas y se componen de abajo a arriba por su
- * {@link Aporte#altura() altura}; con la misma altura va debajo la que se añadió antes (y, dentro de una geometría,
+ * {@link AporteR#altura() altura}; con la misma altura va debajo la que se añadió antes (y, dentro de una geometría,
  * su orden de siempre). Así una composición puede quedar por encima de otra sin depender de cuál se pinta primero.
  * <p>
  * La {@link #altura() altura} del grupo se suma a la de todos los aportes de sus hijos, como un desplazamiento: sube o
@@ -95,17 +95,17 @@ public final class Grupo implements Geometria {
         return this;
     }
 
-    private static final Comparator<Aporte> POR_ALTURA = Comparator.comparingDouble(Aporte::altura);
+    private static final Comparator<AporteR> POR_ALTURA = Comparator.comparingDouble(AporteR::altura);
 
     /**
-     * Los aportes de todas las geometrías, de abajo a arriba por la altura de su {@link Aporte} (la de la geometría desplazada
-     * por la de este grupo; no la de las aristas de un {@code Grafo}, ver {@link Aporte}). Orden estable: a igual altura, el
+     * Los aportes de todas las geometrías, de abajo a arriba por la altura de su {@link AporteR} (la de la geometría desplazada
+     * por la de este grupo; no la de las aristas de un {@code Grafo}, ver {@link AporteR}). Orden estable: a igual altura, el
      * de añadido y emisión.
      */
-    @Override public void aporta(double x, double y, Opciones op, Consumer<Aporte> out) {
-        final List<Aporte> ts = new ArrayList<>();
-        for (Geometria g : hijos) g.aporta(x, y, op, t -> ts.add(altura == 0 ? t : new Aporte(t.argb(), t.cobertura(), t.altura() + altura)));
+    @Override public void aporta(double x, double y, Opciones op, Consumer<AporteR> out) {
+        final List<AporteR> ts = new ArrayList<>();
+        for (Geometria g : hijos) g.aporta(x, y, op, t -> ts.add(altura == 0 ? t : new AporteR(t.argb(), t.cobertura(), t.altura() + altura)));
         if (ts.size() > 1) ts.sort(POR_ALTURA);         // List.sort es estable
-        for (Aporte t : ts) out.accept(t);
+        for (AporteR t : ts) out.accept(t);
     }
 }
