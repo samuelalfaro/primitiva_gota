@@ -15,7 +15,7 @@ import java.util.stream.IntStream;
  * <p>
  * Las geometrías se <b>aportan</b> (no se pintan); {@link #prensa(BufferedImage)} reparte la imagen en franjas de {@code franja}
  * filas de píxeles y, por cada píxel, muestrea una cuadrícula N×N: en cada muestra pide a todas las geometrías sus
- * {@link Aporte}s (el contrato actual {@code capas}), las ordena por altura (estable: a igual altura, el orden de aporte y de
+ * {@link Aporte}s (el contrato actual {@code aporta}), las ordena por altura (estable: a igual altura, el orden de aporte y de
  * emisión), las compone src-over y, al final, promedia las N×N muestras (en premultiplicado) y compone el píxel sobre lo que
  * ya hubiera en la imagen.
  * <p>
@@ -112,7 +112,7 @@ public final class Rejilla {
                         final Geometria g = geos.get(k); final Opciones op = ops.get(k);
                         for (int s = s0; s < s1; s++) {
                             final int ss = s;
-                            g.capas((s + 0.5) / n, ys, op, t -> { double c = cob(t.cobertura()); if (c > 0) f.anade(ss, t, c); });
+                            g.aporta((s + 0.5) / n, ys, op, t -> { double c = cob(t.cobertura()); if (c > 0) f.anade(ss, t, c); });
                         }
                     }
                     aportes += f.cuenta;

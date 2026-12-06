@@ -383,10 +383,10 @@ public final class Grafo implements Geometria {
     }
 
     /**
-     * Una capa por píxel: la gota que manda, con el color lateral de los nodos y la cobertura de la unión. Es lo que pinta
+     * Un aporte por píxel: la gota que manda, con el color lateral de los nodos y la cobertura de la unión. Es lo que pinta
      * {@code Plotter.plot(grafo, op)}, con la {@link #textura(Texturas.Textura) textura} si la hay.
      */
-    @Override public void capas(double x, double y, Opciones op, Consumer<Aporte> out) {
+    @Override public void aporta(double x, double y, Opciones op, Consumer<Aporte> out) {
         construye();
         final Prep pr = preps.computeIfAbsent(op, o -> prepara(rellenosPintado(), o));
         double[] ev = evalua(x, y, op, pr.ops());

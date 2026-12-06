@@ -39,8 +39,8 @@ public class PruebaTrenza {
         @Override public Shape silueta() { return p.silueta(); }
         @Override public String label() { return null; }
         @Override public double altura() { return 0; }
-        @Override public void capas(double x, double y, Opciones op, Consumer<Aporte> out) {
-            p.capas(x, y, op, t -> {
+        @Override public void aporta(double x, double y, Opciones op, Consumer<Aporte> out) {
+            p.aporta(x, y, op, t -> {
                 double tt = Coordenadas.porRho(g, x, y, Solape.TRAZO).t();
                 double h = alt.applyAsDouble(g.fraccion(tt));
                 if (prioridadCuerpo) {              // la regla del Grafo: entre gotas que contienen el píxel manda primero la que lo tiene en su cuerpo (no en la tapa del nodo)
@@ -70,9 +70,9 @@ public class PruebaTrenza {
         @Override public Shape silueta() { return caja; }
         @Override public String label() { return null; }
         @Override public double altura() { return 0; }
-        @Override public void capas(double x, double y, Opciones op, Consumer<Aporte> out) {
+        @Override public void aporta(double x, double y, Opciones op, Consumer<Aporte> out) {
             List<Aporte> ts = new ArrayList<>();
-            for (Geometria c : cintas) { Rectangle2D r = c.bounds(); if (x >= r.getMinX() - 2 && x <= r.getMaxX() + 2 && y >= r.getMinY() - 2 && y <= r.getMaxY() + 2) c.capas(x, y, op, ts::add); }
+            for (Geometria c : cintas) { Rectangle2D r = c.bounds(); if (x >= r.getMinX() - 2 && x <= r.getMaxX() + 2 && y >= r.getMinY() - 2 && y <= r.getMaxY() + 2) c.aporta(x, y, op, ts::add); }
             ts.sort(java.util.Comparator.comparingDouble(Aporte::altura));              // su regla: cuerpo (+1000) antes que tapa, luego altura
             for (Aporte t : ts) out.accept(new Aporte(t.argb(), t.cobertura(), 0));      // hacia fuera, todas a la altura de la geometría
         }

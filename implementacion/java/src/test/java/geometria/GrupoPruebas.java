@@ -16,7 +16,7 @@ import java.util.List;
 import pintado.Plotter;
 
 /**
- * Pruebas de {@link Grupo}: las capas de varias geometrías se componen por altura (no por orden de añadido), con
+ * Pruebas de {@link Grupo}: los aportes de varias geometrías se componen por altura (no por orden de añadido), con
  * empate por orden de añadido; el alfa deja ver lo de abajo; la altura del grupo desplaza a todos sus hijos; los
  * grupos se anidan; y se puede poner una composición por encima de otra, que es lo que el orden de pintado no permitía.
  */
@@ -162,7 +162,7 @@ public class GrupoPruebas {
         comprueba("Grafo: caminos() = sus gotas", cr.caminos().size() == cr.gotas().size() && !cr.caminos().isEmpty(), "");
         comprueba("esHoja/nHijos: hoja 0, grupo n, grupo vacío no es hoja", rojo.esHoja() && rojo.nHijos() == 0 && !externo.esHoja() && externo.nHijos() == 2 && !new Grupo().esHoja() && new Grupo().nHijos() == 0, "");
 
-        // 7. TRAZO: las capas de una gota con lazo se conservan en su orden dentro del grupo
+        // 7. TRAZO: los aportes de una gota con lazo se conservan en su orden dentro del grupo
         Pintada lazo = Pintada.de(Gota.curva(new Point2D.Double(100, 160), 16, new Gota.Vec(330, -420), new Point2D.Double(200, 160), 16, new Gota.Vec(-330, -420), Perfil.recto()),
                 Colores.dosColores(0xAAD94A38, 0xAA2F6DB5));
         BufferedImage sola = lienzo(), enGrupo = lienzo();

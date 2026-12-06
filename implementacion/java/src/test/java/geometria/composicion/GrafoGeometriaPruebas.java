@@ -113,7 +113,7 @@ public class GrafoGeometriaPruebas {
         Plotter.raster(c).plot(nuevo);
         comprueba("al añadir una arista, el pintado coincide con el de un grafo nuevo igual", diferencias(b, c)[0] == 0 && diferencias(a, b)[0] > 0, "");
 
-        // la textura es del Grafo y pasa por capas
+        // la textura es del Grafo y pasa por aporta()
         Texturas.Textura tex = Texturas.referenciaLados();
         for (Solape s : Solape.values()) {
             Opciones op = Opciones.POR_DEFECTO.conSolape(s);

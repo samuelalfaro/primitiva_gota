@@ -28,7 +28,7 @@ public interface Plotter {
 
     /**
      * Dibuja una geometría: por cada píxel de su {@link Geometria#bounds()} (con un margen de 2 píxeles para el
-     * antialiasing) compone, de abajo a arriba y en orden de altura, las capas que ella entrega.
+     * antialiasing) compone, de abajo a arriba y en orden de altura, los aportes que ella entrega.
      */
     void plot(Geometria g, Opciones op);
 
@@ -102,7 +102,7 @@ public interface Plotter {
             final java.awt.geom.Rectangle2D b = g.bounds();
             final Zona z = zona(b.getMinX(), b.getMaxX(), b.getMinY(), b.getMaxY(), 2);
             if (z == null) return;
-            recorre(z, (i, j) -> g.capas(i + 0.5, j + 0.5, op,
+            recorre(z, (i, j) -> g.aporta(i + 0.5, j + 0.5, op,
                     t -> set(i, j, componer(get(i, j), t.argb(), t.cobertura()))));
         }
 

@@ -107,20 +107,20 @@ public class PintadaPruebas {
             comprueba(k.nombre() + ": la silueta coincide con la máscara (<= " + 100 * tol + " %)", mal <= tol * n, mal + "/" + n);
         }
 
-        // capas: en PLANO una por píxel; en TRAZO, al menos una donde hay lazo
+        // aportes: en PLANO uno por píxel; en TRAZO, al menos una donde hay lazo
         Caso lazo = casos().get(3);
         Pintada pl = Pintada.de(lazo.gota(), lazo.relleno());
         int maxPlano = 0, maxTrazo = 0;
         for (int j = 0; j < H; j += 3) for (int i = 0; i < W; i += 3) {
             int[] n = { 0 };
-            pl.capas(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.PLANO), t -> n[0]++);
+            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.PLANO), t -> n[0]++);
             maxPlano = Math.max(maxPlano, n[0]);
             n[0] = 0;
-            pl.capas(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.TRAZO), t -> n[0]++);
+            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.TRAZO), t -> n[0]++);
             maxTrazo = Math.max(maxTrazo, n[0]);
         }
-        comprueba("PLANO entrega como mucho una capa por píxel", maxPlano <= 1, "máx " + maxPlano);
-        comprueba("TRAZO entrega varias capas donde el camino se cruza", maxTrazo >= 2, "máx " + maxTrazo);
+        comprueba("PLANO entrega como mucho un aporte por píxel", maxPlano <= 1, "máx " + maxPlano);
+        comprueba("TRAZO entrega varios aportes donde el camino se cruza", maxTrazo >= 2, "máx " + maxTrazo);
 
         System.out.printf("%d pruebas, %d fallos%n", pruebas, fallos);
         if (fallos > 0) System.exit(1);
