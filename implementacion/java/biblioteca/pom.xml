@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.samuelalfaro</groupId>
+        <artifactId>primitiva-gota-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>primitiva-gota</artifactId>
+    <name>Primitiva Gota</name>
+    <description>Primitiva de dibujo 2D que define las areas de influencia limitadas por el centro dirigido m\u00e1s cercano.</description>
+
+    <properties>
+        <!-- Niveles que ejecuta "mvn test": los rápidos por defecto; "mvn test -Pestudio" añade las matrices de estudio. -->
+        <suites.niveles>unitarias,regresion</suites.niveles>
+    </properties>
+
+    <build>
+        <plugins>
+            <!-- "mvn test" ejecuta las suites de los niveles de la propiedad suites.niveles (clase Todas, una JVM por suite). -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>suites</id>
+                        <phase>test</phase>
+                        <goals><goal>java</goal></goals>
+                        <configuration>
+                            <classpathScope>test</classpathScope>
+                            <mainClass>common.Todas</mainClass>
+                            <arguments>
+                                <argument>${project.build.outputDirectory}${path.separator}${project.build.testOutputDirectory}</argument>
+                                <argument>${suites.niveles}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- Todo el catálogo de suites, incluidas las matrices de estudio (~9 min de render en hardware modesto): mvn test -Pestudio. -->
+        <profile>
+            <id>estudio</id>
+            <properties>
+                <suites.niveles>unitarias,regresion,estudio</suites.niveles>
+            </properties>
+        </profile>
+    </profiles>
+</project>

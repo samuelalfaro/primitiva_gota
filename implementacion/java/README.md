@@ -7,8 +7,12 @@ anota los homónimos declarados, de cara a refactorizar sin ambigüedades.
 
 ## Organización
 
+Tres módulos Maven comparten el padre (el `pom.xml` de esta carpeta): `biblioteca` produce el artefacto
+principal (`primitiva-gota`) y `ejemplos` y `arte` son artefactos con identidad propia (`primitiva-gota-ejemplos`,
+`primitiva-gota-arte`) que dependen de él, de modo que cada demo o pieza se puede lanzar individualmente.
+
 ```
-src/main/java      la biblioteca, de abajo a arriba
+biblioteca/src/main/java      la biblioteca, de abajo a arriba
   forma/             la primitiva y su forma
     Gota.java            la primitiva: contenedor de parámetros (centros, radios, perfil y espina Bézier cúbica); implementa Camino
     Camino.java          consulta de solo lectura del camino de una gota (centros, radios, tangente, mascara()); lo implementa Gota
@@ -47,10 +51,11 @@ src/main/java      la biblioteca, de abajo a arriba
     PlotterSvg.java      dibuja el alambre como un documento SVG (se escribe al cerrar); los Grupo salen como <g id=label>
     Trazos.java          los trazos del modo alambre (rol + Shape): la ayuda común de PlotterAlambre y PlotterSvg
   utils/             transversal: funciones numéricas auxiliares (Utils), sin dependencias del proyecto
-src/test/java      las suites de pruebas (cada una es un programa con main; terminan con código 1 si algo falla)
+biblioteca/src/test/java      las suites de pruebas (cada una es un programa con main; terminan con código 1 si algo falla)
   common/Todas.java  las ejecuta, cada una en su JVM; niveles: unitarias, regresion y estudio
-src/test/resources textura base que usan algunas suites
-src/ejemplos/java  dibujos y demos (Flor, Hoja, Figura8, ...); se compilan con las pruebas para que sigan compilando
+biblioteca/src/test/resources textura base que usan algunas suites
+ejemplos/src/main/java         dibujos y demos (Flor, Hoja, Figura8, ...); el módulo ejemplos
+arte/src/main/java             las piezas del Club de los Cinco (*_by_Claude, *_by_Grok, ...); el módulo arte
 ```
 
 ## Uso
@@ -59,25 +64,29 @@ Maven es una ayuda de compilación, no un requisito: solo hace falta un JDK 17 o
 posteriores) y todo funciona sin entorno gráfico.
 
 ```
-mvn test                 # compila todo y ejecuta los niveles rápidos: unitarias + regresion (los segundos)
+mvn test                 # compila los tres módulos y ejecuta los niveles rápidos: unitarias + regresion (los segundos)
 mvn test -Pestudio       # añade las matrices de estudio (el render completo; ~9 min en hardware modesto)
 mvn test -Dsuites.niveles=estudio    # solo un nivel: unitarias, regresion o estudio
+mvn install              # instala los tres artefactos en el repositorio local
+mvn -pl ejemplos exec:java -Dexec.mainClass=Flor   # lanza un ejemplo individual (mvn -pl arte ... para una pieza)
 ./ejemplos.sh Flor       # ejecuta un ejemplo; la imagen queda en target/imagenes
 ```
 
 Sin Maven, con el `Makefile` (solo `javac` y `java`; mismos directorios `target/` que Maven):
 
 ```
-make                         # compila la biblioteca (target/classes) y las pruebas y ejemplos (target/test-classes)
+make                         # compila la biblioteca (target/classes), las pruebas (target/test-classes),
+                             # los ejemplos (target/ejemplos-classes) y el arte (target/arte-classes)
 make test                    # niveles rápidos: unitarias + regresion
 make test NIVELES=estudio    # un nivel concreto, o varios separados por comas; make test-todo ejecuta los tres
-make ejemplo EJ=Flor         # ejecuta un ejemplo; la imagen queda en target/imagenes
+make ejemplo EJ=Flor         # ejecuta un ejemplo (o una pieza de arte: EJ=Amapolas_by_Claude); la imagen queda en target/imagenes
 make clean
 make RELEASE=17              # (opcional) exige el nivel 17; con SOURCE=17 si al JDK le falta lib/ct.sym
 ```
 
-A mano: compilar `src/main/java` en un directorio, `src/test/java` y `src/ejemplos/java` en otro con el primero en el
-classpath, copiar `src/test/resources` a este segundo, y lanzar `common.Todas <classpath> [niveles,...]` o cualquier clase.
+A mano: compilar `biblioteca/src/main/java` en un directorio, y `biblioteca/src/test/java`, `ejemplos/src/main/java` y
+`arte/src/main/java` en otros tantos con el primero en el classpath, copiar `biblioteca/src/test/resources` al de las
+pruebas, y lanzar `common.Todas <classpath> [niveles,...]` o cualquier clase de ejemplo o de arte.
 
 ### Entornos sin pantalla ni fuentes
 

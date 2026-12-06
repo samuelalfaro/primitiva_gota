@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.samuelalfaro</groupId>
+        <artifactId>primitiva-gota-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>primitiva-gota-ejemplos</artifactId>
+    <name>Primitiva Gota: ejemplos</name>
+    <description>Demos de la primitiva Gota (Flor, Hoja, Figura8, ...), cada una con un main propio.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.samuelalfaro</groupId>
+            <artifactId>primitiva-gota</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Lanzar un ejemplo individual (con los artefactos instalados en el repositorio local):
+                 mvn exec:java -Dexec.mainClass=Flor  (o desde la raíz: mvn -pl ejemplos exec:java ...). -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

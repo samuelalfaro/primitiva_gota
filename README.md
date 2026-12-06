@@ -122,14 +122,15 @@ Esta transformación permite utilizar una misma tira de coordenadas para aplicar
 
 ```bash
 # Con Maven (opcional)
-mvn test                    # compila todo y ejecuta las pruebas rápidas
+mvn test                    # compila los tres módulos y ejecuta las pruebas rápidas
+mvn -pl ejemplos exec:java -Dexec.mainClass=Flor   # lanza un ejemplo individual (tras mvn install)
 ./ejemplos.sh Flor          # ejecuta un ejemplo específico
 
 # Solo con el JDK (javac), sin Maven
 cd implementacion/java
-make                        # compila la biblioteca, las pruebas y los ejemplos
+make                        # compila la biblioteca, las pruebas, los ejemplos y el arte
 make test                   # pruebas rápidas (unitarias + regresion); make test-todo añade las matrices de estudio
-make ejemplo EJ=Flor        # ejecuta un ejemplo
+make ejemplo EJ=Flor        # ejecuta un ejemplo (también sirve para el arte: EJ=Amapolas_by_Claude)
 ```
 
 Las imágenes generadas se guardan en `target/imagenes/`. En un entorno sin fuentes del sistema, las suites que rotulan
@@ -138,7 +139,7 @@ dibujan sin texto en lugar de fallar.
 ## 🔗 Recursos Adicionales
 
 - [Implementación de referencia en Java](implementacion/java/README.md)
-- [Pruebas y ejemplos](implementacion/java/src/test/java/)
+- [Pruebas](implementacion/java/biblioteca/src/test/java/)
 
 ## 🤖 El Club de los Cinco
 
