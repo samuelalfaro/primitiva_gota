@@ -24,8 +24,8 @@ public interface Geometria {
 
     /** Cada camino con la transformación acumulada hasta él (hoy siempre la identidad: aún no hay transformadas). */
     default void recorre(BiConsumer<Camino, AffineTransform> f) {
-        acepta(new Visitante() {
-            @Override public void hoja(Geometria g) { for (Camino c : g.caminos()) f.accept(c, new AffineTransform()); }
+        acepta((Geometria g) -> {
+            for (Camino c : g.caminos()) f.accept(c, new AffineTransform());
         });
     }
 

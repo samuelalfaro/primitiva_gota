@@ -53,7 +53,9 @@ public class GrupoPruebas {
 
     static List<Geometria> hojas(Geometria g) {
         List<Geometria> r = new ArrayList<>();
-        g.acepta(new Visitante() { @Override public void hoja(Geometria h) { r.add(h); } });
+        g.acepta((Geometria h) -> {
+            r.add(h);
+        });
         return r;
     }
 
@@ -147,7 +149,9 @@ public class GrupoPruebas {
         });
         comprueba("entra() = false no desciende pero sale() se llama", ev.equals(List.of("entra null", "hoja", "entra in", "sale in", "sale null")), ev.toString());
         ev.clear();
-        rojo.acepta(new Visitante() { @Override public void hoja(Geometria g) { ev.add("hoja"); } });
+        rojo.acepta((Geometria g) -> {
+            ev.add("hoja");
+        });
         comprueba("una hoja llama a hoja() una vez", ev.size() == 1, ev.toString());
         comprueba("caminos(): uno por pintada y concatenados en el grupo", rojo.caminos().size() == 1 && externo.caminos().size() == 2 && new Grupo().caminos().isEmpty() && externo.caminos().get(0) == rojo.gota(), "");
         int[] nr = {0};
