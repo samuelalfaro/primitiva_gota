@@ -6,7 +6,7 @@ import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import forma.Gota;
 import geometria.Geometria;
-import geometria.Tinta;
+import geometria.Aporte;
 import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -56,9 +56,9 @@ public final class Pintada implements Geometria {
 
     @Override public double altura() { return altura; }
 
-    @Override public void capas(double x, double y, Opciones op, Consumer<Tinta> out) {
+    @Override public void capas(double x, double y, Opciones op, Consumer<Aporte> out) {
         final Relleno rel = rellenos.computeIfAbsent(op, o -> relleno.para(gota, o));
         op.solape().capas(gota, Coordenadas.de(gota, op), x, y,
-                capa -> out.accept(new Tinta(rel.argb(capa.punto()), capa.cobertura(), altura)));
+                capa -> out.accept(new Aporte(rel.argb(capa.punto()), capa.cobertura(), altura)));
     }
 }

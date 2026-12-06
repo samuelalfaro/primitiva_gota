@@ -5,7 +5,7 @@ import coordenadas.Opciones;
 import coordenadas.Solape;
 import forma.Gota;
 import geometria.Geometria;
-import geometria.Tinta;
+import geometria.Aporte;
 import geometria.composicion.Pintada;
 import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
@@ -39,7 +39,7 @@ public class PruebaTrenza {
         @Override public Shape silueta() { return p.silueta(); }
         @Override public String label() { return null; }
         @Override public double altura() { return 0; }
-        @Override public void capas(double x, double y, Opciones op, Consumer<Tinta> out) {
+        @Override public void capas(double x, double y, Opciones op, Consumer<Aporte> out) {
             p.capas(x, y, op, t -> {
                 double tt = Coordenadas.porRho(g, x, y, Solape.TRAZO).t();
                 double h = alt.applyAsDouble(g.fraccion(tt));
@@ -48,7 +48,7 @@ public class PruebaTrenza {
                     double v = Coordenadas.uv(g, x, y, op).v();
                     if (v >= ck.c1() && v <= ck.c3()) h += 1000;
                 }
-                out.accept(new Tinta(t.argb(), t.cobertura(), h));
+                out.accept(new Aporte(t.argb(), t.cobertura(), h));
             });
         }
     }
@@ -70,11 +70,11 @@ public class PruebaTrenza {
         @Override public Shape silueta() { return caja; }
         @Override public String label() { return null; }
         @Override public double altura() { return 0; }
-        @Override public void capas(double x, double y, Opciones op, Consumer<Tinta> out) {
-            List<Tinta> ts = new ArrayList<>();
+        @Override public void capas(double x, double y, Opciones op, Consumer<Aporte> out) {
+            List<Aporte> ts = new ArrayList<>();
             for (Geometria c : cintas) { Rectangle2D r = c.bounds(); if (x >= r.getMinX() - 2 && x <= r.getMaxX() + 2 && y >= r.getMinY() - 2 && y <= r.getMaxY() + 2) c.capas(x, y, op, ts::add); }
-            ts.sort(java.util.Comparator.comparingDouble(Tinta::altura));              // su regla: cuerpo (+1000) antes que tapa, luego altura
-            for (Tinta t : ts) out.accept(new Tinta(t.argb(), t.cobertura(), 0));      // hacia fuera, todas a la altura de la geometría
+            ts.sort(java.util.Comparator.comparingDouble(Aporte::altura));              // su regla: cuerpo (+1000) antes que tapa, luego altura
+            for (Aporte t : ts) out.accept(new Aporte(t.argb(), t.cobertura(), 0));      // hacia fuera, todas a la altura de la geometría
         }
     }
 

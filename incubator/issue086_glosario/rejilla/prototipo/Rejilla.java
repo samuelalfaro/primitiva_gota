@@ -1,6 +1,6 @@
 import coordenadas.Opciones;
 import geometria.Geometria;
-import geometria.Tinta;
+import geometria.Aporte;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -15,7 +15,7 @@ import java.util.stream.IntStream;
  * <p>
  * Las geometrías se <b>aportan</b> (no se pintan); {@link #prensa(BufferedImage)} reparte la imagen en franjas de {@code franja}
  * filas de píxeles y, por cada píxel, muestrea una cuadrícula N×N: en cada muestra pide a todas las geometrías sus
- * {@link Tinta}s (el contrato actual {@code capas}), las ordena por altura (estable: a igual altura, el orden de aporte y de
+ * {@link Aporte}s (el contrato actual {@code capas}), las ordena por altura (estable: a igual altura, el orden de aporte y de
  * emisión), las compone src-over y, al final, promedia las N×N muestras (en premultiplicado) y compone el píxel sobre lo que
  * ya hubiera en la imagen.
  * <p>
@@ -58,7 +58,7 @@ public final class Rejilla {
         final int[] cabeza; int[] sig = new int[256], argb = new int[256]; double[] cob = new double[256], alt = new double[256];
         int cuenta = 0;
         Fila(int muestras) { cabeza = new int[muestras]; Arrays.fill(cabeza, -1); }
-        void anade(int s, Tinta t, double c) {
+        void anade(int s, Aporte t, double c) {
             if (cuenta == sig.length) {
                 int m = cuenta * 2;
                 sig = Arrays.copyOf(sig, m); argb = Arrays.copyOf(argb, m); cob = Arrays.copyOf(cob, m); alt = Arrays.copyOf(alt, m);
