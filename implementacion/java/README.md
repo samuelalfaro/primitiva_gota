@@ -2,7 +2,7 @@
 
 Implementación de referencia (raster, píxel a píxel sobre un `BufferedImage` ARGB) de la primitiva y de la composición.
 Está repartida en paquetes por capas: cada paquete solo depende de los anteriores (lo comprueba `common.ArquitecturaPruebas`).
-El [GLOSARIO.md](GLOSARIO.md) define los conceptos que usa el código (familias de coordenadas, tira, solape, altura...) y
+El [GLOSARIO.md](GLOSARIO.md) define los conceptos que usa el código (familias de coordenadas, tira, solape, aporte, altura...) y
 anota los homónimos declarados, de cara a refactorizar sin ambigüedades.
 
 ## Organización
@@ -34,10 +34,10 @@ src/main/java      la biblioteca, de abajo a arriba
     Mezcla.java          interpolación entre dos colores (RGB, RGB lineal, HSL, Oklch)
     Combinacion.java     composición de rellenos al estilo glTexEnv (color x textura)
   geometria/         lo que se puede pintar
-    Geometria.java       contrato: bounds, silueta, label, altura, capas(x, y, opciones, salida); acepta(Visitante), caminos(), recorre, esHoja, nHijos
-    Tinta.java           una capa de un píxel: color ARGB, cobertura y altura
+    Geometria.java       contrato: bounds, silueta, label, altura, aporta(x, y, opciones, salida); acepta(Visitante), caminos(), recorre, esHoja, nHijos
+    Aporte.java          lo que una geometría aporta en un píxel: color ARGB, cobertura y altura
     Visitante.java       recorrido de la estructura: hoja, entra(Grupo), sale(Grupo)
-    Grupo.java           varias geometrías sin topología; las capas de sus hijos se ordenan por altura (estable)
+    Grupo.java           varias geometrías sin topología; los aportes de sus hijos se ordenan por altura (estable)
     composicion/       las geometrías concretas
       Pintada.java         una gota con su relleno, como Geometria
       Grafo.java           composición topológica: varias gotas con nodos compartidos (cadena, ciclo, estrella, ocho); también textura(...)
@@ -111,7 +111,7 @@ Gota ──implementa──> Camino <──lee── Coordenadas ──usa──
 Coordenadas ──> Colores ──┐
             └─> Texturas ─┼─> Relleno ──> color ARGB     (Colores y Texturas interpolan con Mezcla)
 Combinacion combina dos rellenos cualquiera.
-Pintada (gota + relleno), Grafo (gotas con nodos compartidos) y Grupo implementan Geometria; Plotter las pinta con capas().
+Pintada (gota + relleno), Grafo (gotas con nodos compartidos) y Grupo implementan Geometria; Plotter las pinta con aporta().
 ```
 
 ## Modelo de color y textura en la tira

@@ -61,7 +61,7 @@ public record Aporte(double L, double a, double b, double opacidad, double cober
         return new GeometriaF() {
             @Override public Rectangle2D bounds() { return g.bounds(); }
             @Override public void aporta(double x, double y, Consumer<Aporte> out) {
-                g.capas(x, y, op, t -> {
+                g.aporta(x, y, op, t -> {
                     double[] o = Oklab.desdeSrgb(t.argb());
                     out.accept(new Aporte(o[0], o[1], o[2], (t.argb() >>> 24) / 255.0, t.cobertura(), t.altura()));
                 });

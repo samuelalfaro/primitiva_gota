@@ -6,7 +6,7 @@ import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import forma.Gota;
 import geometria.Geometria;
-import geometria.Tinta;
+import geometria.Aporte;
 import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Una {@link Gota} con su {@link Relleno}: la gota sola solo guarda parámetros y no se puede pintar, esta sí.
- * Las capas de cada píxel son las que da el solape de las opciones ({@code PLANO}: una; {@code TRAZO}: una por
+ * Los aportes de cada píxel salen de las capas que da el solape de las opciones ({@code PLANO}: una; {@code TRAZO}: una por
  * pasada del camino), con el color que el relleno da a su punto.
  */
 public final class Pintada implements Geometria {
@@ -56,9 +56,9 @@ public final class Pintada implements Geometria {
 
     @Override public double altura() { return altura; }
 
-    @Override public void capas(double x, double y, Opciones op, Consumer<Tinta> out) {
+    @Override public void aporta(double x, double y, Opciones op, Consumer<Aporte> out) {
         final Relleno rel = rellenos.computeIfAbsent(op, o -> relleno.para(gota, o));
         op.solape().capas(gota, Coordenadas.de(gota, op), x, y,
-                capa -> out.accept(new Tinta(rel.argb(capa.punto()), capa.cobertura(), altura)));
+                capa -> out.accept(new Aporte(rel.argb(capa.punto()), capa.cobertura(), altura)));
     }
 }
