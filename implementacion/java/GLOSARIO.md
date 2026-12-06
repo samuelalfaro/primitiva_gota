@@ -2,7 +2,8 @@
 
 Cada concepto que usa el código, definido una vez y sin ambigüedad. Es la referencia común antes de
 refactorizar: si un nombre se usa para dos cosas, aparece en [Homónimos declarados](#homónimos-declarados)
-con su propuesta de renombrado (pendiente de decidir, nada aplicado aún).
+con su propuesta de renombrado. Aplicada la fase 1 de la #86 (`Tinta` → `Aporte` y `Geometria.capas` →
+`aporta`); el resto sigue pendiente de decidir.
 
 Reglas que el glosario defiende:
 
@@ -52,8 +53,8 @@ src/main/java
 │                          Coordenadas, Punto, Costura, Zonas, Tira, Cortes, Solape, Contorno, Opciones
 ├── color/               de un punto a un color: rellenos, degradados, mezclas y texturas
 │                          Relleno, Colores, Degradado, Mezcla, Texturas, Combinacion
-├── geometria/           lo que se puede pintar: la estructura de capas
-│   │                      Geometria, Tinta, Grupo, Visitante
+├── geometria/           lo que se puede pintar y lo que aporta: la estructura de geometrías
+│   │                      Geometria, Aporte, Grupo, Visitante
 │   └── composicion/     geometrías concretas
 │                          Pintada (gota + relleno), Grafo (topología de nodos y aristas)
 ├── pintado/             plotters: ensamblan y dibujan; son los únicos que conocen a todos
@@ -132,7 +133,8 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
   abajo arriba; manda la de mayor clave: `t` en la banda, y las tapas como si prolongaran el
   trazo). Produce las **capas** de cada píxel. La diferencia se ve con translúcidos y texturas.
 - **Capa** (`Solape.Capa`) — record `(cobertura, Punto)`: una contribución de un píxel antes de
-  convertir a color. No confundir con `Tinta`.
+  convertir a color. No confundir con `Aporte`: la capa es una pasada del solape, sin color aún; el aporte es lo que
+  entrega una geometría ya resuelto.
 - **Contorno** — los tramos de la envolvente que son **borde** real de la gota (`borde`) y los
   que quedan dentro por lazos, cuellos o pliegues (`oculta`). Lo usan la silueta de las
   geometrías y el modo alambre.
@@ -167,12 +169,12 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
 ### `geometria` — lo que se puede pintar
 
 - **Geometría** (`Geometria`) — contrato de lo pintable: `bounds`, `silueta` (contorno como
-  `Shape`), `label`, `altura()`, `capas(x, y, opciones, salida)`, `acepta(Visitante)`,
+  `Shape`), `label`, `altura()`, `aporta(x, y, opciones, salida)`, `acepta(Visitante)`,
   `caminos()`.
-- **Tinta** — la capa final de un píxel: record `(argb, cobertura, altura)`. Cada geometría
-  emite sus tintas ya resueltas y `Plotter` las compone de abajo arriba.
+- **Aporte** — lo que una geometría aporta a un píxel, ya resuelto: record `(argb, cobertura, altura)`. Cada
+  geometría entrega los suyos con `aporta(...)` y `Plotter` los compone de abajo arriba.
 - **Grupo** — geometrías sin relación topológica pintadas juntas. No hay orden de pintado: en
-  cada píxel se ordenan las capas de todos los hijos por su `Tinta.altura()` (estable: a igual
+  cada píxel se ordenan los aportes de todos los hijos por su `Aporte.altura()` (estable: a igual
   altura, debajo la añadida antes). La altura del grupo se **suma** a la de sus hijos.
 - **Visitante** — recorrido de la estructura sin exponer a los hijos: `hoja(g)`,
   `entra(Grupo)`/`sale(Grupo)`.
@@ -191,7 +193,7 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
 ### `pintado` — los plotters
 
 - **Plotter** — ensambla máscara, coordenadas y color para dibujar una geometría:
-  `Plotter.raster(imagen).plot(geometria, opciones)` compone las `Tinta` de abajo a arriba con
+  `Plotter.raster(imagen).plot(geometria, opciones)` compone los `Aporte` de abajo a arriba con
   alfa y antialiasing.
 - **Alambre** — representación vectorial de la estructura, sin relleno: los trazos los calcula
   `Trazos` y los dibuja `PlotterAlambre` (raster) o los escribe `PlotterSvg` (SVG, con los
@@ -202,10 +204,17 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
   interiores), `EXTREMO`, `CAMINO` (la Bézier de los centros) y `TIRADOR`.
 - **Cobertura** — fracción del píxel que cubre la gota, en `[0, 1]` (antialiasing de medio píxel
   a cada lado del borde). Un solo concepto con tres puertas de entrada: `Mascara.cobertura`,
-  `Hebra.cobertura` y `Tinta.cobertura`. El semiancho del antialiasing es la constante `BANDA`.
+  `Hebra.cobertura` y `Aporte.cobertura`. El semiancho del antialiasing es la constante `BANDA`.
 - **Cache** — la memoria por instancia de `Camino.cache()`: cálculos derivados del camino
   (coordenadas de la tira, siluetas...). Claves y valores son de quien la usa; vive y muere con
   el camino. Es lo que mantiene la consulta sin estado global.
+
+### En estudio (aún no están en la API)
+
+- **Rejilla** y **prensado** — la idea de que las geometrías dejen sus `Aporte` en una rejilla y que el prensado
+  los convierta en imagen (con sobremuestreo N×N y franjas de filas para acotar la memoria). Hoy `Plotter` compone
+  los aportes píxel a píxel; la Rejilla solo existe como prototipo medido en
+  [`incubator/issue086_glosario/`](../../incubator/issue086_glosario/README.md). De ahí sale el nombre `Aporte`.
 
 ---
 
@@ -220,15 +229,15 @@ Vive en cuatro sitios con tres planos distintos:
 
 | Dónde | Significado | Plano |
 |---|---|---|
-| `Arista.altura(f)` | ordena las capas **por píxel** dentro de un `Grafo` (quién tapa a quién en cada cruce) | dentro de un grafo |
-| `Tinta.altura()` | la capa emitida; `Grupo` la usa para ordenar **entre geometrías** | entre geometrías |
-| `Geometria.altura()` (`Grupo`, `Grafo`, `Pintada`) | **nivel** de la geometría respecto a sus hermanas en un `Grupo`; se suma a las tintas de sus capas | entre geometrías |
-| `Plotter` (javadoc) | «en orden de altura»: se refiere a la de `Tinta` | entre geometrías |
+| `Arista.altura(f)` | ordena los aportes **por píxel** dentro de un `Grafo` (quién tapa a quién en cada cruce) | dentro de un grafo |
+| `Aporte.altura()` | el aporte emitido; `Grupo` la usa para ordenar **entre geometrías** | entre geometrías |
+| `Geometria.altura()` (`Grupo`, `Grafo`, `Pintada`) | **nivel** de la geometría respecto a sus hermanas en un `Grupo`; se suma a los aportes de sus hijos | entre geometrías |
+| `Plotter` (javadoc) | «en orden de altura»: se refiere a la de `Aporte` | entre geometrías |
 
-El propio javadoc de `Tinta` avisa: «hay dos "alturas" con el mismo nombre que viven en planos
+El propio javadoc de `Aporte` avisa: «hay dos "alturas" con el mismo nombre que viven en planos
 distintos». Resumen: *altura de arista* = orden local por píxel; *altura de geometría* = orden
 global entre hermanas. Sugerencia pendiente de decidir: llamar `nivel()` a la de `Geometria`
-(y `nivel(f)` a la de `Arista`), dejando `altura()` solo para `Tinta`.
+(y `nivel(f)` a la de `Arista`), dejando `altura()` solo para `Aporte`.
 
 ### `silueta` — construcción o contorno
 
@@ -282,12 +291,13 @@ No son homónimos, pero sí la familia que más cuesta seguir: `t` (parámetro),
 
 ---
 
-## Pendientes de decidir (nada aplicado)
+## Pendientes de decidir
 
 - `altura()` → `nivel()` en `Geometria`, `Grupo`, `Grafo`, `Pintada` y `Arista` (y revisar el
-  javadoc de `Tinta` y de `Plotter`).
+  javadoc de `Aporte` y de `Plotter`).
 - `SiluetaCurva.estado(x)` → `marco(x)` (o el nombre que se decida) si se toca la clase.
 - `Solape.TRAZO` frente al modo alambre (`Trazos`): decidir el reparto de nombres.
 - Las tres `u`: dejarlas documentadas o renombrar la del modelo radial (`Colores`) y la de
   `Mezcla`.
-- Actualizar el árbol de paquetes de [README.md](README.md) si algún renombrado llega a aplicarse.
+- Revisar el árbol de paquetes de [README.md](README.md) si se aplica algún otro renombrado (la fase 1 ya está
+  reflejada).
