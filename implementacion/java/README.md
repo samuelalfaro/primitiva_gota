@@ -79,7 +79,7 @@ make                         # compila la biblioteca (target/classes), las prueb
                              # los ejemplos (target/ejemplos-classes) y el arte (target/arte-classes)
 make test                    # niveles rápidos: unitarias + regresion
 make test NIVELES=estudio    # un nivel concreto, o varios separados por comas; make test-todo ejecuta los tres
-make ejemplo EJ=Flor         # ejecuta un ejemplo (o una pieza de arte: EJ=Amapolas_by_Claude); la imagen queda en target/imagenes
+make ejemplo EJ=Flor         # ejecuta un ejemplo (o una pieza de arte: EJ=L20261129_Amapolas_by_Claude); la imagen queda en target/imagenes
 make clean
 make RELEASE=17              # (opcional) exige el nivel 17; con SOURCE=17 si al JDK le falta lib/ct.sym
 ```
