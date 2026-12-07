@@ -82,7 +82,8 @@ public class ArquitecturaPruebas {
     static String sinComentariosNiCadenas(String s) {
         s = s.replaceAll("(?s)/\\*.*?\\*/", "");
         s = s.replaceAll("//[^\\n]*", "");
-        return s.replaceAll("\"(\\\\.|[^\"\\\\])*\"", "\"\"");
+        // Patrón "desenrollado": el clásico "(\\.|[^"\\])*" gasta un nivel de pila por carácter y desborda en ficheros con comillas largas.
+        return s.replaceAll("\"[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\"", "\"\"");
     }
 
     /** Paquete → paquetes del proyecto que usa (por import o por nombre calificado). */
