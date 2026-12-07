@@ -22,7 +22,7 @@ import javax.imageio.ImageIO;
  * El fondo del abismo y el plancton van directamente en el raster; el pez entero llama a render.
  * Escribe pez_abisal.png en el directorio actual.
  */
-public class PezAbisal {
+public class L20261121_PezAbisal_by_Vibe {
     static final int W = 820, H = 560;
     static final Mezcla RGB = Mezcla.RGB;
 

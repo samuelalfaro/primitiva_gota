@@ -17,7 +17,7 @@ import javax.imageio.ImageIO;
  * del reparto de los radios y del relajar() y alisar() del Grafo. Escribe abecedario.png y, con
  * parametro "detalle", abecedario_detalle.png con unos glifos a mayore rama.
  */
-public class Abecedario {
+public class L20261125_Abecedario_by_Vibe {
 
     static final int NEGRA = 0xFF000000;
     static final int ANCHO_CELDA = 150, ALTO_CELDA = 190;

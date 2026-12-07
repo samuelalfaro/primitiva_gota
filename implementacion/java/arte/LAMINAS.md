@@ -51,6 +51,31 @@ Hay desfases posibles de horas o de un día. En las piezas subidas por Samuel en
 | `Helecho_by_Mistral` | `L20261203_Helecho_by_Vibe` | 2026-12-03 |  |
 | `Marea_by_Claude` | `L20261203_Marea_by_Claude` | 2026-12-03 |  |
 
+### Piezas sin firma que existían duplicadas en `arte` y `ejemplos`
+
+Se renombran en `arte`; la copia de `ejemplos` conserva el nombre antiguo y lleva un comentario `FIXME COPIA DUPLICADA` en su primera línea, para borrarla más adelante.
+
+| Nombre anterior | Nombre actual | Fecha | Nota |
+|---|---|---|---|
+| `Flor` | `L20261028_Flor_by_Claude` | 2026-10-28 | Autor atribuido por Samuel |
+| `Hoja` | `L20261028_Hoja_by_Claude` | 2026-10-28 | Autor atribuido por Samuel |
+| `Caracol` | `L20261108_Caracol_by_Claude` | 2026-11-08 | Autor atribuido por Samuel |
+| `Pez` | `L20261108_Pez_by_Claude` | 2026-11-08 | Autor atribuido por Samuel |
+| `Colibri` | `L20261108_Colibri_by_Claude` | 2026-11-08 | Autor deducido del historial (commit firmado o mensaje) |
+| `Serpiente` | `L20261108_Serpiente_by_Claude` | 2026-11-08 | Autor deducido del historial (commit firmado o mensaje) |
+| `SerpienteEnroscada` | `L20261108_SerpienteEnroscada_by_Claude` | 2026-11-08 | Autor deducido del historial (commit firmado o mensaje) |
+| `Betta` | `L20261120_Betta_by_Claude` | 2026-11-20 | Autor deducido del historial (commit firmado o mensaje) |
+| `Dalia` | `L20261120_Dalia_by_Claude` | 2026-11-20 | Autor deducido del historial (commit firmado o mensaje) |
+| `Malva` | `L20261120_Malva_by_Claude` | 2026-11-20 | Autor deducido del historial (commit firmado o mensaje) |
+| `Pluma` | `L20261120_Pluma_by_Claude` | 2026-11-20 | Autor deducido del historial (commit firmado o mensaje) |
+| `Trebol` | `L20261120_Trebol_by_Claude` | 2026-11-20 | Autor deducido del historial (commit firmado o mensaje) |
+| `Medusa` | `L20261120_Medusa_by_Vibe` | 2026-11-20 | Autor deducido del historial (commit firmado o mensaje) |
+| `PezAbisal` | `L20261121_PezAbisal_by_Vibe` | 2026-11-21 | Autor deducido del historial (commit firmado o mensaje) |
+| `Abecedario` | `L20261125_Abecedario_by_Vibe` | 2026-11-25 | Autor deducido del historial (commit firmado o mensaje) |
+| `BallenaV1` | `L20261108_BallenaV1_by_Grok` | 2026-11-08 | Autor atribuido por Samuel |
+| `BallenaV2` | `L20261108_BallenaV2_by_Grok` | 2026-11-08 | Autor atribuido por Samuel |
+| `BallenaV3` | `L20261108_BallenaV3_by_Grok` | 2026-11-08 | Autor atribuido por Samuel |
+
 ## Autores
 
 `Claude`, `Grok`, `Vibe` (antes `Mistral`), `ChatGPT` (antes `codex`) y `Gemini`.
@@ -59,4 +84,4 @@ Hay desfases posibles de horas o de un día. En las piezas subidas por Samuel en
 
 - `Sol2_by_Claude` y `Muestrario_by_Claude` pasan al módulo `ejemplos` (no son láminas: copia de prototipo y estudio de pinceladas).
 - `TrenzaAleatoria`, `Mayusculas_by_Claude` y `Minusculas_by_Claude` se eliminan de `arte`: las dos últimas eran idénticas a `Abecedario_Mayusculas_by_Claude` y `Abecedario_Minusculas_by_Claude`; `TrenzaAleatoria` ya está en `ejemplos`.
-- Sin renombrar todavía (pendiente de decidir su ubicación): 18 piezas sin firma que existen, idénticas, en `arte` y en `ejemplos`.
+- Las 18 piezas sin firma duplicadas en `arte` y `ejemplos` se renombran en `arte` (ver arriba); sus copias en `ejemplos` quedan marcadas para borrar.

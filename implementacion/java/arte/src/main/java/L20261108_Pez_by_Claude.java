@@ -12,7 +12,7 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /** Dibujo libre solo con la API de Grafo: un pez (y el océano, una sola gota enorme) con aletas, escamas (textura con alfa), ojo, burbujas y algas. */
-public class Pez {
+public class L20261108_Pez_by_Claude {
     static final int W = 700, H = 440;
 
     static final int LOMO = 0xFF1E88A8, VIENTRE = 0xFFFFB74D, PLATA = 0xFFFFE0A3, ALETA = 0xFFFF7043, ALETA2 = 0xFFFFA070, OSC = 0xFFBF4A22;

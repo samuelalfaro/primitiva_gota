@@ -13,11 +13,11 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /**
- * Malva: cinco pétalos que salen del centro M y vuelven a él (nodo de grado 10), en un solo Grafo. Los pétalos
+ * L20261120_Malva_by_Claude: cinco pétalos que salen del centro M y vuelven a él (nodo de grado 10), en un solo Grafo. Los pétalos
  * se solapan entre sí como en la flor real. Escribe malva.png con tres paneles: PLANO, TRAZO y TRAZO con un botón
  * dibujado encima de M (un adorno del ejemplo, no una regla de la composición: tapa las uniones como salgan).
  */
-public class Malva {
+public class L20261120_Malva_by_Claude {
     static final int W = 700, H = 700, CX = 350, CY = 350;
     static final Mezcla RGB = Mezcla.RGB;
     static int mezcla(int a, int b, double t) { return RGB.mezclar(a, b, Math.max(0, Math.min(1, t))); }

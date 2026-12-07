@@ -16,7 +16,7 @@ import javax.imageio.ImageIO;
  * (los cuatro, la misma función) dibujan los anillos concéntricos; las barbas son gotas finas con base ancha, punta
  * fina y alfa hacia el borde, con el color corriendo por la espina. Escribe pluma.png.
  */
-public class Pluma {
+public class L20261120_Pluma_by_Claude {
     static final int W = 700, H = 720;
     static final Mezcla RGB = Mezcla.RGB;
 
@@ -72,7 +72,7 @@ public class Pluma {
 
     static void ojo(BufferedImage im, double x, double y) {
         Gota g = Gota.lineal(new Point2D.Double(x, y - 16), 62, new Point2D.Double(x, y + 22), 54, Perfil.recto());
-        Degradado f = Pluma::anillos;
+        Degradado f = L20261120_Pluma_by_Claude::anillos;
         // un mismo perfil en los cuatro radios; la espina es el color del centro (constante)
         Degradado centro = Degradado.constante(COLORES[0]);
         Plotter.raster(im).plot(g, Colores.cadenaLateral(new Colores.Funciones(f, f, centro, f, f), RGB));

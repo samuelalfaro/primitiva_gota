@@ -13,7 +13,7 @@ import javax.imageio.ImageIO;
  * el ajuste lateral, y las venas son otra composición (nervio central y ramas curvadas hacia la punta) pintada encima.
  * La hoja se define en sus coordenadas y se coloca con una semejanza (posición de la base, ángulo y escala).
  */
-public class Hoja {
+public class L20261028_Hoja_by_Claude {
     static final int W = 500, H = 700, FONDO = 0xFFF4F1EA;
     static final double BX = 226, BY = 655;    // base de la hoja en sus coordenadas
     static final double EJE = Math.atan2(70 - 655, 318 - 226);   // dirección base -> punta

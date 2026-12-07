@@ -16,7 +16,7 @@ import javax.imageio.ImageIO;
  * Nodos compartidos (cola grado 3, centro y anterior grado 3).
  * Continuidad real de color y tangentes en las uniones.
  */
-public class BallenaV3 {
+public class L20261108_BallenaV3_by_Grok {
     static final int W = 1000, H = 640;
     static final int FONDO = 0xFFB8E0F0;
 
@@ -96,7 +96,7 @@ public class BallenaV3 {
         // Chorro
         dibujarChorro(im, 730, 205);
 
-        System.out.printf("BallenaV3 render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
+        System.out.printf("L20261108_BallenaV3_by_Grok render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
         ImageIO.write(im, "png", new File("ballena_v3.png"));
     }
 

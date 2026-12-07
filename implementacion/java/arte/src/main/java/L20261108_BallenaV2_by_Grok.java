@@ -15,7 +15,7 @@ import javax.imageio.ImageIO;
  * Mejores proporciones, curvatura S, chorro de agua, paleta más coherente.
  * Sigue usando composiciones separadas, pero con más cuidado formal.
  */
-public class BallenaV2 {
+public class L20261108_BallenaV2_by_Grok {
     static final int W = 1000, H = 620;
     static final int FONDO = 0xFFB8E0F0;
 
@@ -90,7 +90,7 @@ public class BallenaV2 {
         // Chorro
         dibujarChorro(im, 720, 210);
 
-        System.out.printf("BallenaV2 render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
+        System.out.printf("L20261108_BallenaV2_by_Grok render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
         ImageIO.write(im, "png", new File("ballena_v2.png"));
     }
 

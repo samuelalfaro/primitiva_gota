@@ -11,7 +11,7 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /** Dibujo libre solo con la API de Grafo: un caracol sobre una hoja (concha en espiral como cadena de nodos de radio decreciente). */
-public class Caracol {
+public class L20261108_Caracol_by_Claude {
     static final int W = 640, H = 620, FONDO = 0xFFF4F1EA, RECORTE = 130, ALTO = 480;
 
     static Grafo cuerpo() {
@@ -71,9 +71,9 @@ public class Caracol {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         sol(im, 540, 215);
-        Grafo hoja = Hoja.limbo(new Hoja.Tr(30, 440, Math.toRadians(-4), 0.9), 3.6);
+        Grafo hoja = L20261028_Hoja_by_Claude.limbo(new L20261028_Hoja_by_Claude.Tr(30, 440, Math.toRadians(-4), 0.9), 3.6);
         Plotter.raster(im).plot(hoja);
-        Plotter.raster(im).plot(Hoja.venas(hoja, 1.0, 0.55));
+        Plotter.raster(im).plot(L20261028_Hoja_by_Claude.venas(hoja, 1.0, 0.55));
         Plotter.raster(im).plot(cuerpo());
         Plotter.raster(im).plot(antena(458, 308, 484, 236, 4, -30));
         Plotter.raster(im).plot(antena(440, 306, 432, 232, -6, -30));

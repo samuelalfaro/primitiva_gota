@@ -16,7 +16,7 @@ import javax.imageio.ImageIO;
  * Dibujo libre solo con la API de Grafo: un colibrí en vuelo ante una flor, firmado con caligrafía. La firma es un trazo
  * continuo (Catmull-Rom sobre puntos clave) cuyo radio, la presión de la pluma, sube en los trazos descendentes y baja en los ascendentes.
  */
-public class Colibri {
+public class L20261108_Colibri_by_Claude {
     static final int W = 800, H = 560;
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
@@ -108,9 +108,9 @@ public class Colibri {
         disco(im, 430, -380, 1200, 0xFFEAF3C8, 0xFF2E5D3A);                   // el fondo: una gota enorme
         disco(im, 700, 110, 46, 0xFFFFF7CF, 0xFFF4E39A);                       // un halo de luz
         // hojas y flor
-        Grafo hoja = Hoja.limbo(new Hoja.Tr(40, 560, Math.toRadians(-62), 0.42), 3.6);
+        Grafo hoja = L20261028_Hoja_by_Claude.limbo(new L20261028_Hoja_by_Claude.Tr(40, 560, Math.toRadians(-62), 0.42), 3.6);
         Plotter.raster(im).plot(hoja);
-        Plotter.raster(im).plot(Hoja.venas(hoja, 0.8, 0.5));
+        Plotter.raster(im).plot(L20261028_Hoja_by_Claude.venas(hoja, 0.8, 0.5));
         Grafo tallo = new Grafo();
         var t0n = tallo.nodo(40, 570, 6).centro(0xFF558B2F).sectores(0xFF33691E);
         var t1n = tallo.nodo(70, 420, 5.5).centro(0xFF7CB342).lados(0xFF33691E, 0xFF8BC34A);

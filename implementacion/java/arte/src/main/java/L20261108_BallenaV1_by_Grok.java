@@ -15,7 +15,7 @@ import javax.imageio.ImageIO;
  * Composiciones independientes para cada parte.
  * Aprendizaje: API básica de Grafo, lados vs sectores, tiradores.
  */
-public class BallenaV1 {
+public class L20261108_BallenaV1_by_Grok {
     static final int W = 900, H = 600;
     static final int FONDO = 0xFFB3E5FC;
 
@@ -87,7 +87,7 @@ public class BallenaV1 {
         boca.arista(b1, b2).tiradores(new Gota.Vec(18, 6), new Gota.Vec(-12, 0));
         Plotter.raster(im).plot(boca);
 
-        System.out.printf("BallenaV1 render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
+        System.out.printf("L20261108_BallenaV1_by_Grok render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
         ImageIO.write(im, "png", new File("ballena_v1.png"));
     }
 }

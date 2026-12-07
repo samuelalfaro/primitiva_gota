@@ -1,3 +1,4 @@
+// FIXME COPIA DUPLICADA: la lámina vive en arte como L20261120_Pluma_by_Claude; borrar esta copia más adelante.
 import geometria.composicion.Grafo;
 import pintado.Plotter;
 import color.Mezcla;

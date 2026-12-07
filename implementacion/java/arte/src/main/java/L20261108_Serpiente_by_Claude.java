@@ -12,7 +12,7 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /** Dibujo libre solo con la API de Grafo: una serpiente ondulando por un desierto (un camino sinuoso de nodos con el radio variable). */
-public class Serpiente {
+public class L20261108_Serpiente_by_Claude {
     static final int W = 820, H = 480;
     static final int LOMO = 0xFF6B8E23, LOMO2 = 0xFF8FB339, VIENTRE = 0xFFF1E3B5, OSC = 0xFF2F4A12;
 

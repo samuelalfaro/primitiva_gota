@@ -13,11 +13,11 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /**
- * Dalia: n pétalos que salen del centro M y vuelven a él (nodo de grado 2n), con el radio variando a lo largo del pétalo
+ * L20261120_Dalia_by_Claude: n pétalos que salen del centro M y vuelven a él (nodo de grado 2n), con el radio variando a lo largo del pétalo
  * (estrecho cerca de M, ancho en la punta) y el tono variando de un pétalo a otro. Escribe dalia.png con tres paneles:
  * 8 pétalos con TRAZO, 8 con un botón sobre M y 13 con botón.
  */
-public class Dalia {
+public class L20261120_Dalia_by_Claude {
     static final int W = 700, H = 700, CX = 350, CY = 350;
     static final Mezcla RGB = Mezcla.RGB;
     static int mezcla(int a, int b, double t) { return RGB.mezclar(a, b, Math.max(0, Math.min(1, t))); }

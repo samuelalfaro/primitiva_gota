@@ -16,7 +16,7 @@ import javax.imageio.ImageIO;
  * largo de la espina (Nodo.radio y Arista.espina) con el contorno iridiscente; las aletas son gotas de base ancha y
  * punta fina que se desvanecen hacia el borde (alfa en la función del radio). Escribe betta.png.
  */
-public class Betta {
+public class L20261120_Betta_by_Claude {
     static final int W = 820, H = 520;
     static final Mezcla RGB = Mezcla.RGB;
 

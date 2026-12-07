@@ -16,7 +16,7 @@ import javax.imageio.ImageIO;
  * los flecos del borde, las tentaculas que ondulan y se desvanecen (alfa en la espina), los brazos orales gruesos
  * encima, y el plancton y las burbujas. Escribe medusa.png.
  */
-public class Medusa {
+public class L20261120_Medusa_by_Vibe {
     static final int W = 860, H = 640;
     static final double CX = 430, CY = 322, RC = 166;   // centro y radio de la campana
     static final Mezcla RGB = Mezcla.RGB;

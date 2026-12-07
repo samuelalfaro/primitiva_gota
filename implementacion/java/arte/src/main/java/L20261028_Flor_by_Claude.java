@@ -10,7 +10,7 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /** Una flor con tallo y una hoja, dibujada solo con la API de Grafo (sin tocar la primitiva). */
-public class Flor {
+public class L20261028_Flor_by_Claude {
     static final int W = 500, H = 700, FONDO = 0xFFF4F1EA;
 
     static int aclara(int c, double a) {
@@ -61,9 +61,9 @@ public class Flor {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         // la hoja nace en el nudo del tallo, sube a la derecha, y se pinta antes que el tallo para que éste tape su base
-        Grafo hoja = Hoja.limbo(new Hoja.Tr(246, 505, Math.toRadians(-48), 0.34), 3.6);
+        Grafo hoja = L20261028_Hoja_by_Claude.limbo(new L20261028_Hoja_by_Claude.Tr(246, 505, Math.toRadians(-48), 0.34), 3.6);
         Plotter.raster(im).plot(hoja);
-        Plotter.raster(im).plot(Hoja.venas(hoja, 1.0, 0.55));
+        Plotter.raster(im).plot(L20261028_Hoja_by_Claude.venas(hoja, 1.0, 0.55));
         Plotter.raster(im).plot(tallo());
         Plotter.raster(im).plot(flor(rPetalo));
         corazon(im);

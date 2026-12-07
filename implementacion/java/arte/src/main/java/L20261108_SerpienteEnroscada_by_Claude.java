@@ -18,7 +18,7 @@ import javax.imageio.ImageIO;
  * Dibujo libre solo con la API de Grafo: una serpiente enroscada, en una sola cadena de nodos cuyo camino se cruza consigo mismo
  * (las vueltas se tapan unas a otras con el solape TRAZO: lo posterior tapa lo anterior) y que acaba en un cuello que se levanta.
  */
-public class SerpienteEnroscada {
+public class L20261108_SerpienteEnroscada_by_Claude {
     static final int W = 760, H = 700;
     static final int LOMO = 0xFF5E7F1E, LOMO2 = 0xFF8FB339, VIENTRE = 0xFFEFDDA8;
 

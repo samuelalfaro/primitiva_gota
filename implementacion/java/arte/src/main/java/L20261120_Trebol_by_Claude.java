@@ -15,7 +15,7 @@ import javax.imageio.ImageIO;
  * Grafo. El nodo M tiene grado 7, así que el color va por funciones (Nodo.radio y Arista.espina), no por
  * sectores. Cada pétalo recorre su lazo con un color que sale del de M, hace un viaje por su tono y vuelve. Escribe trebol.png.
  */
-public class Trebol {
+public class L20261120_Trebol_by_Claude {
     static final int W = 700, H = 760;
     static final Mezcla RGB = Mezcla.RGB;
     static int mezcla(int a, int b, double t) { return RGB.mezclar(a, b, Math.max(0, Math.min(1, t))); }
