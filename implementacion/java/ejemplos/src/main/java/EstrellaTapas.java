@@ -1,8 +1,8 @@
 import pintado.Plotter;
-import geometria.composicion.GrafoPruebas;
 import geometria.composicion.Grafo;
 import color.Mezcla;
 import color.Texturas;
+import common.GrafoPruebas;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;

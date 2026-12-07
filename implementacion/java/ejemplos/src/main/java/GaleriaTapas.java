@@ -1,10 +1,10 @@
-import geometria.composicion.GrafoPruebas;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
 import color.Relleno;
 import color.Mezcla;
 import color.Texturas;
 import color.Colores;
+import common.GrafoPruebas;
 import forma.Perfil;
 import forma.Gota;
 import java.awt.Graphics2D;
