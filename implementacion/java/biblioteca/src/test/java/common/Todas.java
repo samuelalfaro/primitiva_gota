@@ -22,11 +22,11 @@ public class Todas {
          ,"common.ArquitecturaPruebas"
          ,"common.MapaParametrizacionPruebas"
          ,"common.ComparaPruebas"
-         //FIXME ,"geometria.composicion.GrafoPruebas"
-         //FIXME ,"coordenadas.ContornoPruebas"
-         //FIXME ,"geometria.composicion.PintadaPruebas"
+         ,"geometria.composicion.GrafoPruebas"
+         ,"coordenadas.ContornoPruebas"
+         ,"geometria.composicion.PintadaPruebas"
          //FIXME ,"geometria.composicion.GrafoGeometriaPruebas"
-         //FIXME ,"geometria.GrupoPruebas"
+         ,"geometria.GrupoPruebas"
          ,"pintado.AlambreSvgGeometriaPruebas"
         },
          //FIXME "SiluetaPruebas" y "SiluetaCurvaPruebas" irían aquí: la primera pasa (136/0), la segunda tiene un
@@ -34,10 +34,10 @@ public class Todas {
          // Pintados de casos concretos contra referencias: menos de 1 minuto.
         { "regresion"
          ,"forma.GotaRegresion"
-         //FIXME ,"color.GotaCombina"
-         //FIXME ,"color.TexturaReferencia"
-         //FIXME ,"color.TapasDisco"
-         //FIXME ,"color.GotaDisco"
+         ,"color.GotaCombina"
+         ,"color.TexturaReferencia"
+         ,"color.TapasDisco"
+         ,"color.GotaDisco"
          ,"color.GotaCadena"
         },
          // Matrices y esquema: casi 9 minutos de render en hardware modesto; en máquinas potentes, menos de 1.
