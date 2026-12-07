@@ -74,7 +74,7 @@ public class ArquitecturaPruebas {
         if (p != null) return Path.of(p);
         Path d = Path.of("").toAbsolutePath();
         for (int i = 0; i < 8 && d != null; i++, d = d.getParent())
-            for (String rel : new String[] { "src/main/java", "implementacion/java/src/main/java" })
+            for (String rel : new String[] { "biblioteca/src/main/java", "src/main/java", "implementacion/java/biblioteca/src/main/java" })
                 if (Files.isDirectory(d.resolve(rel))) return d.resolve(rel);
         throw new IllegalStateException("no encuentro src/main/java (usa -Dgota.fuentes=ruta)");
     }

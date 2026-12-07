@@ -5,74 +5,35 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.samuelalfaro</groupId>
-    <artifactId>primitiva-gota</artifactId>
+    <artifactId>primitiva-gota-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>Primitiva Gota</name>
-    <description>Primitiva de dibujo 2D que define las areas de influencia limitadas por el centro dirigido más cercano.</description>
+    <packaging>pom</packaging>
+    <name>Primitiva Gota (padre)</name>
+    <description>Primitiva de dibujo 2D que define las areas de influencia limitadas por el centro dirigido m\u00e1s cercano.</description>
+
+    <!-- La biblioteca conserva la identidad del artefacto principal; ejemplos y arte dependen de ella. -->
+    <modules>
+        <module>biblioteca</module>
+        <module>ejemplos</module>
+        <module>arte</module>
+    </modules>
 
     <properties>
         <!-- source/target en vez de release: no necesitan lib/ct.sym, que falta en algunos JDK de Ubuntu -->
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Niveles que ejecuta "mvn test": los rápidos por defecto; "mvn test -Pestudio" añade las matrices de estudio. -->
-        <suites.niveles>unitarias,regresion</suites.niveles>
     </properties>
 
     <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
-            </plugin>
-            <!-- Los ejemplos (src/ejemplos/java) se compilan junto con las pruebas, para que sigan compilando con la API. -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.6.0</version>
-                <executions>
-                    <execution>
-                        <id>ejemplos</id>
-                        <phase>generate-test-sources</phase>
-                        <goals><goal>add-test-source</goal></goals>
-                        <configuration>
-                            <sources><source>src/ejemplos/java</source></sources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <!-- "mvn test" ejecuta las suites de los niveles de la propiedad suites.niveles (clase Todas, una JVM por suite). -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.5.0</version>
-                <executions>
-                    <execution>
-                        <id>suites</id>
-                        <phase>test</phase>
-                        <goals><goal>java</goal></goals>
-                        <configuration>
-                            <classpathScope>test</classpathScope>
-                            <mainClass>common.Todas</mainClass>
-                            <arguments>
-                                <argument>${project.build.outputDirectory}${path.separator}${project.build.testOutputDirectory}</argument>
-                                <argument>${suites.niveles}</argument>
-                            </arguments>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
     </build>
-
-    <profiles>
-        <!-- Todo el catálogo de suites, incluidas las matrices de estudio (~9 min de render en hardware modesto): mvn test -Pestudio. -->
-        <profile>
-            <id>estudio</id>
-            <properties>
-                <suites.niveles>unitarias,regresion,estudio</suites.niveles>
-            </properties>
-        </profile>
-    </profiles>
 </project>

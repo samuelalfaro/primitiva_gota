@@ -1,12 +1,12 @@
-# Compila, prueba y ejecuta ejemplos solo con el JDK (javac/java): Maven es una ayuda, no un requisito.
+# Compila, prueba y ejecuta ejemplos y arte solo con el JDK (javac/java): Maven es una ayuda, no un requisito.
 # Mismo reparto de directorios que Maven (target/classes, target/test-classes, target/imagenes), así que
 # ./ejemplos.sh y "make" se pueden alternar con "mvn" sin recompilar de más.
 #
-#   make                         compila la biblioteca, las pruebas y los ejemplos
+#   make                         compila la biblioteca, las pruebas, los ejemplos y el arte
 #   make test                    ejecuta los niveles rápidos: unitarias + regresion
 #   make test NIVELES=estudio    un nivel concreto (unitarias, regresion, estudio); varios separados por comas
 #   make test-todo               todos los niveles (las matrices de estudio tardan minutos)
-#   make ejemplo EJ=Flor         ejecuta un ejemplo; la imagen queda en target/imagenes
+#   make ejemplo EJ=Flor         ejecuta un ejemplo (o una pieza de arte: EJ=Amapolas_by_Claude); la imagen queda en target/imagenes
 #   make clean                   borra target/
 #
 # Variables: JAVAC, JAVA (por defecto los del PATH), OUT (target), RELEASE (vacío: el nivel del JDK; RELEASE=17
@@ -25,18 +25,22 @@ JFLAGS  = -nowarn -encoding UTF-8 \
           $(if $(SOURCE),-source $(SOURCE) -target $(SOURCE))
 HEADLESS = -Djava.awt.headless=true
 
-MAIN_SRC     := $(shell find src/main/java -name '*.java')
-TEST_SRC     := $(shell find src/test/java src/ejemplos/java -name '*.java')
-RESOURCES    := $(shell find src/test/resources -type f 2>/dev/null)
+MAIN_SRC     := $(shell find biblioteca/src/main/java -name '*.java')
+TEST_SRC     := $(shell find biblioteca/src/test/java -name '*.java')
+EJEMPLOS_SRC := $(shell find ejemplos/src/main/java -name '*.java')
+ARTE_SRC     := $(shell find arte/src/main/java -name '*.java')
+RESOURCES    := $(shell find biblioteca/src/test/resources -type f 2>/dev/null)
 
-CLASSES      = $(abspath $(OUT))/classes
-TEST_CLASSES = $(abspath $(OUT))/test-classes
-IMAGENES     = $(abspath $(OUT))/imagenes
-SEP          = :
+CLASSES          = $(abspath $(OUT))/classes
+TEST_CLASSES     = $(abspath $(OUT))/test-classes
+EJEMPLOS_CLASSES = $(abspath $(OUT))/ejemplos-classes
+ARTE_CLASSES     = $(abspath $(OUT))/arte-classes
+IMAGENES         = $(abspath $(OUT))/imagenes
+SEP              = :
 
 .PHONY: all test test-todo ejemplo clean
 
-all: $(TEST_CLASSES)/.compilado
+all: $(TEST_CLASSES)/.compilado $(EJEMPLOS_CLASSES)/.compilado $(ARTE_CLASSES)/.compilado
 
 $(CLASSES)/.compilado: $(MAIN_SRC)
 	@mkdir -p $(CLASSES)
@@ -44,18 +48,29 @@ $(CLASSES)/.compilado: $(MAIN_SRC)
 	@$(JAVAC) $(JFLAGS) -d $(CLASSES) $(MAIN_SRC)
 	@touch $@
 
-# Los ejemplos se compilan con las pruebas (como hace Maven): usan utilidades de src/test.
 $(TEST_CLASSES)/.compilado: $(CLASSES)/.compilado $(TEST_SRC) $(RESOURCES)
 	@mkdir -p $(TEST_CLASSES)
-	@echo "javac: pruebas y ejemplos -> $(TEST_CLASSES)"
+	@echo "javac: pruebas -> $(TEST_CLASSES)"
 	@$(JAVAC) $(JFLAGS) -cp $(CLASSES) -d $(TEST_CLASSES) $(TEST_SRC)
-	@if [ -d src/test/resources ]; then cp -r src/test/resources/. $(TEST_CLASSES)/; fi
+	@if [ -d biblioteca/src/test/resources ]; then cp -r biblioteca/src/test/resources/. $(TEST_CLASSES)/; fi
+	@touch $@
+
+$(EJEMPLOS_CLASSES)/.compilado: $(CLASSES)/.compilado $(EJEMPLOS_SRC)
+	@mkdir -p $(EJEMPLOS_CLASSES)
+	@echo "javac: ejemplos -> $(EJEMPLOS_CLASSES)"
+	@$(JAVAC) $(JFLAGS) -cp $(CLASSES) -d $(EJEMPLOS_CLASSES) $(EJEMPLOS_SRC)
+	@touch $@
+
+$(ARTE_CLASSES)/.compilado: $(CLASSES)/.compilado $(ARTE_SRC)
+	@mkdir -p $(ARTE_CLASSES)
+	@echo "javac: arte -> $(ARTE_CLASSES)"
+	@$(JAVAC) $(JFLAGS) -cp $(CLASSES) -d $(ARTE_CLASSES) $(ARTE_SRC)
 	@touch $@
 
 # Todas lanza cada suite en su JVM, con target/imagenes como directorio de trabajo (hay que lanzarla desde aquí).
 test: all
 	@mkdir -p $(IMAGENES)
-	$(JAVA) $(HEADLESS) -Dgota.fuentes=$(CURDIR)/src/main/java -cp $(CLASSES)$(SEP)$(TEST_CLASSES) \
+	$(JAVA) $(HEADLESS) -Dgota.fuentes=$(CURDIR)/biblioteca/src/main/java -cp $(CLASSES)$(SEP)$(TEST_CLASSES) \
 	    common.Todas $(CLASSES)$(SEP)$(TEST_CLASSES) $(NIVELES)
 
 test-todo:
@@ -64,7 +79,7 @@ test-todo:
 ejemplo: all
 	@test -n "$(EJ)" || { echo "uso: make ejemplo EJ=Flor"; exit 2; }
 	@mkdir -p $(IMAGENES)
-	cd $(IMAGENES) && $(JAVA) $(HEADLESS) -cp $(CLASSES)$(SEP)$(TEST_CLASSES) $(EJ)
+	cd $(IMAGENES) && $(JAVA) $(HEADLESS) -cp $(CLASSES)$(SEP)$(TEST_CLASSES)$(SEP)$(EJEMPLOS_CLASSES)$(SEP)$(ARTE_CLASSES) $(EJ)
 
 clean:
 	rm -rf $(OUT)

@@ -46,7 +46,7 @@ s (Grafo)  longitud desde       (ρ² = axial² + lateral²)      cortes c1 y c3
 ## Árbol de paquetes
 
 ```
-src/main/java
+biblioteca/src/main/java
 ├── forma/               la primitiva y su forma: qué puntos pertenecen a la gota
 │                          Gota, Camino, Mascara, Silueta, SiluetaCurva, Perfil
 ├── coordenadas/         el píxel visto desde la gota: Muestra (t, ρ, axial, lateral) y tira (u, v)
@@ -74,7 +74,7 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
 
 - **Gota** — la primitiva: envolvente de la familia de círculos `(c(t), r(t))`, `t ∈ [0, 1]`.
   Contenedor de parámetros (centros, radios de los extremos, perfil y espina Bézier cúbica);
-  implementa [`Camino`](src/main/java/forma/Camino.java). No sabe pintarse ni colorearse.
+  implementa [`Camino`](biblioteca/src/main/java/forma/Camino.java). No sabe pintarse ni colorearse.
 - **Camino** — consulta de solo lectura de la geometría de una gota: `cx/cy(t)`, `rad(t)`,
   tangente, `mascara()`, `fraccion(t)`, `arcos()`, `costilla(t, lado)`. Es lo único que leen
   coordenadas y zonas. **Espina** — la Bézier cúbica de los centros del camino.
