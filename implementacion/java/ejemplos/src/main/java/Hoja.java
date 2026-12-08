@@ -1,3 +1,4 @@
+// FIXME COPIA DUPLICADA: la lámina vive en arte como L20261028_Hoja_by_Claude; borrar esta copia más adelante.
 import pintado.Plotter;
 import geometria.composicion.Grafo;
 import forma.Gota;

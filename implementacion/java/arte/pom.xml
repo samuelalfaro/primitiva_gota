@@ -12,7 +12,7 @@
 
     <artifactId>primitiva-gota-arte</artifactId>
     <name>Primitiva Gota: arte</name>
-    <description>Piezas del Club de los Cinco (Amapolas_by_Claude, Loto_by_Grok, ...), cada una con un main propio.</description>
+    <description>Piezas del Club de los Cinco (L20261129_Amapolas_by_Claude, L20261128_Loto_by_Grok, ...), cada una con un main propio.</description>
 
     <dependencies>
         <dependency>
@@ -25,7 +25,7 @@
     <build>
         <plugins>
             <!-- Lanzar una pieza individual (con los artefactos instalados en el repositorio local):
-                 mvn exec:java -Dexec.mainClass=Amapolas_by_Claude  (o desde la raíz: mvn -pl arte exec:java ...). -->
+                 mvn exec:java -Dexec.mainClass=L20261129_Amapolas_by_Claude  (o desde la raíz: mvn -pl arte exec:java ...). -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>

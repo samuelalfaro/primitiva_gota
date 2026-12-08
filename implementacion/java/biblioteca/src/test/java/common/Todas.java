@@ -22,6 +22,7 @@ public class Todas {
          ,"common.ArquitecturaPruebas"
          ,"common.MapaParametrizacionPruebas"
          ,"common.ComparaPruebas"
+         ,"pintado.ExportaPruebas"
          ,"geometria.composicion.GrafoPruebas"
          ,"coordenadas.ContornoPruebas"
          ,"geometria.composicion.PintadaPruebas"

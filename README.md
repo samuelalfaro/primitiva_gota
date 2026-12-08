@@ -130,7 +130,7 @@ mvn -pl ejemplos exec:java -Dexec.mainClass=Flor   # lanza un ejemplo individual
 cd implementacion/java
 make                        # compila la biblioteca, las pruebas, los ejemplos y el arte
 make test                   # pruebas rápidas (unitarias + regresion); make test-todo añade las matrices de estudio
-make ejemplo EJ=Flor        # ejecuta un ejemplo (también sirve para el arte: EJ=Amapolas_by_Claude)
+make ejemplo EJ=Flor        # ejecuta un ejemplo (también sirve para el arte: EJ=L20261129_Amapolas_by_Claude)
 ```
 
 Las imágenes generadas se guardan en `target/imagenes/`. En un entorno sin fuentes del sistema, las suites que rotulan

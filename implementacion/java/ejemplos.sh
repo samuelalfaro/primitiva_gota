@@ -1,5 +1,5 @@
 #!/bin/sh
-# Uso: ./ejemplos.sh Flor   (o Hoja, Figura8, EstrellaTapas, Amapolas_by_Claude, ...). Las imágenes quedan en target/imagenes.
+# Uso: ./ejemplos.sh Flor   (o Hoja, Figura8, EstrellaTapas, L20261129_Amapolas_by_Claude, ...). Las imágenes quedan en target/imagenes.
 # Sabe leer las clases compiladas por "make" (target/...) o por "mvn" (biblioteca/target/..., ejemplos/target/...).
 set -e
 cd "$(dirname "$0")"

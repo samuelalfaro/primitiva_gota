@@ -1,3 +1,4 @@
+// FIXME COPIA DUPLICADA: la lámina vive en arte como L20261125_Abecedario_by_Vibe; borrar esta copia más adelante.
 import geometria.Geometria;
 import geometria.Grupo;
 import geometria.composicion.Grafo;

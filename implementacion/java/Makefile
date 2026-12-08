@@ -6,7 +6,7 @@
 #   make test                    ejecuta los niveles rápidos: unitarias + regresion
 #   make test NIVELES=estudio    un nivel concreto (unitarias, regresion, estudio); varios separados por comas
 #   make test-todo               todos los niveles (las matrices de estudio tardan minutos)
-#   make ejemplo EJ=Flor         ejecuta un ejemplo (o una pieza de arte: EJ=Amapolas_by_Claude); la imagen queda en target/imagenes
+#   make ejemplo EJ=Flor         ejecuta un ejemplo (o una pieza de arte: EJ=L20261129_Amapolas_by_Claude); la imagen queda en target/imagenes
 #   make clean                   borra target/
 #
 # Variables: JAVAC, JAVA (por defecto los del PATH), OUT (target), RELEASE (vacío: el nivel del JDK; RELEASE=17
