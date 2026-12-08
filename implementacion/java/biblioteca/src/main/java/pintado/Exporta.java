@@ -18,20 +18,20 @@ import javax.imageio.ImageIO;
  *
  * <p>
  * Una lámina se llama {@code LYYYYMMDD_Titulo_by_Autor} (el título en CamelCase) y su imagen
- * {@code YYYYMMDD_Titulo_con_palabras_by_Autor.png}: sin la {@code L}, con el título en snake case (solo la primera
- * letra en mayúscula) y el autor tal cual. Si el archivo ya existe se guarda con un contador entre el título y el
- * autor, sin tocar el anterior:
+ * {@code YYYYMMDD_Titulo_con_palabras_render01_by_Autor.png}: sin la {@code L}, con el título en snake case (solo la
+ * primera letra en mayúscula), un contador {@code renderNN} que <b>va siempre</b> entre el título y el autor, y el autor
+ * tal cual. Si el archivo ya existe se guarda con el contador siguiente, sin tocar el anterior:
  * <pre>
- * 20261030_Paisaje_veraniego_by_Autor.png
+ * 20261030_Paisaje_veraniego_render01_by_Autor.png
  * 20261030_Paisaje_veraniego_render02_by_Autor.png
  * 20261030_Paisaje_veraniego_render03_by_Autor.png
  * </pre>
  * Una clase que no sigue el patrón usa su nombre simple en snake case, con el contador al final
- * ({@code Flor.png}, {@code Flor_render02.png}).
+ * ({@code Flor_render01.png}, {@code Flor_render02.png}).
  *
  * <p>
  * Si una misma clase genera varias imágenes distintas (una por variante), se indica una <em>variante</em>, que va en
- * minúsculas detrás del título: {@code 20261125_Abecedario_detalle_by_Vibe.png}.
+ * minúsculas detrás del título: {@code 20261125_Abecedario_detalle_render01_by_Vibe.png}.
  *
  * <p>
  * La carpeta es la primera de los argumentos del {@code main} ({@code args[0]}) o, si no hay, la carpeta actual:
@@ -126,7 +126,7 @@ public final class Exporta {
         if (!escrito) throw new IOException("No hay escritor PNG para la imagen");
     }
 
-    /** Nombre del archivo de la versión {@code version} (1 = sin contador; 2 en adelante = {@code render02}...). */
+    /** Nombre del archivo de la versión {@code version}: el contador va siempre ({@code render01}, {@code render02}...). */
     public static String nombre(Class<?> clase, int version) {
         return nombre(clase, null, version);
     }
@@ -135,7 +135,7 @@ public final class Exporta {
     public static String nombre(Class<?> clase, String variante, int version) {
         String simple = clase.getSimpleName();
         String v = variante == null || variante.isBlank() ? "" : "_" + variante.strip().toLowerCase();
-        String contador = version <= 1 ? "" : String.format("_render%02d", version);
+        String contador = String.format("_render%02d", version);
         Matcher m = LAMINA.matcher(simple);
         if (m.matches())
             return m.group(1) + "_" + snake(m.group(2)) + v + contador + "_by_" + m.group(3) + ".png";
