@@ -13,7 +13,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-/** Pruebas de {@link Exporta}: nombres, contador sin sobreescribir, modo sobreescribir, carpeta por variable y concurrencia. */
+/** Pruebas de {@link Exporta}: nombres, contador sin sobreescribir, modo sobreescribir, carpeta por args[0] y concurrencia. */
 public class ExportaPruebas {
     static int pruebas = 0, fallos = 0;
 
@@ -86,15 +86,14 @@ public class ExportaPruebas {
                   q.equals(p1) && javax.imageio.ImageIO.read(p1.toFile()).getRGB(0, 0) == 0xFFFFFF00
                   && javax.imageio.ImageIO.read(p2.toFile()).getRGB(0, 0) == 0xFF00FF00 && nombres(d).size() == 3, "");
 
-        String anterior = System.getProperty("gota.pruebas.salida");
-        System.setProperty("gota.pruebas.salida", base.resolve("porVariable").toString());
-        Path pv = Exporta.imagen(Flor.class, lienzo(0xFF123456), "gota.pruebas.salida");
-        Path pv2 = Exporta.imagen(Flor.class, lienzo(0xFF123456), "gota.pruebas.salida");
-        if (anterior == null) System.clearProperty("gota.pruebas.salida"); else System.setProperty("gota.pruebas.salida", anterior);
-        comprueba("la carpeta sale de la propiedad indicada y el contador también funciona con la clase sin patrón",
-                  pv.getParent().equals(base.resolve("porVariable")) && pv.getFileName().toString().equals("Flor.png")
+        Path pv = Exporta.imagen(Flor.class, lienzo(0xFF123456), new String[] { base.resolve("porArgs").toString(), "otro" });
+        Path pv2 = Exporta.imagen(Flor.class, lienzo(0xFF123456), new String[] { base.resolve("porArgs").toString() });
+        comprueba("la carpeta es args[0] (ignora el resto) y el contador también funciona con la clase sin patrón",
+                  pv.getParent().equals(base.resolve("porArgs")) && pv.getFileName().toString().equals("Flor.png")
                   && pv2.getFileName().toString().equals("Flor_render02.png"), pv + " " + pv2);
-        comprueba("variable sin definir: carpeta actual", Exporta.carpeta("gota.variable.que.no.existe").equals(Path.of(".")), "");
+        comprueba("sin argumentos (o vacío): carpeta actual",
+                  Exporta.carpeta(new String[0]).equals(Path.of(".")) && Exporta.carpeta(new String[] { "  " }).equals(Path.of("."))
+                  && Exporta.carpeta(null).equals(Path.of(".")), "");
 
         // Concurrencia: ocho hilos a la vez deben obtener ocho archivos distintos
         Path dc = base.resolve("concurrente");

@@ -30,9 +30,11 @@ import javax.imageio.ImageIO;
  * ({@code Flor.png}, {@code Flor_render02.png}).
  *
  * <p>
- * La carpeta se resuelve con el valor de una variable: primero la propiedad de la JVM ({@code -Dgota.imagenes=...}) y
- * después la variable de entorno del mismo nombre en mayúsculas y con {@code _} ({@code GOTA_IMAGENES}); si no está
- * definida, la carpeta actual. Se crea si no existe.
+ * La carpeta es la primera de los argumentos del {@code main} ({@code args[0]}) o, si no hay, la carpeta actual:
+ * <pre>
+ * Exporta.imagen(L20261030_PaisajeVeraniego_by_Autor.class, im, args);
+ * </pre>
+ * Se crea si no existe.
  */
 public final class Exporta {
 
@@ -44,28 +46,25 @@ public final class Exporta {
         SOBREESCRIBIR
     }
 
-    /** Variable que se consulta si no se indica otra. */
-    public static final String VARIABLE = "gota.imagenes";
-
     private static final Pattern LAMINA = Pattern.compile("L(\\d{8})_(.+)_by_([^_]+)");
     private static final int MAX_VERSIONES = 10_000;
 
     private Exporta() {
     }
 
-    /** Guarda en la carpeta de {@link #VARIABLE}, sin sobreescribir. */
-    public static Path imagen(Class<?> clase, RenderedImage imagen) {
-        return imagen(clase, imagen, VARIABLE, Modo.VERSION);
+    /** Guarda en la carpeta {@code args[0]} (o la actual si no hay argumentos), sin sobreescribir. */
+    public static Path imagen(Class<?> clase, RenderedImage imagen, String[] args) {
+        return imagen(clase, imagen, carpeta(args), Modo.VERSION);
     }
 
-    /** Guarda en la carpeta que da la variable indicada, sin sobreescribir. */
-    public static Path imagen(Class<?> clase, RenderedImage imagen, String variable) {
-        return imagen(clase, imagen, variable, Modo.VERSION);
+    /** Guarda en la carpeta {@code args[0]} (o la actual si no hay argumentos), con el modo indicado. */
+    public static Path imagen(Class<?> clase, RenderedImage imagen, String[] args, Modo modo) {
+        return imagen(clase, imagen, carpeta(args), modo);
     }
 
-    /** Guarda en la carpeta que da la variable indicada, con el modo indicado. */
-    public static Path imagen(Class<?> clase, RenderedImage imagen, String variable, Modo modo) {
-        return imagen(clase, imagen, carpeta(variable), modo);
+    /** Guarda en una carpeta concreta, sin sobreescribir. */
+    public static Path imagen(Class<?> clase, RenderedImage imagen, Path carpeta) {
+        return imagen(clase, imagen, carpeta, Modo.VERSION);
     }
 
     /**
@@ -138,10 +137,8 @@ public final class Exporta {
         return sb.toString();
     }
 
-    /** Carpeta de salida: propiedad, después variable de entorno ({@code gota.imagenes} → {@code GOTA_IMAGENES}), después «.». */
-    public static Path carpeta(String variable) {
-        String v = System.getProperty(variable);
-        if (v == null || v.isBlank()) v = System.getenv(variable.toUpperCase().replace('.', '_'));
-        return Path.of(v == null || v.isBlank() ? "." : v.strip());
+    /** Carpeta de salida: {@code args[0]} si existe y no está vacío; si no, la carpeta actual. */
+    public static Path carpeta(String[] args) {
+        return Path.of(args != null && args.length > 0 && !args[0].isBlank() ? args[0].strip() : ".");
     }
 }
