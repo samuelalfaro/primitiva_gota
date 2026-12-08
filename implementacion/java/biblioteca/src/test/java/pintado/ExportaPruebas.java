@@ -49,27 +49,27 @@ public class ExportaPruebas {
     }
 
     public static void main(String[] args) throws Exception {
-        comprueba("nombre: sin L, título en snake case y autor tal cual",
-                  Exporta.nombre(L20261030_PaisajeVeraniego_by_Autor.class, 1).equals("20261030_Paisaje_veraniego_by_Autor.png"),
+        comprueba("nombre: sin L, título en snake case, contador render01 y autor tal cual",
+                  Exporta.nombre(L20261030_PaisajeVeraniego_by_Autor.class, 1).equals("20261030_Paisaje_veraniego_render01_by_Autor.png"),
                   Exporta.nombre(L20261030_PaisajeVeraniego_by_Autor.class, 1));
-        comprueba("nombre: la versión 2 lleva render02 entre el título y el autor",
+        comprueba("nombre: la versión 2 lleva render02 y la 1 render01, entre el título y el autor",
                   Exporta.nombre(L20261030_PaisajeVeraniego_by_Autor.class, 2).equals("20261030_Paisaje_veraniego_render02_by_Autor.png"), "");
         comprueba("nombre: la versión 12 lleva render12",
                   Exporta.nombre(L20261130_Aurora2_by_Claude.class, 12).equals("20261130_Aurora2_render12_by_Claude.png"),
                   Exporta.nombre(L20261130_Aurora2_by_Claude.class, 12));
         comprueba("nombre: V1 tras minúscula se separa (Ballena_v1) y el dígito pegado no",
-                  Exporta.nombre(L20261108_BallenaV1_by_Grok.class, 1).equals("20261108_Ballena_v1_by_Grok.png"),
+                  Exporta.nombre(L20261108_BallenaV1_by_Grok.class, 1).equals("20261108_Ballena_v1_render01_by_Grok.png"),
                   Exporta.nombre(L20261108_BallenaV1_by_Grok.class, 1));
         comprueba("nombre: respeta los guiones bajos del título (Abecedario_mayusculas)",
-                  Exporta.nombre(L20261125_Abecedario_Mayusculas_by_Claude.class, 1).equals("20261125_Abecedario_mayusculas_by_Claude.png"),
+                  Exporta.nombre(L20261125_Abecedario_Mayusculas_by_Claude.class, 1).equals("20261125_Abecedario_mayusculas_render01_by_Claude.png"),
                   Exporta.nombre(L20261125_Abecedario_Mayusculas_by_Claude.class, 1));
         comprueba("snake: NocheDeViento → Noche_de_viento, SerpienteEnroscada → Serpiente_enroscada",
                   Exporta.snake("NocheDeViento").equals("Noche_de_viento") && Exporta.snake("SerpienteEnroscada").equals("Serpiente_enroscada"), "");
         comprueba("clase sin el patrón: nombre simple en snake case, contador al final",
-                  Exporta.nombre(Flor.class, 1).equals("Flor.png") && Exporta.nombre(Flor.class, 3).equals("Flor_render03.png"), "");
+                  Exporta.nombre(Flor.class, 1).equals("Flor_render01.png") && Exporta.nombre(Flor.class, 3).equals("Flor_render03.png"), "");
 
         comprueba("variante: en minúsculas detrás del título y antes del contador y del autor",
-                  Exporta.nombre(L20261125_Abecedario_Mayusculas_by_Claude.class, "Detalle", 1).equals("20261125_Abecedario_mayusculas_detalle_by_Claude.png")
+                  Exporta.nombre(L20261125_Abecedario_Mayusculas_by_Claude.class, "Detalle", 1).equals("20261125_Abecedario_mayusculas_detalle_render01_by_Claude.png")
                   && Exporta.nombre(L20261130_Aurora2_by_Claude.class, "A_plotter", 2).equals("20261130_Aurora2_a_plotter_render02_by_Claude.png")
                   && Exporta.nombre(Flor.class, "x", 2).equals("Flor_x_render02.png"), "");
 
@@ -79,7 +79,7 @@ public class ExportaPruebas {
         Path p2 = Exporta.imagen(L20261030_PaisajeVeraniego_by_Autor.class, lienzo(0xFF00FF00), d, Exporta.Modo.VERSION);
         Path p3 = Exporta.imagen(L20261030_PaisajeVeraniego_by_Autor.class, lienzo(0xFF0000FF), d, Exporta.Modo.VERSION);
         comprueba("crea la carpeta y guarda tres versiones con contador, sin tocar las anteriores",
-                  nombres(d).equals(Set.of("20261030_Paisaje_veraniego_by_Autor.png", "20261030_Paisaje_veraniego_render02_by_Autor.png",
+                  nombres(d).equals(Set.of("20261030_Paisaje_veraniego_render01_by_Autor.png", "20261030_Paisaje_veraniego_render02_by_Autor.png",
                                            "20261030_Paisaje_veraniego_render03_by_Autor.png")), nombres(d).toString());
         comprueba("el modo por defecto no sobreescribe: la primera versión conserva su imagen",
                   javax.imageio.ImageIO.read(p1.toFile()).getRGB(0, 0) == 0xFFFF0000
@@ -94,7 +94,7 @@ public class ExportaPruebas {
         Path pv = Exporta.imagen(Flor.class, lienzo(0xFF123456), new String[] { base.resolve("porArgs").toString(), "otro" });
         Path pv2 = Exporta.imagen(Flor.class, lienzo(0xFF123456), new String[] { base.resolve("porArgs").toString() });
         comprueba("la carpeta es args[0] (ignora el resto) y el contador también funciona con la clase sin patrón",
-                  pv.getParent().equals(base.resolve("porArgs")) && pv.getFileName().toString().equals("Flor.png")
+                  pv.getParent().equals(base.resolve("porArgs")) && pv.getFileName().toString().equals("Flor_render01.png")
                   && pv2.getFileName().toString().equals("Flor_render02.png"), pv + " " + pv2);
         comprueba("sin argumentos (o vacío): carpeta actual",
                   Exporta.carpeta(new String[0]).equals(Path.of(".")) && Exporta.carpeta(new String[] { "  " }).equals(Path.of("."))
@@ -104,7 +104,7 @@ public class ExportaPruebas {
         Path v2 = Exporta.imagen(Flor.class, lienzo(0xFF222222), base.resolve("var"), "plano");
         Path v3 = Exporta.imagen(Flor.class, lienzo(0xFF333333), base.resolve("var"), "trazo");
         comprueba("cada variante lleva su propio contador",
-                  nombres(base.resolve("var")).equals(Set.of("Flor_plano.png", "Flor_plano_render02.png", "Flor_trazo.png")), nombres(base.resolve("var")).toString());
+                  nombres(base.resolve("var")).equals(Set.of("Flor_plano_render01.png", "Flor_plano_render02.png", "Flor_trazo_render01.png")), nombres(base.resolve("var")).toString());
 
         // Concurrencia: ocho hilos a la vez deben obtener ocho archivos distintos
         Path dc = base.resolve("concurrente");
