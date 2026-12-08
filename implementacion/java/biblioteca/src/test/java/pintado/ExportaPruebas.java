@@ -68,6 +68,11 @@ public class ExportaPruebas {
         comprueba("clase sin el patrón: nombre simple en snake case, contador al final",
                   Exporta.nombre(Flor.class, 1).equals("Flor.png") && Exporta.nombre(Flor.class, 3).equals("Flor_render03.png"), "");
 
+        comprueba("variante: en minúsculas detrás del título y antes del contador y del autor",
+                  Exporta.nombre(L20261125_Abecedario_Mayusculas_by_Claude.class, "Detalle", 1).equals("20261125_Abecedario_mayusculas_detalle_by_Claude.png")
+                  && Exporta.nombre(L20261130_Aurora2_by_Claude.class, "A_plotter", 2).equals("20261130_Aurora2_a_plotter_render02_by_Claude.png")
+                  && Exporta.nombre(Flor.class, "x", 2).equals("Flor_x_render02.png"), "");
+
         Path base = Files.createTempDirectory("exporta");
         Path d = base.resolve("sub/carpeta");                          // no existe: se crea
         Path p1 = Exporta.imagen(L20261030_PaisajeVeraniego_by_Autor.class, lienzo(0xFFFF0000), d, Exporta.Modo.VERSION);
@@ -94,6 +99,12 @@ public class ExportaPruebas {
         comprueba("sin argumentos (o vacío): carpeta actual",
                   Exporta.carpeta(new String[0]).equals(Path.of(".")) && Exporta.carpeta(new String[] { "  " }).equals(Path.of("."))
                   && Exporta.carpeta(null).equals(Path.of(".")), "");
+
+        Path v1 = Exporta.imagen(Flor.class, lienzo(0xFF111111), base.resolve("var"), "plano");
+        Path v2 = Exporta.imagen(Flor.class, lienzo(0xFF222222), base.resolve("var"), "plano");
+        Path v3 = Exporta.imagen(Flor.class, lienzo(0xFF333333), base.resolve("var"), "trazo");
+        comprueba("cada variante lleva su propio contador",
+                  nombres(base.resolve("var")).equals(Set.of("Flor_plano.png", "Flor_plano_render02.png", "Flor_trazo.png")), nombres(base.resolve("var")).toString());
 
         // Concurrencia: ocho hilos a la vez deben obtener ocho archivos distintos
         Path dc = base.resolve("concurrente");

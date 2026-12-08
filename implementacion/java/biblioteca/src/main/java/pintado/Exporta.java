@@ -30,6 +30,10 @@ import javax.imageio.ImageIO;
  * ({@code Flor.png}, {@code Flor_render02.png}).
  *
  * <p>
+ * Si una misma clase genera varias imágenes distintas (una por variante), se indica una <em>variante</em>, que va en
+ * minúsculas detrás del título: {@code 20261125_Abecedario_detalle_by_Vibe.png}.
+ *
+ * <p>
  * La carpeta es la primera de los argumentos del {@code main} ({@code args[0]}) o, si no hay, la carpeta actual:
  * <pre>
  * Exporta.imagen(L20261030_PaisajeVeraniego_by_Autor.class, im, args);
@@ -62,6 +66,16 @@ public final class Exporta {
         return imagen(clase, imagen, carpeta(args), modo);
     }
 
+    /** Guarda una variante de la lámina en la carpeta {@code args[0]} (o la actual), sin sobreescribir. */
+    public static Path imagen(Class<?> clase, RenderedImage imagen, String[] args, String variante) {
+        return imagen(clase, imagen, carpeta(args), variante, Modo.VERSION);
+    }
+
+    /** Guarda una variante de la lámina en una carpeta concreta, sin sobreescribir. */
+    public static Path imagen(Class<?> clase, RenderedImage imagen, Path carpeta, String variante) {
+        return imagen(clase, imagen, carpeta, variante, Modo.VERSION);
+    }
+
     /** Guarda en una carpeta concreta, sin sobreescribir. */
     public static Path imagen(Class<?> clase, RenderedImage imagen, Path carpeta) {
         return imagen(clase, imagen, carpeta, Modo.VERSION);
@@ -72,15 +86,20 @@ public final class Exporta {
      * atómica ({@code CREATE_NEW}), de modo que dos procesos a la vez no se pisan: cada uno obtiene su versión.
      */
     public static Path imagen(Class<?> clase, RenderedImage imagen, Path carpeta, Modo modo) {
+        return imagen(clase, imagen, carpeta, null, modo);
+    }
+
+    /** Como {@link #imagen(Class, RenderedImage, Path, Modo)}, con una variante (puede ser {@code null}) en el nombre. */
+    public static Path imagen(Class<?> clase, RenderedImage imagen, Path carpeta, String variante, Modo modo) {
         try {
             Files.createDirectories(carpeta);
             if (modo == Modo.SOBREESCRIBIR) {
-                Path destino = carpeta.resolve(nombre(clase, 1));
+                Path destino = carpeta.resolve(nombre(clase, variante, 1));
                 escribe(imagen, destino, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
                 return destino;
             }
             for (int v = 1; v <= MAX_VERSIONES; v++) {
-                Path destino = carpeta.resolve(nombre(clase, v));
+                Path destino = carpeta.resolve(nombre(clase, variante, v));
                 try {
                     escribe(imagen, destino, StandardOpenOption.CREATE_NEW);
                     return destino;
@@ -88,7 +107,7 @@ public final class Exporta {
                     // existe: se prueba con la versión siguiente
                 }
             }
-            throw new IllegalStateException("Demasiadas versiones de " + nombre(clase, 1) + " en " + carpeta);
+            throw new IllegalStateException("Demasiadas versiones de " + nombre(clase, variante, 1) + " en " + carpeta);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -107,16 +126,20 @@ public final class Exporta {
         if (!escrito) throw new IOException("No hay escritor PNG para la imagen");
     }
 
-    /**
-     * Nombre del archivo de la versión {@code version} (1 = sin contador; 2 en adelante = {@code render02}...).
-     */
+    /** Nombre del archivo de la versión {@code version} (1 = sin contador; 2 en adelante = {@code render02}...). */
     public static String nombre(Class<?> clase, int version) {
+        return nombre(clase, null, version);
+    }
+
+    /** Como {@link #nombre(Class, int)}, con una variante opcional detrás del título (en minúsculas). */
+    public static String nombre(Class<?> clase, String variante, int version) {
         String simple = clase.getSimpleName();
+        String v = variante == null || variante.isBlank() ? "" : "_" + variante.strip().toLowerCase();
         String contador = version <= 1 ? "" : String.format("_render%02d", version);
         Matcher m = LAMINA.matcher(simple);
         if (m.matches())
-            return m.group(1) + "_" + snake(m.group(2)) + contador + "_by_" + m.group(3) + ".png";
-        return snake(simple) + contador + ".png";
+            return m.group(1) + "_" + snake(m.group(2)) + v + contador + "_by_" + m.group(3) + ".png";
+        return snake(simple) + v + contador + ".png";
     }
 
     /**
