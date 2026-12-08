@@ -11,8 +11,8 @@ import forma.Perfil;
 import forma.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Dibujo libre con las primitivas: un rape abisal (pez pescador), el vecino de abajo de las medusas.
@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
  * {@code radios(Degradado, Degradado)}), mandíbula con dientes en aguja, aletas y cola que se desvanecen,
  * y la caña con su esca bioluminiscente, cuyo brillo radial se concentra con {@link Degradado#ajustado}.
  * El fondo del abismo y el plancton van directamente en el raster; el pez entero llama a render.
- * Escribe pez_abisal.png en el directorio actual.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261121_PezAbisal_by_Vibe {
     static final int W = 820, H = 560;
@@ -226,8 +226,8 @@ public class L20261121_PezAbisal_by_Vibe {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("pez_abisal.png"));
-        System.out.println("pez_abisal.png");
+        Path salidaPng = Exporta.imagen(L20261121_PezAbisal_by_Vibe.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 
     /**

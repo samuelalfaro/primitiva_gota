@@ -4,9 +4,8 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.List;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Una hoja con nervaduras, solo con la API: el limbo es una composición de dos gotas con la vena central marcada por
@@ -89,6 +88,6 @@ public class L20261028_Hoja_by_Claude {
         Plotter.raster(im).plot(l);
         Plotter.raster(im).plot(venas(l, 2.4, 0.9));
         System.out.printf("render: %.1f s%n", (System.nanoTime() - t0) / 1e9);
-        ImageIO.write(im, "png", new File("hoja.png"));
+        Exporta.imagen(L20261028_Hoja_by_Claude.class, im, args);
     }
 }

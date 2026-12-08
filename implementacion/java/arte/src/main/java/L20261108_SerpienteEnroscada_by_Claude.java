@@ -9,10 +9,10 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Dibujo libre solo con la API de Grafo: una serpiente enroscada, en una sola cadena de nodos cuyo camino se cruza consigo mismo
@@ -97,7 +97,7 @@ public class L20261108_SerpienteEnroscada_by_Claude {
         lengua.arista(l1, l2);
         lengua.arista(l1, l3);
         Plotter.raster(im).plot(lengua);
-        ImageIO.write(im, "png", new File(args.length > 0 && args[0].equals("plano") ? "enroscada_plano.png" : "enroscada.png"));
+        Exporta.imagen(L20261108_SerpienteEnroscada_by_Claude.class, im, Path.of("."), args.length > 0 && args[0].equals("plano") ? "plano" : null);
         System.out.printf("render: %.1f s%n", (System.nanoTime() - t0) / 1e9);
     }
 }

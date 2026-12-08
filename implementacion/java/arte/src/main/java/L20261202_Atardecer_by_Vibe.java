@@ -6,16 +6,15 @@ import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.AporteE;
 import pintado.Carga;
 import pintado.PruebaEspesorTrazo;
 import pintado.Rejilla;
 import pintado.RejillaE;
+import pintado.Exporta;
 
 /**
  * L20261202_Atardecer_by_Vibe — atardecer en la mar con la carga del pincel ({@link Carga}), para poner a prueba lo que los cuadros anteriores
@@ -23,7 +22,7 @@ import pintado.RejillaE;
  * prototipos no habían combinado: la espina con leyes de pulso (el reflejo del sol son trazos que nacen y mueren sin pintura, en vez de
  * degradados que se agotan), cerdas que cambian la carga además del espesor (nubes y olas), y veladuras de cielo encima de la mar ya
  * pintada (el orden lo pone la altura, no el orden de llamada). El verde del mar y el pardo del casco salen de la mezcla espectral;
- * solo tres pigmentos más el papel. Primer intento, sin retoques. Escribe atardecer_by_mistral.png.
+ * solo tres pigmentos más el papel. Primer intento, sin retoques. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261202_Atardecer_by_Vibe {
     static final int W = 960, H = 680, FONDO = 0xFFF5F1E8;
@@ -63,8 +62,6 @@ public class L20261202_Atardecer_by_Vibe {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(86);
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
         double SOLX = 690, HORIZONTE = 360;
@@ -129,7 +126,7 @@ public class L20261202_Atardecer_by_Vibe {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "atardecer_by_mistral.png"));
+        Exporta.imagen(L20261202_Atardecer_by_Vibe.class, im, args);
         System.out.printf("atardecer_by_mistral.png: %.1f s, profundidad máxima %d, máx. fragmentos por subfila %d%n", st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
     }
 }

@@ -7,13 +7,12 @@ import coordenadas.Opciones;
 import forma.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Y lobulada: un tallo (nodo 0 a M) y tres pétalos que salen de M y vuelven a M (M a Z_M), todo en un solo
  * Grafo. El nodo M tiene grado 7, así que el color va por funciones (Nodo.radio y Arista.espina), no por
- * sectores. Cada pétalo recorre su lazo con un color que sale del de M, hace un viaje por su tono y vuelve. Escribe trebol.png.
+ * sectores. Cada pétalo recorre su lazo con un color que sale del de M, hace un viaje por su tono y vuelve. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261120_Trebol_by_Claude {
     static final int W = 700, H = 760;
@@ -71,7 +70,7 @@ public class L20261120_Trebol_by_Claude {
         g.drawImage(pinta(Solape.PLANO), 0, 0, null);
         g.drawImage(pinta(Solape.TRAZO), W, 0, null);
         g.dispose();
-        ImageIO.write(hoja, "png", new File("trebol.png"));
+        Exporta.imagen(L20261120_Trebol_by_Claude.class, hoja, args);
         System.out.println("trebol.png (PLANO | TRAZO)");
     }
 }

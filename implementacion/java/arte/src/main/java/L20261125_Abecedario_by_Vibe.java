@@ -5,17 +5,17 @@ import forma.Gota;
 import pintado.Plotter;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Experimento: un abecedario dibujado solo con la primitiva Gota, en negro sobre blanco.
  * Mayusculas, digitos y minusculas (x-altura a 30, ascendentes a 0, descendentes a unos 132).
  * Cada glifo son datos (nodos con su radio mas aristas; menos de 12 gotas), la expresividad sale
- * del reparto de los radios y del relajar() y alisar() del Grafo. Escribe abecedario.png y, con
- * parametro "detalle", abecedario_detalle.png con unos glifos a mayore rama.
+ * del reparto de los radios y del relajar() y alisar() del Grafo. Escribe su PNG (con {@code Exporta}) y, con
+ * parametro "detalle", su variante «detalle» con unos glifos a mayore rama.
  */
 public class L20261125_Abecedario_by_Vibe {
 
@@ -326,8 +326,8 @@ public class L20261125_Abecedario_by_Vibe {
                 p.plot(construye(g, x + 5 * ESCALA, 40));
                 x += ANCHO_CELDA * ESCALA + 40;
             }
-            ImageIO.write(im, "png", new File("abecedario_detalle.png"));
-            System.out.println("abecedario_detalle.png");
+            Path pDetalle = Exporta.imagen(L20261125_Abecedario_by_Vibe.class, im, Path.of("."), "detalle");
+            System.out.println(pDetalle);
             return;
         }
 
@@ -342,7 +342,7 @@ public class L20261125_Abecedario_by_Vibe {
             p.plot(construye(e.getValue(), dx, dy));
             i++;
         }
-        ImageIO.write(im, "png", new File("abecedario.png"));
-        System.out.println("abecedario.png (" + GLIFOS.size() + " glifos)");
+        Path pBase = Exporta.imagen(L20261125_Abecedario_by_Vibe.class, im, Path.of("."));
+        System.out.println(pBase + " (" + GLIFOS.size() + " glifos)");
     }
 }

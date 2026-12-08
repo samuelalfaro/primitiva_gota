@@ -6,15 +6,14 @@ import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.AporteE;
 import pintado.PruebaEspesorTrazo;
 import pintado.Rejilla;
 import pintado.RejillaE;
+import pintado.Exporta;
 
 /**
  * L20261201_Bambu_by_Claude — un bambusal entre la bruma, en tres planos, pintado con los pinceles de espesor variable de la Rejilla de 13 bandas
@@ -22,7 +21,7 @@ import pintado.RejillaE;
  * radios (cerdas) y no en la espina; los nudos, que sí son bandas cruzadas, son pinceladas cruzadas aparte; los espesores se escriben en la zona
  * sensible del modelo (espesor óptico ≲ 0,3); las hojas se afinan y se vuelven transparentes en la punta. Solo azul ultramar, amarillo y rojo más
  * el papel: el verde de cada tallo y de cada hoja sale de mezclar azul y amarillo a lo largo de la pincelada.
- * Primer intento, sin retoques. Escribe bambu_by_claude.png.
+ * Primer intento, sin retoques. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261201_Bambu_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
@@ -98,8 +97,6 @@ public class L20261201_Bambu_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(1201);
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
 
@@ -120,7 +117,7 @@ public class L20261201_Bambu_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "bambu_by_claude.png"));
+        Exporta.imagen(L20261201_Bambu_by_Claude.class, im, args);
         System.out.printf("bambu_by_claude.png: %.1f s, profundidad máxima %d%n", st.nanos() / 1e9, st.maxProfundidad());
     }
 }

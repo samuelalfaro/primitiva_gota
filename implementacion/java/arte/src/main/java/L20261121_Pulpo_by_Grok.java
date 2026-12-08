@@ -11,13 +11,13 @@ import forma.Perfil;
 import forma.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Pulpo (Grok): cabeza bulbosa y ocho tentáculos ondulados.
  * Volumen en radio, color a lo largo de la espina, puntas con fade de alfa.
- * Escribe pulpo_by_grok.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261121_Pulpo_by_Grok {
     static final int W = 700, H = 780;
@@ -140,8 +140,8 @@ public class L20261121_Pulpo_by_Grok {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("pulpo_by_grok.png"));
-        System.out.println("pulpo_by_grok.png");
+        Path salidaPng = Exporta.imagen(L20261121_Pulpo_by_Grok.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 
     /**

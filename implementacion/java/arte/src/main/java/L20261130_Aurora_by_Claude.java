@@ -7,14 +7,14 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Aporte;
 import pintado.Rejilla;
 import pintado.RejillaF;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * L20261130_Aurora_by_Claude — lámina libre (primer intento, sin retoques) sobre la RejillaF del estudio #86.
@@ -25,7 +25,7 @@ import pintado.RejillaF;
  * opacidad que sube al borde). Las hojas de papel quedan como margen.
  * <p>
  * Nota posterior (ver Muestrario_by_Claude): las cortinas salieron enormes porque {@code Perfil.central(c)} es RELATIVO
- * (rm = c·(r1+r2)/2): el «radio 32–46» eran en realidad 64–92 px. Para un radio absoluto en el medio, {@code Perfil.radioMedio(rm)}. Escribe aurora_by_claude.png.
+ * (rm = c·(r1+r2)/2): el «radio 32–46» eran en realidad 64–92 px. Para un radio absoluto en el medio, {@code Perfil.radioMedio(rm)}. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261130_Aurora_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
@@ -53,8 +53,6 @@ public class L20261130_Aurora_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(1131);
         RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, RejillaF.Modelo.OKLAB);
 
@@ -111,8 +109,7 @@ public class L20261130_Aurora_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        File png = new File(dir, "aurora_by_claude.png");
-        ImageIO.write(im, "png", png);
-        System.out.printf("L20261130_Aurora_by_Claude -> %s (%.1f s, profundidad máxima %d)%n", png.getAbsolutePath(), st.nanos() / 1e9, st.maxProfundidad());
+        Path png = Exporta.imagen(L20261130_Aurora_by_Claude.class, im, args);
+        System.out.printf("L20261130_Aurora_by_Claude -> %s (%.1f s, profundidad máxima %d)%n", png.toAbsolutePath(), st.nanos() / 1e9, st.maxProfundidad());
     }
 }

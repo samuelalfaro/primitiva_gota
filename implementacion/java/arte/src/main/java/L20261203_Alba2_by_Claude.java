@@ -2,13 +2,12 @@ import forma.Gota.Vec;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.function.DoubleBinaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Rejilla;
 import pintado.RejillaE;
 import utils.Ruido2D;
+import pintado.Exporta;
 
 /**
  * L20261203_Alba2_by_Claude — lámina por encargo de Samuel: «algo que transmita esperanza tras un día duro». Un amanecer después de una noche cerrada:
@@ -17,7 +16,7 @@ import utils.Ruido2D;
  * Segunda vuelta de L20261203_Alba_by_Claude, que dejó el cielo bien pero tres cosas flojas: las lomas eran bandas planas y translúcidas (el sol se veía a
  * través de la lejana), sus verdes salían azulados y el brote, que es lo que cuenta la lámina, era un trazo fino casi invisible. Aquí las lomas
  * llevan más espesor y colores más apagados, y el brote es el doble de grande, más grueso y con un verde más luminoso.
- * Escribe alba2_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261203_Alba2_by_Claude {
     static final int W = 900, H = 620, FONDO = 0xFFF5F1E8;
@@ -29,7 +28,6 @@ public class L20261203_Alba2_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : "."); dir.mkdirs();
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
         DoubleBinaryOperator cielo = Ruido2D.crear(Ruido2D.Config.por(Ruido2D.Tipo.SIMPLEX, 40));
         DoubleBinaryOperator loma = Ruido2D.crear(Ruido2D.Config.por(Ruido2D.Tipo.SIMPLEX, 26));
@@ -79,7 +77,7 @@ public class L20261203_Alba2_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "alba2_by_claude.png"));
+        Exporta.imagen(L20261203_Alba2_by_Claude.class, im, args);
         System.out.printf("alba2_by_claude.png: %.1f s, profundidad máxima %d%n", st.nanos() / 1e9, st.maxProfundidad());
     }
 }

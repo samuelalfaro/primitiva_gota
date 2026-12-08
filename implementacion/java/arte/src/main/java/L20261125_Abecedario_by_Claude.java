@@ -3,10 +3,9 @@ import pintado.Plotter;
 import color.Mezcla;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Experimento: un abecedario de gotas, sin fuentes del sistema. Cada letra es un grafo pequeño (10 gotas como máximo) de
@@ -14,7 +13,7 @@ import javax.imageio.ImageIO;
  * cada nodo (trazo grueso, fino, rematado), no de añadir gotas. Solo cobertura: negro sobre blanco.
  * <p>
  * Datos de una letra: nodos, aristas (pares de índices; un índice repetido al final cierra) y si se relaja/alisa.
- * Escribe abecedario_by_claude.png y escribe por consola las aristas plegadas de cada letra.
+ * Escribe su PNG (con {@code Exporta}) y escribe por consola las aristas plegadas de cada letra.
  */
 public class L20261125_Abecedario_by_Claude {
     static final int NEGRO = 0xFF000000, BLANCO = 0xFFFFFFFF;
@@ -64,7 +63,7 @@ public class L20261125_Abecedario_by_Claude {
                 System.out.println((suave ? "suave " : "recto ") + letras[i].c() + ": plegadas = " + g.plegadas().size() + ", rigidas = " + g.rigidas().size());
                 Plotter.raster(im).plot(g);
             }
-            ImageIO.write(im, "png", new File(suave ? "abecedario_suave.png" : "abecedario_recto.png"));
+            Exporta.imagen(L20261125_Abecedario_by_Claude.class, im, args, suave ? "suave" : "recto");
         }
     }
 }

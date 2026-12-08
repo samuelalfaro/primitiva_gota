@@ -8,14 +8,14 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Lámina libre de Claude: un sol de invención propia, con rayos alternos largos y cortos. Cada rayo es una cadena de
  * tres nodos con el perfil pequeño-grande-pequeño (raíz estrecha, vientre ancho, punta fina), y la corona de doce se
  * pinta de fuera adentro: rayos, halo y disco. Es una prueba de simetría radial con el mismo trazo repetido y girado.
- * Escribe sol_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261128_Sol_by_Claude {
     static final int W = 800, H = 800;
@@ -68,7 +68,7 @@ public class L20261128_Sol_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("sol_by_claude.png"));
-        System.out.println("sol_by_claude.png");
+        Path salidaPng = Exporta.imagen(L20261128_Sol_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

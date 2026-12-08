@@ -8,13 +8,13 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Dibujo libre con las funciones de color de Grafo: un pez luchador (betta). El cuerpo lleva una paleta a lo
  * largo de la espina (Nodo.radio y Arista.espina) con el contorno iridiscente; las aletas son gotas de base ancha y
- * punta fina que se desvanecen hacia el borde (alfa en la función del radio). Escribe betta.png.
+ * punta fina que se desvanecen hacia el borde (alfa en la función del radio). Escribe su PNG (con {@code Exporta}).
  */
 public class L20261120_Betta_by_Claude {
     static final int W = 820, H = 520;
@@ -123,7 +123,7 @@ public class L20261120_Betta_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("betta.png"));
-        System.out.println("betta.png");
+        Path salidaPng = Exporta.imagen(L20261120_Betta_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

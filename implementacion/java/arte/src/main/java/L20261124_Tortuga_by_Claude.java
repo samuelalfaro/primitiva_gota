@@ -8,8 +8,8 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Lámina libre de Claude (primer intento, sin retoques): una tortuga marina vista desde arriba.
@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
  * <li>Las aletas son gotas de base ancha y punta fina con tiradores, para que curven hacia atrás como al nadar.</li>
  * <li>Cabeza y cuello, una cadena de dos nodos; las motas de piel, discos.</li>
  * </ul>
- * Escribe tortuga_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261124_Tortuga_by_Claude {
     static final int W = 820, H = 720;
@@ -97,7 +97,7 @@ public class L20261124_Tortuga_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("tortuga_by_claude.png"));
-        System.out.println("tortuga_by_claude.png");
+        Path salidaPng = Exporta.imagen(L20261124_Tortuga_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

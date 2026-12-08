@@ -10,10 +10,9 @@ import pintado.Plotter;
 import color.Mezcla;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Dígitos y mayúsculas del abecedario de gotas (continúa L20261125_Abecedario_by_Claude y Minusculas_by_Claude). Rejilla de 56 x 100
@@ -131,6 +130,6 @@ public class L20261125_Abecedario_Mayusculas_by_Claude {
             Plotter.raster(im).plot(geometria(l, ps, ox, oy, k));
         }
         System.out.println("plegadas: " + (plegadas.length() == 0 ? "ninguna" : plegadas));
-        ImageIO.write(im, "png", new File("mayusculas_by_claude.png"));
+        Exporta.imagen(L20261125_Abecedario_Mayusculas_by_Claude.class, im, args);
     }
 }

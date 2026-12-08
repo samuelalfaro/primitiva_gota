@@ -8,8 +8,8 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Lámina libre de Claude: una manta raya vista desde arriba. Es la lección de la tortuga: con solo dos nodos y tiradores,
@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
  * <li>La cola es una cadena larga de radios mínimos; los lóbulos cefálicos, dos gotas pequeñas delante.</li>
  * <li>Las manchas dorsales son discos; el fondo, un degradado azul con un destello de luz.</li>
  * </ul>
- * Escribe manta_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261124_Manta_by_Claude {
     static final int W = 860, H = 760;
@@ -99,7 +99,7 @@ public class L20261124_Manta_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("manta_by_claude.png"));
-        System.out.println("manta_by_claude.png");
+        Path salidaPng = Exporta.imagen(L20261124_Manta_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

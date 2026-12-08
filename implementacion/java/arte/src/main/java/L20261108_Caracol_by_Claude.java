@@ -7,8 +7,7 @@ import forma.Perfil;
 import forma.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /** Dibujo libre solo con la API de Grafo: un caracol sobre una hoja (concha en espiral como cadena de nodos de radio decreciente). */
 public class L20261108_Caracol_by_Claude {
@@ -90,7 +89,7 @@ public class L20261108_Caracol_by_Claude {
 
     public static void main(String[] args) throws Exception {
         long t0 = System.nanoTime();
-        ImageIO.write(dibuja(), "png", new File("caracol.png"));
+        Exporta.imagen(L20261108_Caracol_by_Claude.class, dibuja(), args);
         System.out.printf("render: %.1f s%n", (System.nanoTime() - t0) / 1e9);
     }
 }

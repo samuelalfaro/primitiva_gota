@@ -7,14 +7,14 @@ import coordenadas.Opciones;
 import color.Mezcla;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Abecedario mayúsculas + dígitos construido solo con la primitiva Gota
  * (cadenas de nodos de radio variable). Negro puro sobre blanco.
  * Espacio canónico ~80×100 por carácter. Máximo ~10-12 nodos por letra.
- * Primera versión (esquema visual → código). Escribe abecedario_mayusculas_by_grok.png.
+ * Primera versión (esquema visual → código). Escribe su PNG (con {@code Exporta}).
  */
 public class L20261125_AbecedarioMayusculas_by_Grok {
 
@@ -524,7 +524,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("abecedario_mayusculas_by_grok.png"));
-        System.out.println("abecedario_mayusculas_by_grok.png");
+        Path salidaPng = Exporta.imagen(L20261125_AbecedarioMayusculas_by_Grok.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

@@ -7,14 +7,14 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Aporte;
 import pintado.Rejilla;
 import pintado.RejillaF;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * L20261130_Viento_by_Claude — lámina a la acuarela (primer intento, sin retoques) sobre la RejillaF del estudio #86.
@@ -23,7 +23,7 @@ import pintado.RejillaF;
  * remolino con deriva, y los radios son la presión del pincel (extremos finos y vientre cargado con {@code Perfil.central}, o
  * un extremo grueso que se afina). Hay tres familias de trazos: barridos pálidos del aire, gestos oscuros de tinta que se afinan
  * y hojas con su estela. Técnica «acuarela»: croma constante y opacidad que sube hacia el borde (x³); el pigmento es más hondo
- * en un extremo de la gota que en el otro. Escribe viento_by_claude.png.
+ * en un extremo de la gota que en el otro. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261130_Viento_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
@@ -66,8 +66,6 @@ public class L20261130_Viento_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(1130);
         RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, RejillaF.Modelo.OKLAB);
 
@@ -105,8 +103,7 @@ public class L20261130_Viento_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        File png = new File(dir, "viento_by_claude.png");
-        ImageIO.write(im, "png", png);
-        System.out.printf("L20261130_Viento_by_Claude -> %s (%.1f s, profundidad máxima %d)%n", png.getAbsolutePath(), st.nanos() / 1e9, st.maxProfundidad());
+        Path png = Exporta.imagen(L20261130_Viento_by_Claude.class, im, args);
+        System.out.printf("L20261130_Viento_by_Claude -> %s (%.1f s, profundidad máxima %d)%n", png.toAbsolutePath(), st.nanos() / 1e9, st.maxProfundidad());
     }
 }

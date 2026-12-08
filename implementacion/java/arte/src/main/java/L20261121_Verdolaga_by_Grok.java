@@ -10,12 +10,12 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Verdolaga (Grok): tallos ramificados rojos tipo coral, hojas carnosas verdes y florecitas amarillas.
- * Usa Nodo.radio / Arista.espina. Escribe verdolaga_by_grok.png.
+ * Usa Nodo.radio / Arista.espina. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261121_Verdolaga_by_Grok {
     static final int W = 720, H = 560;
@@ -206,8 +206,8 @@ public class L20261121_Verdolaga_by_Grok {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("verdolaga_by_grok.png"));
-        System.out.println("verdolaga_by_grok.png");
+        Path salidaPng = Exporta.imagen(L20261121_Verdolaga_by_Grok.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 
     /**

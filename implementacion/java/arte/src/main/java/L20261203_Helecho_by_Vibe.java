@@ -12,11 +12,11 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Carga;
 import pintado.PruebaEspesorTrazo;
 import pintado.Rejilla;
 import pintado.RejillaE;
+import pintado.Exporta;
 
 /**
  * L20261203_Helecho_by_Vibe — lámina botánica de un helecho, para estrenar la espina con color del punto 2 de #86 (issue #106): aquí la corrección
@@ -24,7 +24,7 @@ import pintado.RejillaE;
  * el limbo) que vive solo en el eje: la espina coincide con los centros en v = 0 y v = 1 (lo que exige la validación nueva) y se oscurece en
  * medio, así que el centro de la hoja se pinta más oscuro y más grueso que los bordes. El verde sale de la mezcla azul + amarillo; el pardo
  * del suelo y de los tallos, de añadir rojo. Los crosorrones (tallos jóvenes) son espirales que se cierran, trazadas a trozos con radio y
- * espesor decrecientes. Solo tres pigmentos más el papel; mezcla por volumen. Primer intento, sin retoques. Escribe helecho_by_mistral.png.
+ * espesor decrecientes. Solo tres pigmentos más el papel; mezcla por volumen. Primer intento, sin retoques. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261203_Helecho_by_Vibe {
     static final int W = 960, H = 680, FONDO = 0xFFF5F1E8;
@@ -169,7 +169,7 @@ public class L20261203_Helecho_by_Vibe {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "helecho_by_mistral.png"));
+        Exporta.imagen(L20261203_Helecho_by_Vibe.class, im, args);
         System.out.printf("helecho_by_mistral.png: %.1f s, profundidad máxima %d, máx. fragmentos por subfila %d%n", st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
     }
 }

@@ -9,12 +9,11 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * L20261120_Dalia_by_Claude: n pétalos que salen del centro M y vuelven a él (nodo de grado 2n), con el radio variando a lo largo del pétalo
- * (estrecho cerca de M, ancho en la punta) y el tono variando de un pétalo a otro. Escribe dalia.png con tres paneles:
+ * (estrecho cerca de M, ancho en la punta) y el tono variando de un pétalo a otro. Escribe su PNG (con {@code Exporta}) con tres paneles:
  * 8 pétalos con TRAZO, 8 con un botón sobre M y 13 con botón.
  */
 public class L20261120_Dalia_by_Claude {
@@ -83,7 +82,7 @@ public class L20261120_Dalia_by_Claude {
         g.drawImage(pinta(8, true), W, 0, null);
         g.drawImage(pinta(13, true), 2 * W, 0, null);
         g.dispose();
-        ImageIO.write(hoja, "png", new File("dalia.png"));
+        Exporta.imagen(L20261120_Dalia_by_Claude.class, hoja, args);
         System.out.println("dalia.png (8 TRAZO | 8 + boton | 13 + boton)");
     }
 }

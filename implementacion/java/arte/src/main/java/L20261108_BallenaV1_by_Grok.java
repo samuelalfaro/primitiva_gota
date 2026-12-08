@@ -7,8 +7,7 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Ballena – Versión 1 (primer intento)
@@ -88,6 +87,6 @@ public class L20261108_BallenaV1_by_Grok {
         Plotter.raster(im).plot(boca);
 
         System.out.printf("L20261108_BallenaV1_by_Grok render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
-        ImageIO.write(im, "png", new File("ballena_v1.png"));
+        Exporta.imagen(L20261108_BallenaV1_by_Grok.class, im, args);
     }
 }

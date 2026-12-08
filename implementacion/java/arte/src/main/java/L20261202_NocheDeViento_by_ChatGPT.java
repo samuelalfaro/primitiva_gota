@@ -7,15 +7,15 @@ import pintado.AporteE;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Rejilla;
 import pintado.RejillaE;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * L20261202_NocheDeViento_by_ChatGPT — experimento libre con la Rejilla espectral de 13 bandas.
@@ -95,7 +95,6 @@ public class L20261202_NocheDeViento_by_ChatGPT {
 
     public static void main(String[] args) throws Exception {
         AporteE.ignorarValidacionDeCentros(); // TODO: espina de solo espesor con espectro de relleno; que coincida con los centros
-        File dir = new File(args.length > 0 ? args[0] : "."); dir.mkdirs();
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
 
         // Cielo: dos lavados largos, uno cálido y otro que vira hacia el ultramar.
@@ -157,9 +156,8 @@ public class L20261202_NocheDeViento_by_ChatGPT {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), PAPEL);
         var st = rj.prensa(im);
-        File out = new File(dir, "noche_de_viento_by_chatgpt.png");
-        ImageIO.write(im, "png", out);
+        Path out = Exporta.imagen(L20261202_NocheDeViento_by_ChatGPT.class, im, args);
         System.out.printf("%s: %.1f s, profundidad máxima %d, máx. fragmentos por subfila %d%n",
-                out.getName(), st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
+                out.getFileName(), st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
     }
 }

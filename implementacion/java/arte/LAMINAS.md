@@ -1,7 +1,13 @@
 # Láminas de arte: nombres y fechas
 
 Patrón de nombre de clase: `LYYYYMMDD_Titulo_by_Autor`. La `L` hace válido el identificador Java y la fecha ordena las piezas cronológicamente.
-Los PNG generados **no cambian de nombre** en esta fase (los nombres de salida los resolverá más adelante una función de exportación).
+## Imágenes generadas
+
+Todas las láminas guardan su imagen con `pintado.Exporta`: el nombre sale de la clase (`LYYYYMMDD_PaisajeVeraniego_by_Autor` → `YYYYMMDD_Paisaje_veraniego_by_Autor.png`), la carpeta es `args[0]` (o la actual) y **nunca se sobreescribe**: si ya existe, se guarda `..._render02_by_Autor.png`, `..._render03_...`.
+
+- Las láminas con varias imágenes añaden una variante en minúsculas tras el título (`Llama`/`Nube_by_Vibe`: `a_plotter`, `b_rejilla_n1`...; `Abecedario_by_Claude`: `suave`/`recto`; `Abecedario_by_Vibe`: `detalle`; `SerpienteEnroscada`: `plano`).
+- `Abecedario_by_Vibe` y `SerpienteEnroscada` usan `args[0]` como opción (`detalle`, `plano`), así que siempre guardan en la carpeta actual.
+- Los PNG ya versionados en `arte/` conservan su nombre antiguo (en minúsculas): no se han renombrado.
 
 ## Cómo se ha fechado
 

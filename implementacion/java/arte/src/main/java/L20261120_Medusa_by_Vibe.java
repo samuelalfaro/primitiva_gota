@@ -7,14 +7,14 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Dibujo libre con las primitivas: una medusa. Todo está pintado con gotas: el fondo y su halo, los rayos de
  * luz, la campana (un disco de luz con el borde en cadena de nodos, violeta en el culmen y cian en los remates),
  * los flecos del borde, las tentaculas que ondulan y se desvanecen (alfa en la espina), los brazos orales gruesos
- * encima, y el plancton y las burbujas. Escribe medusa.png.
+ * encima, y el plancton y las burbujas. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261120_Medusa_by_Vibe {
     static final int W = 860, H = 640;
@@ -243,7 +243,7 @@ public class L20261120_Medusa_by_Vibe {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("medusa.png"));
-        System.out.println("medusa.png");
+        Path salidaPng = Exporta.imagen(L20261120_Medusa_by_Vibe.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

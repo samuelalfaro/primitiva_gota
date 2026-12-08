@@ -6,8 +6,7 @@ import forma.Perfil;
 import forma.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /** Una flor con tallo y una hoja, dibujada solo con la API de Grafo (sin tocar la primitiva). */
 public class L20261028_Flor_by_Claude {
@@ -74,6 +73,6 @@ public class L20261028_Flor_by_Claude {
         long t0 = System.nanoTime();
         BufferedImage a = dibuja(39);
         System.out.printf("render: %.1f s%n", (System.nanoTime() - t0) / 1e9);
-        ImageIO.write(a, "png", new File("flor.png"));
+        Exporta.imagen(L20261028_Flor_by_Claude.class, a, args);
     }
 }

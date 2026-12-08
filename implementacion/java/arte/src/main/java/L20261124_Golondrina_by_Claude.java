@@ -8,8 +8,8 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Lámina libre de Claude: una golondrina en vuelo vista desde arriba. Estrena dos técnicas:
@@ -21,7 +21,7 @@ import javax.imageio.ImageIO;
  *     de ayuda la que da continuidad (G2) al camino de la cadena. El programa imprime las aristas {@code plegadas()} de
  *     cada cadena como diagnóstico.</li>
  * </ul>
- * Escribe golondrina_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261124_Golondrina_by_Claude {
     static final int W = 860, H = 760;
@@ -91,7 +91,7 @@ public class L20261124_Golondrina_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("golondrina_by_claude.png"));
-        System.out.println("golondrina_by_claude.png");
+        Path salidaPng = Exporta.imagen(L20261124_Golondrina_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import javax.imageio.ImageIO;
 import pintado.Plotter;
 import pintado.Rejilla;
+import pintado.Exporta;
 
 /**
  * Estudio #86: una llama con humo, con los ingredientes de la nube (Gota, Grafo y Grupo) y la pila ordenada de aportes de
@@ -134,20 +134,20 @@ public class L20261128_Llama_by_Vibe {
         long t0 = System.nanoTime();
         BufferedImage A = conPlotter(escena());
         System.out.printf("A  Plotter con un Grupo raiz (hoy)   %.0f ms%n", (System.nanoTime() - t0) / 1e6);
-        ImageIO.write(A, "png", new File(dir, "llama_A_plotter.png"));
+        Exporta.imagen(L20261128_Llama_by_Vibe.class, A, dir.toPath(), "A_plotter");
 
         t0 = System.nanoTime();
         Salida b = conRejilla(1, Rejilla.Cobertura.TAL_CUAL, escena());
         int[] dB = diferencias(A, b.im());
         System.out.printf("B  Rejilla N=1 TAL_CUAL  %.0f ms  dif. con A: %d px (canal hasta %d)  maxProf=%d aportes=%d%n",
             (System.nanoTime() - t0) / 1e6, dB[0], dB[1], b.e().maxProfundidad(), b.e().aportes());
-        ImageIO.write(b.im(), "png", new File(dir, "llama_B_rejilla_n1.png"));
+        Exporta.imagen(L20261128_Llama_by_Vibe.class, b.im(), dir.toPath(), "B_rejilla_n1");
 
         t0 = System.nanoTime();
         Salida c = conRejilla(3, Rejilla.Cobertura.ESTRECHADA, escena());
         int[] dC = diferencias(b.im(), c.im());
         System.out.printf("C  Rejilla N=3 ESTRECHADA  %.0f ms  dif. con B: %d px (canal hasta %d)  maxProf=%d aportes=%d%n",
             (System.nanoTime() - t0) / 1e6, dC[0], dC[1], c.e().maxProfundidad(), c.e().aportes());
-        ImageIO.write(c.im(), "png", new File(dir, "llama_C_rejilla_n3.png"));
+        Exporta.imagen(L20261128_Llama_by_Vibe.class, c.im(), dir.toPath(), "C_rejilla_n3");
     }
 }

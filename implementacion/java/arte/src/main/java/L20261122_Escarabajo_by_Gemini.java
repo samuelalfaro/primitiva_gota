@@ -8,12 +8,12 @@ import coordenadas.Opciones;
 import forma.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Escarabajo (Gemini): cuerpo abombado, antenas y seis patitas con la API actual.
- * Escribe escarabajo_by_gemini.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261122_Escarabajo_by_Gemini {
     static final int W = 720, H = 520;
@@ -98,8 +98,8 @@ public class L20261122_Escarabajo_by_Gemini {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("escarabajo_by_gemini.png"));
-        System.out.println("escarabajo_by_gemini.png");
+        Path salidaPng = Exporta.imagen(L20261122_Escarabajo_by_Gemini.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 
     /**

@@ -8,13 +8,13 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Dibujo libre con las funciones de color: una pluma de pavo real. El ojo es una sola gota alargada cuyos radios
  * (los cuatro, la misma función) dibujan los anillos concéntricos; las barbas son gotas finas con base ancha, punta
- * fina y alfa hacia el borde, con el color corriendo por la espina. Escribe pluma.png.
+ * fina y alfa hacia el borde, con el color corriendo por la espina. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261120_Pluma_by_Claude {
     static final int W = 700, H = 720;
@@ -105,7 +105,7 @@ public class L20261120_Pluma_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("pluma.png"));
-        System.out.println("pluma.png");
+        Path salidaPng = Exporta.imagen(L20261120_Pluma_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

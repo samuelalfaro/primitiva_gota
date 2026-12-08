@@ -8,14 +8,14 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Aporte;
 import pintado.Rejilla;
 import pintado.RejillaF;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * L20261129_Amapolas3_by_Claude — tercera lámina a la acuarela (nueva lámina) sobre la RejillaF del estudio #86.
@@ -27,7 +27,7 @@ import pintado.RejillaF;
  * borde (x³), así que cada mancha lleva el aro de pigmento acumulado. Tallos y hojas son Grafos en cadena (ancho en el medio,
  * fino en los extremos, un tono por nodo para el degradado a lo largo); los pétalos, el corazón y las salpicaduras son Gotas con
  * el color en float; los lavados de fondo, Gotas casi transparentes. El orden de apilado lo manda la altura, no el de emisión.
- * Escribe amapolas3_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261129_Amapolas3_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
@@ -124,8 +124,6 @@ public class L20261129_Amapolas3_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(1129);
         RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, RejillaF.Modelo.OKLAB);
         Opciones op = Opciones.POR_DEFECTO;
@@ -157,8 +155,7 @@ public class L20261129_Amapolas3_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        File png = new File(dir, "amapolas3_by_claude.png");
-        ImageIO.write(im, "png", png);
-        System.out.printf("L20261129_Amapolas3_by_Claude -> %s (%.1f s, profundidad máxima %d)%n", png.getAbsolutePath(), st.nanos() / 1e9, st.maxProfundidad());
+        Path png = Exporta.imagen(L20261129_Amapolas3_by_Claude.class, im, args);
+        System.out.printf("L20261129_Amapolas3_by_Claude -> %s (%.1f s, profundidad máxima %d)%n", png.toAbsolutePath(), st.nanos() / 1e9, st.maxProfundidad());
     }
 }

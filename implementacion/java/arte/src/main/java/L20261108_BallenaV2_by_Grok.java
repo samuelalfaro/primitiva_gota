@@ -7,8 +7,7 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Ballena – Versión 2 (refinamiento artístico)
@@ -91,7 +90,7 @@ public class L20261108_BallenaV2_by_Grok {
         dibujarChorro(im, 720, 210);
 
         System.out.printf("L20261108_BallenaV2_by_Grok render: %.2f s%n", (System.nanoTime() - t0) / 1e9);
-        ImageIO.write(im, "png", new File("ballena_v2.png"));
+        Exporta.imagen(L20261108_BallenaV2_by_Grok.class, im, args);
     }
 
     static void dibujarChorro(BufferedImage im, double x, double y) {

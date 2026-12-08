@@ -9,16 +9,16 @@ import geometria.composicion.Pintada;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
 import pintado.Rejilla;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Loto (Grok) — estudio #86 / Rejilla.
  * Vista cenital de un loto: muchos pétalos independientes (cada uno una Pintada con su altura)
  * se aportan a la Rejilla. El orden por altura y el sobremuestreo dan solapes suaves y
  * contornos limpios entre pétalos que se cruzan.
- * Fondo de agua oscura + un disco central. Escribe loto_by_grok.png.
+ * Fondo de agua oscura + un disco central. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261128_Loto_by_Grok {
     static final int W = 720, H = 720;
@@ -145,8 +145,6 @@ public class L20261128_Loto_by_Grok {
     }
 
     public static void main(String[] args) throws Exception {
-        File outDir = new File(args.length > 0 ? args[0] : ".");
-        outDir.mkdirs();
 
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         fondoAgua(im);
@@ -160,10 +158,9 @@ public class L20261128_Loto_by_Grok {
         Rejilla.Estadisticas est = rej.prensa(im);
         double seg = (System.nanoTime() - t0) / 1e9;
 
-        File png = new File(outDir, "loto_by_grok.png");
-        ImageIO.write(im, "PNG", png);
+        Path png = Exporta.imagen(L20261128_Loto_by_Grok.class, im, args);
 
-        System.out.printf("L20261128_Loto_by_Grok -> %s%n", png.getAbsolutePath());
+        System.out.printf("L20261128_Loto_by_Grok -> %s%n", png.toAbsolutePath());
         System.out.printf("  N=2 ESTRECHADA LINEAL  %.2f s  muestras=%d  aportes=%d  maxProf=%d%n",
                 seg, est.muestras(), est.aportes(), est.maxProfundidad());
     }

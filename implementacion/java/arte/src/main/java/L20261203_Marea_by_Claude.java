@@ -9,23 +9,22 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.function.Consumer;
 import java.util.function.DoubleBinaryOperator;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Carga;
 import pintado.Rejilla;
 import pintado.RejillaE;
 import utils.Ruido2D;
+import pintado.Exporta;
 
 /**
  * L20261203_Marea_by_Claude — un atardecer sobre el mar para probar a la vez los pinceles nuevos: la carga del pincel ({@link Carga}) que cambia a lo largo
  * de la pincelada (espina con color, con los extremos iguales a los centros de los radios) y el ruido simplex ({@link Ruido2D}) en coordenadas uv
  * como pincel seco, con un umbral que sube hacia los bordes laterales para que la pintura se deshaga hacia ellos (idea de Samuel,
  * {@link PruebaPinceladaSeca}). Cielo: cinco pinceladas anchas de azul-rojo a amarillo, con más naranja hacia el sol; mar: ocho pinceladas
- * onduladas que se calientan hacia el reflejo; reflejo: pinceladas cortas. Mezcla por volumen. Escribe marea_by_claude.png.
+ * onduladas que se calientan hacia el reflejo; reflejo: pinceladas cortas. Mezcla por volumen. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261203_Marea_by_Claude {
     static final int W = 900, H = 620, FONDO = 0xFFF5F1E8;
@@ -90,7 +89,6 @@ public class L20261203_Marea_by_Claude {
     static final double[] SIN = { 0, 0, 0 };
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : "."); dir.mkdirs();
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
         DoubleBinaryOperator cielo = Ruido2D.crear(Ruido2D.Config.por(Ruido2D.Tipo.SIMPLEX, 38));
         DoubleBinaryOperator mar = Ruido2D.crear(Ruido2D.Config.por(Ruido2D.Tipo.SIMPLEX, 22));
@@ -129,7 +127,7 @@ public class L20261203_Marea_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "marea_by_claude.png"));
+        Exporta.imagen(L20261203_Marea_by_Claude.class, im, args);
         System.out.printf("marea_by_claude.png: %.1f s, profundidad máxima %d%n", st.nanos() / 1e9, st.maxProfundidad());
     }
 }

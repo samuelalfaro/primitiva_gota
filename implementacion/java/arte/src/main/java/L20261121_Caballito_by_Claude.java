@@ -8,8 +8,8 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Lámina libre de Claude (tema elegido por Claude; la regla del repo es que cada autor firma su clase con
@@ -21,7 +21,7 @@ import javax.imageio.ImageIO;
  *     función del radio (centro claro, contorno oscuro), sin textura.</li>
  * <li>La aleta dorsal es un abanico de gotas con alfa en la función del radio, como las aletas del Betta.</li>
  * </ul>
- * Escribe caballito_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261121_Caballito_by_Claude {
     static final int W = 640, H = 820;
@@ -130,7 +130,7 @@ public class L20261121_Caballito_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("caballito_by_claude.png"));
-        System.out.println("caballito_by_claude.png");
+        Path salidaPng = Exporta.imagen(L20261121_Caballito_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

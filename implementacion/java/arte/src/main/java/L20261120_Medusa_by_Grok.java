@@ -10,12 +10,12 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Medusa (Grok): campana con anillos bioluminiscentes por la función del radio y tentáculos que se desvanecen
- * hacia la punta (alfa en el radio) con el color corriendo por la espina. Escribe medusa_by_grok.png.
+ * hacia la punta (alfa en el radio) con el color corriendo por la espina. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261120_Medusa_by_Grok {
     static final int W = 640, H = 820;
@@ -177,7 +177,7 @@ public class L20261120_Medusa_by_Grok {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("medusa_by_grok.png"));
-        System.out.println("medusa_by_grok.png");
+        Path salidaPng = Exporta.imagen(L20261120_Medusa_by_Grok.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

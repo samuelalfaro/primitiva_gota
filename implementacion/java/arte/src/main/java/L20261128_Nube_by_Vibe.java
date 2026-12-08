@@ -16,9 +16,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import javax.imageio.ImageIO;
 import pintado.Plotter;
 import pintado.Rejilla;
+import pintado.Exporta;
 
 /**
  * Estudio #86: una nube de colores semitransparentes con los tres tipos de geometr&iacute;a (Gotas, un Grafo y un Grupo) a
@@ -115,7 +115,7 @@ public class L20261128_Nube_by_Vibe {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         int[] rampa = { FONDO, 0xFFFFF3B0, 0xFFFFC65C, 0xFFF08A1C, 0xFFD0432A, 0xFF901F5A, 0xFF3B1D5E, 0xFF12081F };
         for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) im.setRGB(i, j, rampa[Math.min(cuenta[j * W + i], 7)]);
-        ImageIO.write(im, "png", new File(dir, "nube_profundidad.png"));
+        Exporta.imagen(L20261128_Nube_by_Vibe.class, im, dir.toPath(), "profundidad");
         long tocados = 0;
         for (int k = 1; k < 8; k++) tocados += hist[k];
         if (tocados == 0) { System.out.println("PROFUNDIDAD sin pixeles tocados"); return; }
@@ -133,19 +133,19 @@ public class L20261128_Nube_by_Vibe {
         long t0 = System.nanoTime();
         BufferedImage A = conPlotter(nube(alturas));
         System.out.printf("A  Plotter con un Grupo raiz (hoy)                        %.0f ms%n", (System.nanoTime() - t0) / 1e6);
-        ImageIO.write(A, "png", new File(dir, "nube_A_plotter.png"));
+        Exporta.imagen(L20261128_Nube_by_Vibe.class, A, dir.toPath(), "A_plotter");
 
         Salida b = conRejilla(1, Rejilla.Cobertura.TAL_CUAL, nube(alturas));
         int[] dB = diferencias(A, b.im());
         System.out.printf("B  Rejilla N=1 TAL_CUAL     %.0f ms  dif. con A: %d px (canal hasta %d)  maxProf=%d aportes=%d%n",
             b.e().nanos() / 1e6, dB[0], dB[1], b.e().maxProfundidad(), b.e().aportes());
-        ImageIO.write(b.im(), "png", new File(dir, "nube_B_rejilla_n1.png"));
+        Exporta.imagen(L20261128_Nube_by_Vibe.class, b.im(), dir.toPath(), "B_rejilla_n1");
 
         Salida c = conRejilla(3, Rejilla.Cobertura.ESTRECHADA, nube(alturas));
         int[] dC = diferencias(b.im(), c.im());
         System.out.printf("C  Rejilla N=3 ESTRECHADA   %.0f ms  dif. con B: %d px (canal hasta %d)  maxProf=%d aportes=%d%n",
             c.e().nanos() / 1e6, dC[0], dC[1], c.e().maxProfundidad(), c.e().aportes());
-        ImageIO.write(c.im(), "png", new File(dir, "nube_C_rejilla_n3.png"));
+        Exporta.imagen(L20261128_Nube_by_Vibe.class, c.im(), dir.toPath(), "C_rejilla_n3");
 
         double[] permutadas = { 20, 5, 0, 15, 10 };
         Salida d = conRejilla(1, Rejilla.Cobertura.TAL_CUAL, nube(permutadas));
@@ -153,7 +153,7 @@ public class L20261128_Nube_by_Vibe {
         int[] dD = diferencias(b.im(), d.im()), dAD = diferencias(aD, d.im());
         System.out.printf("D  alturas permutadas       %.0f ms  dif. con B: %d px (canal hasta %d); con su Plotter: %d px (canal hasta %d)%n",
             d.e().nanos() / 1e6, dD[0], dD[1], dAD[0], dAD[1]);
-        ImageIO.write(d.im(), "png", new File(dir, "nube_D_permutada.png"));
+        Exporta.imagen(L20261128_Nube_by_Vibe.class, d.im(), dir.toPath(), "D_permutada");
 
         double[] cero = { 0, 0, 0, 0, 0 };
         List<Geometria> e1s = nube(cero);
@@ -166,8 +166,8 @@ public class L20261128_Nube_by_Vibe {
         System.out.printf("E1 alturas 0, orden de aporte          %.0f ms  dif. con A (alturas 0): %d px (canal hasta %d)%n", e1.e().nanos() / 1e6, dAE[0], dAE[1]);
         System.out.printf("E2 alturas 0, orden de aporte inverso  %.0f ms  dif. con E1: %d px (canal hasta %d)%n",
             e2.e().nanos() / 1e6, dE[0], dE[1]);
-        ImageIO.write(e1.im(), "png", new File(dir, "nube_E1_empate.png"));
-        ImageIO.write(e2.im(), "png", new File(dir, "nube_E2_empate_inverso.png"));
+        Exporta.imagen(L20261128_Nube_by_Vibe.class, e1.im(), dir.toPath(), "E1_empate");
+        Exporta.imagen(L20261128_Nube_by_Vibe.class, e2.im(), dir.toPath(), "E2_empate_inverso");
 
         profundidad(nube(alturas), dir);
     }

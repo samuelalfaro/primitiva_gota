@@ -11,13 +11,13 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import javax.imageio.ImageIO;
 import pintado.Rejilla;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * L20261128_Nube_by_Claude — lámina surgida del estudio #86 (sin retoques).
@@ -27,7 +27,7 @@ import pintado.Rejilla;
  * bordes suavizados por el sobremuestreo.
  * <p>
  * Vive junto a la Rejilla (prototipo, solo en la rama de la #86); el PNG está también en {@code arte/}.
- * Escribe nube_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261128_Nube_by_Claude {
 
@@ -94,8 +94,6 @@ public class L20261128_Nube_by_Claude {
     }
     
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(86);
         List<Geometria> raices = new ArrayList<>();
         for (int i = 0; i < 7; i++) raices.add(gota(r, i * 1.9 + r.nextDouble()));
@@ -105,8 +103,7 @@ public class L20261128_Nube_by_Claude {
         BufferedImage im = lienzo();
         new Rejilla(3, 32, Rejilla.Cobertura.ESTRECHADA, Rejilla.Filtro.SRGB)
                 .aporta(new Grupo(raices.toArray(new Geometria[0])), Opciones.POR_DEFECTO).prensa(im);
-        File png = new File(dir, "nube_by_claude.png");
-        ImageIO.write(im, "png", png);
-        System.out.println("L20261128_Nube_by_Claude -> " + png.getAbsolutePath());
+        Path png = Exporta.imagen(L20261128_Nube_by_Claude.class, im, args);
+        System.out.println("L20261128_Nube_by_Claude -> " + png.toAbsolutePath());
     }
 }

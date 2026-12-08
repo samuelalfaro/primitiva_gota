@@ -7,10 +7,9 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Dibujo libre solo con la API de Grafo: un colibrí en vuelo ante una flor, firmado con caligrafía. La firma es un trazo
@@ -139,7 +138,7 @@ public class L20261108_Colibri_by_Claude {
         disco(im, 293, 281, 4.2, 0xFF111111, 0xFF000000);
         disco(im, 294.5, 279.5, 1.3, 0xFFFFFFFF, 0xFFFFFFFF);
         Plotter.raster(im).plot(firma(540, 470, 0.9, 5.5));
-        ImageIO.write(im, "png", new File("colibri.png"));
+        Exporta.imagen(L20261108_Colibri_by_Claude.class, im, args);
         System.out.printf("render: %.1f s%n", (System.nanoTime() - t0) / 1e9);
     }
 }

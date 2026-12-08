@@ -7,16 +7,15 @@ import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.AporteE;
 import pintado.Carga;
 import pintado.PruebaEspesorTrazo;
 import pintado.Rejilla;
 import pintado.RejillaE;
+import pintado.Exporta;
 
 /**
  * L20261201_Bambu2_by_Claude — segundo bambusal, con la carga del pincel ({@link Carga}) en lugar de degradados de azul a amarillo. Lo que dejó
@@ -24,7 +23,7 @@ import pintado.RejillaE;
  * Ahora cada tallo lleva una carga casi constante de ultramar y amarillo con un 2 % de rojo (el verde oliva de PruebaCargaBambu); las
  * cerdas cambian a la vez el espesor y la carga (más azul donde la raya es profunda), así que se ven; los nudos son pinceladas cruzadas
  * más anchas, de una carga parda; las hojas llevan una carga verde constante que solo se adelgaza hacia la punta. Mezcla por volumen.
- * Sale en tres planos como L20261201_Bambu_by_Claude (mismo dibujo y semilla). Escribe bambu2_by_claude.png.
+ * Sale en tres planos como L20261201_Bambu_by_Claude (mismo dibujo y semilla). Escribe su PNG (con {@code Exporta}).
  */
 public class L20261201_Bambu2_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
@@ -115,8 +114,6 @@ public class L20261201_Bambu2_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(1201);
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
 
@@ -137,7 +134,7 @@ public class L20261201_Bambu2_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "bambu2_by_claude.png"));
+        Exporta.imagen(L20261201_Bambu2_by_Claude.class, im, args);
         System.out.printf("bambu2_by_claude.png: %.1f s, profundidad máxima %d%n", st.nanos() / 1e9, st.maxProfundidad());
     }
 }

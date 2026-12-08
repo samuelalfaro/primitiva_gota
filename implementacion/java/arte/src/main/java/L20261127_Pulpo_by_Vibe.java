@@ -9,15 +9,15 @@ import pintado.Plotter;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Pulpo: un dibujo con la API tal cual esta. El manto es un ciclo del Grafo con radios gordos y
  * color que aclara hacia la cuspide; los brazos son cadenas con radios que se afinan y un giro
  * que crece hacia la punta (rizo); los ojos y las burbujas, gotas rigidas casi circulares.
  * Fondo: gradiente vertical con un resplandor radial detras del animal.
- * Escribe pulpo_by_mistral.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261127_Pulpo_by_Vibe {
 
@@ -114,7 +114,7 @@ public class L20261127_Pulpo_by_Vibe {
         p.plot(disco(705, 360, 4), Relleno.solido(burbuja), Opciones.POR_DEFECTO);
         p.plot(disco(662, 130, 8), Relleno.solido(burbuja), Opciones.POR_DEFECTO);
 
-        ImageIO.write(im, "png", new File("pulpo_by_mistral.png"));
-        System.out.println("pulpo_by_mistral.png");
+        Path salidaPng = Exporta.imagen(L20261127_Pulpo_by_Vibe.class, im, args);
+        System.out.println(salidaPng);
     }
 }

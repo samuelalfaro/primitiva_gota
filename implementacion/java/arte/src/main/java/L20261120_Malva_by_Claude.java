@@ -9,12 +9,11 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * L20261120_Malva_by_Claude: cinco pétalos que salen del centro M y vuelven a él (nodo de grado 10), en un solo Grafo. Los pétalos
- * se solapan entre sí como en la flor real. Escribe malva.png con tres paneles: PLANO, TRAZO y TRAZO con un botón
+ * se solapan entre sí como en la flor real. Escribe su PNG (con {@code Exporta}) con tres paneles: PLANO, TRAZO y TRAZO con un botón
  * dibujado encima de M (un adorno del ejemplo, no una regla de la composición: tapa las uniones como salgan).
  */
 public class L20261120_Malva_by_Claude {
@@ -82,7 +81,7 @@ public class L20261120_Malva_by_Claude {
         g.drawImage(pinta(Solape.TRAZO, false), W, 0, null);
         g.drawImage(pinta(Solape.TRAZO, true), 2 * W, 0, null);
         g.dispose();
-        ImageIO.write(hoja, "png", new File("malva.png"));
+        Exporta.imagen(L20261120_Malva_by_Claude.class, hoja, args);
         System.out.println("malva.png (PLANO | TRAZO | TRAZO + boton)");
     }
 }

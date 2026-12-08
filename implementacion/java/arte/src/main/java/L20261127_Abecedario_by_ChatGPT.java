@@ -5,16 +5,16 @@ import geometria.composicion.Grafo;
 import pintado.Plotter;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Un alfabeto experimental sin fuentes del sistema. Cada carácter es una pequeña red de gotas
  * negras: las aristas son los trazos y los radios de sus nodos dan peso y gesto al dibujo.
  *
- * <p>Genera {@code abecedario_by_codex.png} en el directorio desde el que se ejecute. Las
+ * <p>Genera su PNG con {@code Exporta} en la carpeta {@code args[0]} (o la actual). Las
  * coordenadas de los glifos están normalizadas en una caja 0..100; ningún carácter usa más de
  * doce gotas.</p>
  */
@@ -140,9 +140,8 @@ public class L20261127_Abecedario_by_ChatGPT {
             int col = i % columnas, fila = i / columnas;
             Plotter.raster(imagen).plot(glifo(caracteres.charAt(i), col * CELDA_W, fila * CELDA_H));
         }
-        File salida = new File("abecedario_by_codex.png");
-        ImageIO.write(imagen, "png", salida);
+        Path salida = Exporta.imagen(L20261127_Abecedario_by_ChatGPT.class, imagen, args);
         System.out.printf("%s: %d glifos, 6 columnas, radios variables y suavizado de uniones.%n",
-                salida.getName(), caracteres.length());
+                salida.getFileName(), caracteres.length());
     }
 }

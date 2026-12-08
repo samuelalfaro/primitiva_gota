@@ -5,10 +5,9 @@ import pintado.Plotter;
 import color.Mezcla;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /**
  * Las minúsculas del abecedario de gotas (continúa L20261125_Abecedario_by_Claude). Rejilla: ascendentes en y = 0, altura de la x en
@@ -103,6 +102,6 @@ public class L20261125_Abecedario_Minusculas_by_Claude {
             Plotter.raster(im).plot(geometria(ps));
         }
         System.out.println("plegadas: " + (plegadas.length() == 0 ? "ninguna" : plegadas));
-        ImageIO.write(im, "png", new File("minusculas_by_claude.png"));
+        Exporta.imagen(L20261125_Abecedario_Minusculas_by_Claude.class, im, args);
     }
 }

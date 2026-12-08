@@ -7,22 +7,21 @@ import pintado.AporteE;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.Carga;
 import pintado.PruebaEspesorTrazo;
 import pintado.Rejilla;
 import pintado.RejillaE;
+import pintado.Exporta;
 
 /**
  * L20261202_PlumaSeca_by_Grok — una pluma construida con el sistema de Carga + AporteE.
  * El raquis se agota suavemente; las barbas usan ruido en coordenadas UV para
  * conseguir el efecto de pincel seco (la pintura se deshace de forma irregular
  * hacia los bordes y hacia la punta). Mezcla por volumen de ultramar + amarillo
- * + un poco de rojo. Escribe pluma_seca_by_grok.png.
+ * + un poco de rojo. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261202_PlumaSeca_by_Grok {
 
@@ -106,8 +105,6 @@ public class L20261202_PlumaSeca_by_Grok {
 
     public static void main(String[] args) throws Exception {
         AporteE.ignorarValidacionDeCentros(); // TODO: espina de solo espesor con espectro de relleno; que coincida con los centros
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(2026);
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
 
@@ -178,7 +175,7 @@ public class L20261202_PlumaSeca_by_Grok {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "pluma_seca_by_grok.png"));
+        Exporta.imagen(L20261202_PlumaSeca_by_Grok.class, im, args);
         System.out.printf("pluma_seca_by_grok.png: %.1f s, profundidad máxima %d%n",
                 st.nanos() / 1e9, st.maxProfundidad());
     }

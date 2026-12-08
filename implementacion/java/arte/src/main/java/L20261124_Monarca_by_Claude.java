@@ -8,8 +8,8 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import java.nio.file.Path;
+import pintado.Exporta;
 
 /**
  * Lámina libre de Claude (la regla del repo es firmar la clase con _by_Autor): una mariposa monarca, de nuevo sobre el
@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
  * <li>Las venas son gotas finas encima, del tórax al borde; las motas blancas, discos con el degradado del contorno.</li>
  * <li>El cuerpo es una cadena de tres nodos (cabeza, tórax, abdomen) y las antenas, dos gotas con tiradores.</li>
  * </ul>
- * Escribe monarca_by_claude.png.
+ * Escribe su PNG (con {@code Exporta}).
  */
 public class L20261124_Monarca_by_Claude {
     static final int W = 820, H = 700;
@@ -132,7 +132,7 @@ public class L20261124_Monarca_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        ImageIO.write(dibuja(), "png", new File("monarca_by_claude.png"));
-        System.out.println("monarca_by_claude.png");
+        Path salidaPng = Exporta.imagen(L20261124_Monarca_by_Claude.class, dibuja(), args);
+        System.out.println(salidaPng);
     }
 }

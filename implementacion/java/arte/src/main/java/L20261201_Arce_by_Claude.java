@@ -6,15 +6,14 @@ import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import javax.imageio.ImageIO;
 import pintado.AporteE;
 import pintado.PruebaEspesorTrazo;
 import pintado.Rejilla;
 import pintado.RejillaE;
+import pintado.Exporta;
 
 /**
  * L20261201_Arce_by_Claude — un arce de otoño pintado con los pinceles nuevos de la Rejilla de 13 bandas ({@link AporteE}, {@link RejillaE}): cada pincelada es una gota
@@ -22,7 +21,7 @@ import pintado.RejillaE;
  * Solo hay tres pigmentos (azul ultramar, amarillo y rojo) más el papel; el pardo del tronco, los verdes del suelo y los naranjas de las hojas salen de
  * la mezcla espectral a lo largo de cada pincelada. Los espesores se escriben en la zona sensible del modelo (espesor óptico ≲ 0,4); con más, el pigmento
  * ya cubre del todo y la fluctuación no se ve (ver PruebaEspesorTrazo).
- * Primer intento, sin retoques. Escribe arce_by_claude.png.
+ * Primer intento, sin retoques. Escribe su PNG (con {@code Exporta}).
  */
 public class L20261201_Arce_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
@@ -76,8 +75,6 @@ public class L20261201_Arce_by_Claude {
     }
 
     public static void main(String[] args) throws Exception {
-        File dir = new File(args.length > 0 ? args[0] : ".");
-        dir.mkdirs();
         Random r = new Random(1201);
         RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
 
@@ -137,7 +134,7 @@ public class L20261201_Arce_by_Claude {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        ImageIO.write(im, "png", new File(dir, "arce_by_claude.png"));
+        Exporta.imagen(L20261201_Arce_by_Claude.class, im, args);
         System.out.printf("arce_by_claude.png: %.1f s, profundidad máxima %d%n", st.nanos() / 1e9, st.maxProfundidad());
     }
 }

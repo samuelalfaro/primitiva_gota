@@ -8,8 +8,7 @@ import forma.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.io.File;
-import javax.imageio.ImageIO;
+import pintado.Exporta;
 
 /** Dibujo libre solo con la API de Grafo: una serpiente ondulando por un desierto (un camino sinuoso de nodos con el radio variable). */
 public class L20261108_Serpiente_by_Claude {
@@ -99,7 +98,7 @@ public class L20261108_Serpiente_by_Claude {
             disco(im, ex, ey, 7, 0xFFFFE066, 0xFFE0A800);
             disco(im, ex + ca * 1.5, ey + sa * 1.5, 3, 0xFF111111, 0xFF000000);
         }
-        ImageIO.write(im, "png", new File("serpiente.png"));
+        Exporta.imagen(L20261108_Serpiente_by_Claude.class, im, args);
         System.out.printf("render: %.1f s%n", (System.nanoTime() - t0) / 1e9);
     }
 }
