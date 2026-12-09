@@ -1,8 +1,9 @@
 package pintado;
 
+import color.Modelo;
 import coordenadas.Opciones;
+import geometria.Aporte;
 import geometria.Geometria;
-import geometria.AporteR;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -17,7 +18,7 @@ import java.util.stream.IntStream;
  * <p>
  * Las geometrías se <b>aportan</b> (no se pintan); {@link #prensa(BufferedImage)} reparte la imagen en franjas de {@code franja}
  * filas de píxeles y, por cada píxel, muestrea una cuadrícula N×N: en cada muestra pide a todas las geometrías sus
- * {@link AporteR}s (el contrato actual {@code aporta}), las ordena por altura (estable: a igual altura, el orden de aporte y de
+ * {@link Aporte}s (el contrato actual {@code aporta}, pidiendo el modelo de su {@link Filtro}), las ordena por altura (estable: a igual altura, el orden de aporte y de
  * emisión), las compone src-over y, al final, promedia las N×N muestras (en premultiplicado) y compone el píxel sobre lo que
  * ya hubiera en la imagen.
  * <p>
@@ -43,12 +44,13 @@ public final class Rejilla {
     private final int n, franja;
     private final Cobertura cobertura;
     private final Filtro filtro;
+    private final Modelo modelo;                                          // el espacio del filtro, que es el que se pide a las geometrías
     private final List<Geometria> geos = new ArrayList<>();
     private final List<Opciones> ops = new ArrayList<>();
 
     public Rejilla(int n, int franja, Cobertura cobertura, Filtro filtro) {
         if (n < 1 || franja < 1) throw new IllegalArgumentException("n y franja >= 1");
-        this.n = n; this.franja = franja; this.cobertura = cobertura; this.filtro = filtro;
+        this.n = n; this.franja = franja; this.cobertura = cobertura; this.filtro = filtro; this.modelo = filtro == Filtro.SRGB ? Modelo.SRGB : Modelo.LINEAL;
     }
 
     public Rejilla aporta(Geometria g, Opciones op) { geos.add(g); ops.add(op); return this; }
@@ -57,15 +59,18 @@ public final class Rejilla {
 
     /** Una fila de muestras materializada: aportes por muestra en listas enlazadas sobre arrays planos. */
     private static final class Fila {
-        final int[] cabeza; int[] sig = new int[256], argb = new int[256]; double[] cob = new double[256], alt = new double[256];
+        final int[] cabeza; int[] sig = new int[256]; float[] c0 = new float[256], c1 = new float[256], c2 = new float[256], op = new float[256];
+        double[] cob = new double[256], alt = new double[256];
         int cuenta = 0;
         Fila(int muestras) { cabeza = new int[muestras]; Arrays.fill(cabeza, -1); }
-        void anade(int s, AporteR t, double c) {
+        void anade(int s, Aporte t, double c) {
             if (cuenta == sig.length) {
                 int m = cuenta * 2;
-                sig = Arrays.copyOf(sig, m); argb = Arrays.copyOf(argb, m); cob = Arrays.copyOf(cob, m); alt = Arrays.copyOf(alt, m);
+                sig = Arrays.copyOf(sig, m); c0 = Arrays.copyOf(c0, m); c1 = Arrays.copyOf(c1, m); c2 = Arrays.copyOf(c2, m);
+                op = Arrays.copyOf(op, m); cob = Arrays.copyOf(cob, m); alt = Arrays.copyOf(alt, m);
             }
-            sig[cuenta] = cabeza[s]; argb[cuenta] = t.argb(); cob[cuenta] = c; alt[cuenta] = t.altura(); cabeza[s] = cuenta++;
+            sig[cuenta] = cabeza[s]; c0[cuenta] = t.c0(); c1[cuenta] = t.c1(); c2[cuenta] = t.c2(); op[cuenta] = t.opacidad();
+            cob[cuenta] = c; alt[cuenta] = t.altura(); cabeza[s] = cuenta++;
         }
     }
 
@@ -75,11 +80,6 @@ public final class Rejilla {
             case ESTRECHADA -> Math.max(0, Math.min(1, 0.5 + n * (c - 0.5)));
             case BINARIA -> c >= 0.5 ? 1 : 0;
         };
-    }
-
-    private double aEspacio(double c8) {
-        double c = c8 / 255.0;
-        return filtro == Filtro.SRGB ? c : (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
     }
 
     private double deEspacio(double c) {
@@ -114,7 +114,7 @@ public final class Rejilla {
                         final Geometria g = geos.get(k); final Opciones op = ops.get(k);
                         for (int s = s0; s < s1; s++) {
                             final int ss = s;
-                            g.aporta((s + 0.5) / n, ys, op, t -> { double c = cob(t.cobertura()); if (c > 0) f.anade(ss, t, c); });
+                            g.aporta((s + 0.5) / n, ys, op, modelo, t -> { double c = cob(t.cobertura()); if (c > 0) f.anade(ss, t, c); });
                         }
                     }
                     aportes += f.cuenta;
@@ -130,11 +130,10 @@ public final class Rejilla {
                         Arrays.sort(orde, Comparator.comparingDouble(e -> f.alt[e]));
                         double pa = 0, pr = 0, pg = 0, pb = 0;
                         for (int e : orde) {
-                            int c = f.argb[e];
-                            double sa = ((c >>> 24) / 255.0) * f.cob[e];
-                            pr = aEspacio((c >> 16) & 255) * sa + pr * (1 - sa);
-                            pg = aEspacio((c >> 8) & 255) * sa + pg * (1 - sa);
-                            pb = aEspacio(c & 255) * sa + pb * (1 - sa);
+                            double sa = f.op[e] * f.cob[e];
+                            pr = f.c0[e] * sa + pr * (1 - sa);
+                            pg = f.c1[e] * sa + pg * (1 - sa);
+                            pb = f.c2[e] * sa + pb * (1 - sa);
                             pa = sa + pa * (1 - sa);
                         }
                         int px = s / n;

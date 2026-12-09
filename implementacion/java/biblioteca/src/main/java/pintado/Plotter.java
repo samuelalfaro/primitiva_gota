@@ -1,10 +1,12 @@
 package pintado;
 
+import color.Modelo;
 import coordenadas.Solape;
 import color.Relleno;
 import coordenadas.Opciones;
 import coordenadas.Coordenadas;
 import forma.Gota;
+import geometria.Aporte;
 import geometria.Geometria;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -102,9 +104,27 @@ public interface Plotter {
             final java.awt.geom.Rectangle2D b = g.bounds();
             final Zona z = zona(b.getMinX(), b.getMaxX(), b.getMinY(), b.getMaxY(), 2);
             if (z == null) return;
-            recorre(z, (i, j) -> g.aporta(i + 0.5, j + 0.5, op,
-                    t -> set(i, j, componer(get(i, j), t.argb(), t.cobertura()))));
+            recorre(z, (i, j) -> g.aporta(i + 0.5, j + 0.5, op, MODELO, t -> set(i, j, componer(get(i, j), t))));
         }
+
+        /** El modelo en el que compone: el del destino (sRGB de 8 bits). */
+        static final Modelo MODELO = Modelo.SRGB;
+
+        /** Composición alfa src-over, no premultiplicada: el aporte (opacidad × cobertura) sobre dst. */
+        static int componer(int dst, Aporte t) {
+            double sa = (double) t.opacidad() * t.cobertura();
+            if (sa <= 0) return dst;
+            double da = ((dst >>> 24) & 0xFF) / 255.0;
+            double kd = da * (1 - sa);
+            double oa = sa + kd;
+            int r = canal((t.c0() * 255.0 * sa + ((dst >> 16) & 0xFF) * kd) / oa);
+            int gg = canal((t.c1() * 255.0 * sa + ((dst >> 8) & 0xFF) * kd) / oa);
+            int bb = canal((t.c2() * 255.0 * sa + (dst & 0xFF) * kd) / oa);
+            int a = (int) Math.round(oa * 255);
+            return a << 24 | r << 16 | gg << 8 | bb;
+        }
+
+        private static int canal(double v) { return (int) Math.max(0, Math.min(255, Math.round(v))); }
 
         /** Composición alfa src-over, no premultiplicada: src con su cobertura sobre dst. */
         static int componer(int dst, int src, double cob) {

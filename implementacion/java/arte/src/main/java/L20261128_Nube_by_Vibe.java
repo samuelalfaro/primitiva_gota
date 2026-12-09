@@ -108,7 +108,7 @@ public class L20261128_Nube_by_Vibe {
         int[] cuenta = new int[W * H], hist = new int[8];
         for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
             int[] k = new int[1];
-            raiz(escena).aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO, t -> { if (t.cobertura() > 0.001) k[0]++; });
+            raiz(escena).aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO, color.Modelo.SRGB, t -> { if (t.cobertura() > 0.001) k[0]++; });
             cuenta[j * W + i] = k[0];
             hist[Math.min(k[0], 7)]++;
         }

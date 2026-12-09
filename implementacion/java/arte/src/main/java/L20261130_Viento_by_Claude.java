@@ -10,7 +10,8 @@ import java.awt.image.DataBufferInt;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import pintado.Aporte;
+import color.Modelo;
+import pintado.Pigmento;
 import pintado.Rejilla;
 import pintado.RejillaF;
 import java.nio.file.Path;
@@ -32,9 +33,9 @@ public class L20261130_Viento_by_Claude {
 
     static int hsb(double h, double s, double b) { return Color.HSBtoRGB((float) (h - Math.floor(h)), (float) s, (float) b) & 0xFFFFFF; }
 
-    static Aporte.Degradado pig(int rgb, double a0) {
+    static Pigmento.Degradado pig(int rgb, double a0) {
         double[] ok = Oklab.desdeSrgb(rgb);
-        return x -> { x = Math.max(0, Math.min(1, x)); return new Aporte.Color(ok[0], ok[1], ok[2], Math.min(1, a0 * BORDE.applyAsDouble(x))); };
+        return x -> { x = Math.max(0, Math.min(1, x)); return new Pigmento(ok[0], ok[1], ok[2], Math.min(1, a0 * BORDE.applyAsDouble(x))); };
     }
 
     /** Velocidad del aire: giro antihorario alrededor de (CX, CY), con un vaivén radial y una deriva hacia la derecha. */
@@ -60,14 +61,14 @@ public class L20261130_Viento_by_Claude {
     }
 
     static void pinta(RejillaF rj, Gota g, int base, int punta, double a0, double altura) {
-        Aporte.Degradado fb = pig(base, a0);
-        Aporte.Degradado fp = pig(punta, a0);
-        rj.aporta(Aporte.gota(g, fb, fb, fp, fp, altura, Opciones.POR_DEFECTO));
+        Pigmento.Degradado fb = pig(base, a0);
+        Pigmento.Degradado fp = pig(punta, a0);
+        rj.aporta(Pigmento.gota(g, fb, fb, fp, fp, altura));
     }
 
     public static void main(String[] args) throws Exception {
         Random r = new Random(1130);
-        RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, RejillaF.Modelo.OKLAB);
+        RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, Modelo.OKLAB);
 
         // lavados de fondo
         pinta(rj, Gota.lineal(new Point2D.Double(120, 160), 150, new Point2D.Double(520, 300), 140, Perfil.recto()), hsb(0.58, 0.22, 0.96), hsb(0.58, 0.22, 0.96), 0.40, 0.0);

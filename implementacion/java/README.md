@@ -38,8 +38,8 @@ biblioteca/src/main/java      la biblioteca, de abajo a arriba
     Mezcla.java          interpolación entre dos colores (RGB, RGB lineal, HSL, Oklch)
     Combinacion.java     composición de rellenos al estilo glTexEnv (color x textura)
   geometria/         lo que se puede pintar
-    Geometria.java       contrato: bounds, silueta, label, altura, aporta(x, y, opciones, salida); acepta(Visitante), caminos(), recorre, esHoja, nHijos
-    Aporte.java          lo que una geometría aporta en un píxel: color ARGB, cobertura y altura
+    Geometria.java       contrato: bounds, silueta, label, altura, aporta(x, y, opciones, modelo, salida); acepta(Visitante), caminos(), recorre, esHoja, nHijos
+    Aporte.java          lo que una geometría aporta en un punto: tres componentes de color float (según el Modelo pedido), opacidad, cobertura y altura
     Visitante.java       recorrido de la estructura: hoja, entra(Grupo), sale(Grupo)
     Grupo.java           varias geometrías sin topología; los aportes de sus hijos se ordenan por altura (estable)
     composicion/       las geometrías concretas

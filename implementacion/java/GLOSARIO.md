@@ -169,10 +169,16 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
 ### `geometria` — lo que se puede pintar
 
 - **Geometría** (`Geometria`) — contrato de lo pintable: `bounds`, `silueta` (contorno como
-  `Shape`), `label`, `altura()`, `aporta(x, y, opciones, salida)`, `acepta(Visitante)`,
+  `Shape`), `label`, `altura()`, `aporta(x, y, opciones, modelo, salida)`, `acepta(Visitante)`,
   `caminos()`.
-- **Aporte** — lo que una geometría aporta a un píxel, ya resuelto: record `(argb, cobertura, altura)`. Cada
+- **Aporte** — lo que una geometría aporta en un punto, ya resuelto: record `(c0, c1, c2, opacidad, cobertura, altura)`.
+  Los tres componentes son `float` y agnósticos: su significado lo da el `Modelo` que pide quien compone. Cada
   geometría entrega los suyos con `aporta(...)` y `Plotter` los compone de abajo arriba.
+- **Modelo** — el espacio de color de los tres componentes de un `Aporte` (`SRGB`, `LINEAL`, `OKLAB`, `KM`). Lo pide quien
+  compone (el `Plotter`, sRGB; una `Rejilla`, el suyo) y quien emite convierte una sola vez; no viaja en `Opciones` porque
+  `coordenadas` está por debajo de `color` en las capas. Ver #120.
+- **Pigmento** — (prototipo #86) color Oklab con opacidad de un punto; `Pigmento.gota(...)` es una `Geometria` que
+  colorea una gota con degradados de pigmentos.
 - **Grupo** — geometrías sin relación topológica pintadas juntas. No hay orden de pintado: en
   cada píxel se ordenan los aportes de todos los hijos por su `Aporte.altura()` (estable: a igual
   altura, debajo la añadida antes). La altura del grupo se **suma** a la de sus hijos.

@@ -1,7 +1,10 @@
 package pintado;
 
+import color.Modelo;
 import color.Oklab;
-import geometria.AporteR;
+import coordenadas.Opciones;
+import geometria.Aporte;
+import geometria.Geometria;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -11,27 +14,28 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * PROTOTIPO #86: Rejilla sobre {@link AporteR} con canales separados. El «Filtro» pasa a ser el {@link Modelo} de composición:
- * el color del aporte (Oklab) se lleva al modelo al entrar, se compone src-over por muestra con opacidad × cobertura
- * (sin premultiplicar en el aporte), se promedian las N×N muestras y solo en el prensado se recorta a sRGB de 8 bits.
+ * PROTOTIPO #86: Rejilla sobre {@link Aporte} con canales separados. El «Filtro» pasa a ser el {@link Modelo} de composición:
+ * las geometrías entregan el color ya en ese modelo (se lo pide la rejilla), se compone src-over por muestra con
+ * opacidad × cobertura (sin premultiplicar en el aporte), se promedian las N×N muestras y solo en el prensado se recorta
+ * a sRGB de 8 bits.
  */
 public final class RejillaF {
-    public enum Modelo { SRGB, LINEAL, OKLAB,
-        /** Kubelka-Munk (dos flujos) por canal en RGB lineal: el color del aporte es su reflectancia a espesor infinito y la opacidad, su espesor (× {@link #XMAX}). */
-        KM }
-    /** Espesor máximo (con S = 1) que corresponde a opacidad 1 en el modelo KM. */
+    /** Espesor máximo (con S = 1) que corresponde a opacidad 1 en el modelo {@link Modelo#KM}. */
     public static double XMAX = 2.5;
 
     private final int n, franja;
     private final Rejilla.Cobertura cobertura;
     private final Modelo modelo;
-    private final List<Aporte.GeometriaF> geos = new ArrayList<>();
+    private final List<Geometria> geos = new ArrayList<>();
+    private final List<Opciones> ops = new ArrayList<>();
 
     public RejillaF(int n, int franja, Rejilla.Cobertura cobertura, Modelo modelo) {
         this.n = n; this.franja = franja; this.cobertura = cobertura; this.modelo = modelo;
     }
 
-    public RejillaF aporta(Aporte.GeometriaF g) { geos.add(g); return this; }
+    public RejillaF aporta(Geometria g, Opciones op) { geos.add(g); ops.add(op); return this; }
+
+    public RejillaF aporta(Geometria g) { return aporta(g, Opciones.POR_DEFECTO); }
 
     private double cob(double c) {
         return switch (cobertura) {
@@ -39,22 +43,6 @@ public final class RejillaF {
             case ESTRECHADA -> Math.max(0, Math.min(1, 0.5 + n * (c - 0.5)));
             case BINARIA -> c >= 0.5 ? 1 : 0;
         };
-    }
-
-    /** Del Oklab del aporte al modelo de composición (sin recortar). */
-    private void aModelo(double L, double a, double b, double[] o) {
-        if (modelo == Modelo.OKLAB) { o[0] = L; o[1] = a; o[2] = b; return; }
-        Oklab.aLineal(L, a, b, o);
-        if (modelo == Modelo.SRGB) { o[0] = Oklab.gam(o[0]); o[1] = Oklab.gam(o[1]); o[2] = Oklab.gam(o[2]); }
-    }
-
-    /** Del modelo a sRGB en [0, 1], recortado. */
-    private double[] aSrgb(double c0, double c1, double c2) {
-        double[] o = { c0, c1, c2 };
-        if (modelo == Modelo.OKLAB) Oklab.aLineal(c0, c1, c2, o);
-        if (modelo != Modelo.SRGB) for (int i = 0; i < 3; i++) o[i] = Oklab.gam(o[i]);
-        for (int i = 0; i < 3; i++) o[i] = Math.max(0, Math.min(1, o[i]));
-        return o;
     }
 
     private static final class Fila {
@@ -92,15 +80,13 @@ public final class RejillaF {
                         Rectangle2D b = cajas[k];
                         if (ys < b.getMinY() - 2 || ys > b.getMaxY() + 2) continue;
                         int s0 = Math.max(0, (int) Math.floor((b.getMinX() - 2) * n)), s1 = Math.min(w * n, (int) Math.ceil((b.getMaxX() + 2) * n));
-                        final Aporte.GeometriaF g = geos.get(k);
+                        final Geometria g = geos.get(k); final Opciones op = ops.get(k);
                         for (int s = s0; s < s1; s++) {
                             final int ss = s;
-                            g.aporta((s + 0.5) / n, ys, ap -> {
+                            g.aporta((s + 0.5) / n, ys, op, modelo, ap -> {
                                 double c = cob(ap.cobertura());
                                 if (c <= 0) return;
-                                double[] o = new double[3];
-                                aModelo(ap.L(), ap.a(), ap.b(), o);
-                                f.anade(ss, o[0], o[1], o[2], ap.opacidad(), c, ap.altura());
+                                f.anade(ss, ap.c0(), ap.c1(), ap.c2(), ap.opacidad(), c, ap.altura());
                             });
                         }
                     }
@@ -162,7 +148,8 @@ public final class RejillaF {
                     }
                     double a = acc[i * 4] / k2;
                     if (a <= 0) continue;
-                    double[] c = aSrgb(acc[i * 4 + 1] / k2 / a, acc[i * 4 + 2] / k2 / a, acc[i * 4 + 3] / k2 / a);
+                    double[] c = new double[3];
+                    modelo.aSrgb(acc[i * 4 + 1] / k2 / a, acc[i * 4 + 2] / k2 / a, acc[i * 4 + 3] / k2 / a, c);
                     datos[j * w + i] = componer(datos[j * w + i], c[0] * 255, c[1] * 255, c[2] * 255, a);
                 }
                 synchronized (tot) { tot[1] += aportes; tot[2] = Math.max(tot[2], maxProf); }

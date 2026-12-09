@@ -1,6 +1,7 @@
 package geometria.composicion;
 
 import coordenadas.Solape;
+import color.Modelo;
 import color.Relleno;
 import color.Mezcla;
 import color.Texturas;
@@ -14,7 +15,7 @@ import coordenadas.Coordenadas;
 import forma.Perfil;
 import forma.Gota;
 import geometria.Geometria;
-import geometria.AporteR;
+import geometria.Aporte;
 import java.awt.Shape;
 import java.awt.geom.Area;
 import java.awt.geom.Point2D;
@@ -386,13 +387,13 @@ public final class Grafo implements Geometria {
      * Un aporte por píxel: la gota que manda, con el color lateral de los nodos y la cobertura de la unión. Es lo que pinta
      * {@code Plotter.plot(grafo, op)}, con la {@link #textura(Texturas.Textura) textura} si la hay.
      */
-    @Override public void aporta(double x, double y, Opciones op, Consumer<AporteR> out) {
+    @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
         construye();
         final Prep pr = preps.computeIfAbsent(op, o -> prepara(rellenosPintado(), o));
         double[] ev = evalua(x, y, op, pr.ops());
         if (ev[1] < 0) return;
         final int k = (int) ev[1];
-        out.accept(new AporteR(pr.rel().get(k).argb(Coordenadas.punto(gotas.get(k), x, y, pr.ops()[k])), ev[0], altura));
+        out.accept(Aporte.de(modelo, pr.rel().get(k).argb(Coordenadas.punto(gotas.get(k), x, y, pr.ops()[k])), ev[0], altura));
     }
 
     /** Opciones de cada gota y relleno de cada gota ligado a ellas, para unas opciones de pintado. */

@@ -8,7 +8,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.function.Consumer;
 
 /**
- * PROTOTIPO #86 (paralelo a {@link Aporte}, no la toca): un aporte cuyo color es una reflectancia espectral (n bandas, 13 con
+ * PROTOTIPO #86 (paralelo a {@link Pigmento}, no la toca): un aporte cuyo color es una reflectancia espectral (n bandas, 13 con
  * {@code EspectralG(3)}) en lugar de tres números. Además del color lleva dos parámetros de pigmento que llegan hasta la
  * {@link RejillaE}: la dispersión {@code s} (S de Kubelka-Munk, escalar por pigmento; con S = 1 todos los pigmentos cubren igual) y el
  * espesor de la capa (sustituye a «opacidad × XMAX»). Cobertura y altura siguen siendo canales separados. La fuerza de tinte solo
@@ -40,7 +40,7 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
         void aporta(double x, double y, Consumer<AporteE> out);
     }
 
-    /** Una Gota con las cinco funciones y la espina «lineal» (sin corrección), como {@link Aporte#gota}. */
+    /** Una Gota con las cinco funciones y la espina «lineal» (sin corrección), como {@link Pigmento#gota}. */
     public static GeometriaE gota(Gota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura, Opciones op) {
         return gota(gota, normal1, contra1, null, normal2, contra2, altura, op);
     }

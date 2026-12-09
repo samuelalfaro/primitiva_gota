@@ -1,5 +1,6 @@
 package geometria;
 
+import color.Modelo;
 import coordenadas.Opciones;
 import forma.Camino;
 import java.awt.Shape;
@@ -14,7 +15,10 @@ public interface Geometria {
     Shape silueta();                 // contorno: alambre, SVG, depuración, rechazo rápido
     String label();                  // metadato de depuración
     double altura();                 // nivel entre geometrías de un Grupo (0 por defecto)
-    void aporta(double x, double y, Opciones op, Consumer<AporteR> out);
+    /**
+     * Lo que aporta en el punto (x, y): ya convertido al {@code modelo} que pide quien compone (ver {@link Aporte}).
+     */
+    void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out);
 
     /** Recorrido por visitante: una hoja se entrega a {@link Visitante#hoja}; {@link Grupo} lo redefine para descender. */
     default void acepta(Visitante v) { v.hoja(this); }
