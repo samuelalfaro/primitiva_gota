@@ -25,6 +25,7 @@ public class Todas {
          ,"color.ModeloPruebas"
          ,"pintado.ExportaPruebas"
          ,"pintado.PigmentoPruebas"
+         ,"utils.OrdenaPruebas"
          ,"geometria.composicion.GrafoPruebas"
          ,"coordenadas.ContornoPruebas"
          ,"geometria.composicion.PintadaPruebas"

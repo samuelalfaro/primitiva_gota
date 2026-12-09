@@ -89,5 +89,11 @@ ejemplo: all
 	@mkdir -p $(IMAGENES)
 	cd $(IMAGENES) && $(JAVA) $(HEADLESS) -cp $(CLASSES)$(SEP)$(TEST_CLASSES)$(SEP)$(ESPECTRAL_CLASSES)$(SEP)$(EJEMPLOS_CLASSES)$(SEP)$(ARTE_CLASSES) $(EJ)
 
+# Banco de escenas sintéticas para medir los motores de composición (no es una suite de pruebas).
+# Uso: make rendimiento ARGS="-e apilado_64 -m Rejilla -r 5"
+rendimiento: all
+	@mkdir -p $(IMAGENES)
+	cd $(IMAGENES) && $(JAVA) $(HEADLESS) -cp $(CLASSES)$(SEP)$(TEST_CLASSES) pintado.RendimientoEscenas $(ARGS)
+
 clean:
 	rm -rf $(OUT)
