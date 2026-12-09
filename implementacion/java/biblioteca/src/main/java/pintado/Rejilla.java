@@ -4,12 +4,12 @@ import color.Modelo;
 import coordenadas.Opciones;
 import geometria.Aporte;
 import geometria.Geometria;
+import utils.Ordena;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -118,18 +118,18 @@ public final class Rejilla {
                         }
                     }
                     aportes += f.cuenta;
-                    Integer[] idx = new Integer[16];
+                    int[] idx = new int[16];
                     for (int s = 0; s < w * n; s++) {
                         if (f.cabeza[s] < 0) continue;
                         int m = 0;
                         for (int e = f.cabeza[s]; e >= 0; e = f.sig[e]) { if (m == idx.length) idx = Arrays.copyOf(idx, m * 2); idx[m++] = e; }
                         maxProf = Math.max(maxProf, m);
                         // la lista enlazada va en orden inverso al de emisión: se invierte y se ordena por altura (estable)
-                        Integer[] orde = new Integer[m];
-                        for (int a = 0; a < m; a++) orde[a] = idx[m - 1 - a];
-                        Arrays.sort(orde, Comparator.comparingDouble(e -> f.alt[e]));
+                        for (int a = 0; a < m / 2; a++) { int t = idx[a]; idx[a] = idx[m - 1 - a]; idx[m - 1 - a] = t; }
+                        Ordena.indices(idx, m, f.alt);
                         double pa = 0, pr = 0, pg = 0, pb = 0;
-                        for (int e : orde) {
+                        for (int a = 0; a < m; a++) {
+                            final int e = idx[a];
                             double sa = f.op[e] * f.cob[e];
                             pr = f.c0[e] * sa + pr * (1 - sa);
                             pg = f.c1[e] * sa + pg * (1 - sa);

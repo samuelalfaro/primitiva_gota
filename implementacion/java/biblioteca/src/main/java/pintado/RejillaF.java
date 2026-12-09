@@ -5,6 +5,7 @@ import color.Oklab;
 import coordenadas.Opciones;
 import geometria.Aporte;
 import geometria.Geometria;
+import utils.Ordena;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -97,13 +98,9 @@ public final class RejillaF {
                         int cnt = 0;
                         for (int e = f.cabeza[s]; e >= 0; e = f.sig[e]) { if (cnt == ord.length) ord = Arrays.copyOf(ord, cnt * 2); ord[cnt++] = e; }
                         maxProf = Math.max(maxProf, cnt);
-                        // la lista va en orden inverso al de emisión: se invierte y se ordena por altura, estable (inserción)
+                        // la lista va en orden inverso al de emisión: se invierte y se ordena por altura (estable)
                         for (int a = 0; a < cnt / 2; a++) { int t = ord[a]; ord[a] = ord[cnt - 1 - a]; ord[cnt - 1 - a] = t; }
-                        for (int a = 1; a < cnt; a++) {
-                            int e = ord[a], b2 = a - 1;
-                            while (b2 >= 0 && f.alt[ord[b2]] > f.alt[e]) { ord[b2 + 1] = ord[b2]; b2--; }
-                            ord[b2 + 1] = e;
-                        }
+                        Ordena.indices(ord, cnt, f.alt);                    // estable: a igual altura, la emitida después queda encima
                         if (modelo == Modelo.KM) {
                             int px = s / n;
                             int d = datos[j * w + px];
