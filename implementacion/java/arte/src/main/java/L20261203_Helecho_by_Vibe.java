@@ -1,9 +1,9 @@
-import pintado.PruebaCarga;
+import espectral.PruebaCarga;
 import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
 import forma.Perfil;
-import pintado.AporteE;
+import espectral.AporteE;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -12,10 +12,10 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleUnaryOperator;
-import pintado.Carga;
-import pintado.PruebaEspesorTrazo;
+import espectral.Carga;
+import espectral.PruebaEspesorTrazo;
 import pintado.Rejilla;
-import pintado.RejillaE;
+import espectral.RejillaE;
 import pintado.Exporta;
 
 /**

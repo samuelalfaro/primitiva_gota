@@ -1,4 +1,4 @@
-import pintado.TresPigmentosE_by_Claude;
+import espectral.TresPigmentosE_by_Claude;
 import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
@@ -9,10 +9,10 @@ import java.awt.image.DataBufferInt;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import pintado.AporteE;
-import pintado.PruebaEspesorTrazo;
+import espectral.AporteE;
+import espectral.PruebaEspesorTrazo;
 import pintado.Rejilla;
-import pintado.RejillaE;
+import espectral.RejillaE;
 import pintado.Exporta;
 
 /**

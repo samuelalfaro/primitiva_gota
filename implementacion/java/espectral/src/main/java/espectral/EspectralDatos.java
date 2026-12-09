@@ -1,4 +1,4 @@
-package color;
+package espectral;
 
 /**
  * Datos espectrales de spectral.js (Ronald van Wijnen, licencia MIT, copyright (c) 2025): 7 reflectancias base (blanco, cian, magenta,

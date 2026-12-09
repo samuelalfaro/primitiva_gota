@@ -1,4 +1,4 @@
-package pintado;
+package espectral;
 
 import color.Oklab;
 import java.util.HashMap;
@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.function.DoubleUnaryOperator;
 
 /**
- * TresPigmentosE_by_Claude — la misma escena que {@link TresPigmentos_by_Claude} (mismas pinceladas y semilla), pero con el espectro de
+ * TresPigmentosE_by_Claude — la misma escena que {@code TresPigmentos_by_Claude} (mismas pinceladas y semilla), pero con el espectro de
  * 13 bandas de extremo a extremo: el degradado de cada pincelada mezcla reflectancias en K/S y la {@link RejillaE} compone las
  * veladuras por capas de Kubelka-Munk banda a banda. Escribe tres_pigmentos_espectral_by_claude.png.
  */

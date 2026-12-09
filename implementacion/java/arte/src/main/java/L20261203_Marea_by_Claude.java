@@ -1,10 +1,10 @@
-import pintado.PruebaCarga;
+import espectral.PruebaCarga;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
 import forma.Perfil;
-import pintado.AporteE;
+import espectral.AporteE;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -13,9 +13,9 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 import java.util.function.DoubleBinaryOperator;
 import java.util.function.DoubleUnaryOperator;
-import pintado.Carga;
+import espectral.Carga;
 import pintado.Rejilla;
-import pintado.RejillaE;
+import espectral.RejillaE;
 import utils.Ruido2D;
 import pintado.Exporta;
 

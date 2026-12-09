@@ -1,6 +1,6 @@
-package pintado;
+package espectral;
 
-import color.EspectralG;
+import pintado.Rejilla;
 import color.Oklab;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;

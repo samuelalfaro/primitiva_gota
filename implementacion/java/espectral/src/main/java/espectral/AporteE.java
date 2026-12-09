@@ -1,6 +1,5 @@
-package pintado;
+package espectral;
 
-import color.EspectralG;
 import coordenadas.Punto;
 import coordenadas.Opciones;
 import forma.Gota;
