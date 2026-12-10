@@ -5,6 +5,7 @@ import coordenadas.Opciones;
 import geometria.Aporte;
 import geometria.Geometria;
 import utils.Ordena;
+import utils.Zonas;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -98,38 +99,26 @@ public final class Rejilla {
         final int ng = geos.size();
         final Rectangle2D[] cajas = new Rectangle2D[ng];
         for (int k = 0; k < ng; k++) cajas[k] = geos.get(k).bounds();
-        // La zona de cada geometría: sus filas y sus muestras (con margen), recortadas a la imagen. Solo se recorre lo que
-        // alguna geometría toca: el coste depende del tamaño de las geometrías y no del de la imagen.
-        final int[] fy0 = new int[ng], fy1 = new int[ng], sx0 = new int[ng], sx1 = new int[ng];
-        int yMin = h, yMax = 0, xMin = w, xMax = 0;
-        for (int k = 0; k < ng; k++) {
-            final Rectangle2D b = cajas[k];
-            fy0[k] = (int) Math.max(0, Math.floor(b.getMinY() - MARGEN)); fy1[k] = (int) Math.min(h, Math.ceil(b.getMaxY() + MARGEN));
-            sx0[k] = (int) Math.max(0, Math.floor((b.getMinX() - MARGEN) * n)); sx1[k] = (int) Math.min((long) w * n, Math.ceil((b.getMaxX() + MARGEN) * n));
-            if (fy0[k] >= fy1[k] || sx0[k] >= sx1[k]) { fy1[k] = fy0[k]; continue; }          // fuera de la imagen: no aporta
-            yMin = Math.min(yMin, fy0[k]); yMax = Math.max(yMax, fy1[k]);
-            xMin = Math.min(xMin, sx0[k] / n); xMax = Math.max(xMax, (sx1[k] + n - 1) / n);
-        }
+        // Solo se recorre lo que alguna geometría toca: el coste depende del tamaño de las geometrías, no del de la imagen.
+        final Zonas z = new Zonas(cajas, w, h, n, MARGEN);
         final int[] datos = ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
         final long[] tot = new long[4];                                   // muestras, aportes, maxProf, maxFranja
         final long t0 = System.nanoTime();
-        for (int j0 = yMin; j0 < yMax; j0 += franja) {
-            final int j1 = Math.min(yMax, j0 + franja);
+        for (int j0 = z.yMin(); j0 < z.yMax(); j0 += franja) {
+            final int j1 = Math.min(z.yMax(), j0 + franja);
             final long[] enFranja = new long[1];
-            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, w, cajas, fy0, fy1, sx0, sx1, datos, enFranja, tot));
+            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, w, cajas, z, datos, enFranja, tot));
             tot[3] = Math.max(tot[3], enFranja[0]);
-            tot[0] += (long) (j1 - j0) * Math.max(0, xMax - xMin) * n * n;
+            tot[0] += (long) (j1 - j0) * Math.max(0, z.xMax() - z.xMin()) * n * n;
         }
         return new Estadisticas(tot[0], tot[1], (int) tot[2], tot[3], System.nanoTime() - t0);
     }
 
     /** Las muestras de la fila j, resueltas y compuestas sobre la imagen. Cada fila escribe solo sus píxeles. */
-    private void fila(int j, int w, Rectangle2D[] cajas, int[] fy0, int[] fy1, int[] sx0, int[] sx1,
-                      int[] datos, long[] enFranja, long[] tot) {
+    private void fila(int j, int w, Rectangle2D[] cajas, Zonas z, int[] datos, long[] enFranja, long[] tot) {
         final int ng = cajas.length;
         // las geometrías que tocan esta fila y las columnas que cubren entre todas
-        int lo = Integer.MAX_VALUE, hi = 0;
-        for (int k = 0; k < ng; k++) if (j >= fy0[k] && j < fy1[k]) { lo = Math.min(lo, sx0[k]); hi = Math.max(hi, sx1[k]); }
+        final int lo = z.lo(j), hi = z.hi(j);
         if (lo >= hi) return;
         final int px0 = lo / n, px1 = (hi + n - 1) / n, base = px0 * n, ancho = px1 - px0;
         double[] acc = new double[ancho * 4];                      // premultiplicado: a, r, g, b por píxel de la zona
@@ -138,11 +127,11 @@ public final class Rejilla {
             final double ys = j + (q + 0.5) / n;
             final Fila f = new Fila(ancho * n);
             for (int k = 0; k < ng; k++) {
-                if (j < fy0[k] || j >= fy1[k]) continue;
+                if (!z.toca(k, j)) continue;
                 Rectangle2D b = cajas[k];
                 if (ys < b.getMinY() - MARGEN || ys > b.getMaxY() + MARGEN) continue;
                 final Geometria g = geos.get(k); final Opciones op = ops.get(k);
-                for (int s = sx0[k]; s < sx1[k]; s++) {
+                for (int s = z.desde(k); s < z.hasta(k); s++) {
                     final int ss = s - base;
                     g.aporta((s + 0.5) / n, ys, op, modelo, t -> { double c = cob(t.cobertura()); if (c > 0) f.anade(ss, t, c); });
                 }

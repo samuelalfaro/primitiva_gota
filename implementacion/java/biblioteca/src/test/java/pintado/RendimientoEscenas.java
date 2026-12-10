@@ -33,8 +33,8 @@ import java.util.zip.CRC32;
  *   <li>{@code diminuta_en_grande}: una sola gota diminuta en una imagen de 4K.</li>
  * </ul>
  * Los motores: {@code Plotter}; {@code Rejilla1}, una {@code Rejilla} N=1 con todas las geometrías; y
- * {@code Rejilla1/geo}, una {@code Rejilla} N=1 por geometría (lo que haría un {@code Plotter} que envolviera la
- * {@code Rejilla}). Argumentos: {@code [-e filtro] [-m motor] [-r repeticiones]}.
+ * {@code RejillaF1}, lo mismo con {@code RejillaF} en sRGB; y {@code Rejilla1/geo}, una {@code Rejilla} N=1 por
+ * geometría (lo que haría un {@code Plotter} que envolviera la {@code Rejilla}). Argumentos: {@code [-e filtro] [-m motor] [-r repeticiones]}.
  */
 public class RendimientoEscenas {
 
@@ -107,6 +107,14 @@ public class RendimientoEscenas {
             public String nombre() { return "Rejilla1"; }
             public String pinta(BufferedImage im, List<Geometria> geos) {
                 Rejilla rj = new Rejilla(1, 32, Rejilla.Cobertura.TAL_CUAL, Rejilla.Filtro.SRGB);
+                for (Geometria g : geos) rj.aporta(g, OP);
+                return "prof " + rj.prensa(im).maxProfundidad();
+            }
+        },
+        new Motor() {
+            public String nombre() { return "RejillaF1"; }
+            public String pinta(BufferedImage im, List<Geometria> geos) {
+                RejillaF rj = new RejillaF(1, 32, Rejilla.Cobertura.TAL_CUAL, color.Modelo.SRGB);
                 for (Geometria g : geos) rj.aporta(g, OP);
                 return "prof " + rj.prensa(im).maxProfundidad();
             }
