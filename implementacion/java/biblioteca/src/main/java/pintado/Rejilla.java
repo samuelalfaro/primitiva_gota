@@ -140,6 +140,14 @@ public final class Rejilla {
             int[] idx = new int[16];
             for (int s = 0; s < ancho * n; s++) {
                 if (f.cabeza[s] < 0) continue;
+                final int e0 = f.cabeza[s];
+                if (f.sig[e0] < 0) {                                  // camino rápido: un solo aporte, sin lista ni ordenación
+                    maxProf = Math.max(maxProf, 1);
+                    final double sa = f.op[e0] * f.cob[e0];
+                    final int px = s / n;
+                    acc[px * 4] += sa; acc[px * 4 + 1] += f.c0[e0] * sa; acc[px * 4 + 2] += f.c1[e0] * sa; acc[px * 4 + 3] += f.c2[e0] * sa;
+                    continue;
+                }
                 int m = 0;
                 for (int e = f.cabeza[s]; e >= 0; e = f.sig[e]) { if (m == idx.length) idx = Arrays.copyOf(idx, m * 2); idx[m++] = e; }
                 maxProf = Math.max(maxProf, m);
