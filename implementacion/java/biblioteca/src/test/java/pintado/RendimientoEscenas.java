@@ -34,7 +34,7 @@ import java.util.zip.CRC32;
  * </ul>
  * Los motores: {@code Plotter}; {@code Rejilla1}, una {@code Rejilla} N=1 con todas las geometrías; y
  * {@code RejillaF1}, lo mismo con {@code RejillaF} en sRGB; y {@code Rejilla1/geo}, una {@code Rejilla} N=1 por
- * geometría (lo que haría un {@code Plotter} que envolviera la {@code Rejilla}). Argumentos: {@code [-e filtro] [-m motor] [-r repeticiones]}.
+ * geometría (lo que haría un {@code Plotter} que envolviera la {@code Rejilla}). Argumentos: {@code [-e filtro] [-m motor] [-r repeticiones] [-o carpeta_png]}.
  */
 public class RendimientoEscenas {
 
@@ -140,14 +140,15 @@ public class RendimientoEscenas {
     }
 
     public static void main(String[] args) {
-        String filtroEscena = "", filtroMotor = "";
+        String filtroEscena = "", filtroMotor = "", salida = null;
         int reps = 3;
         for (int i = 0; i + 1 < args.length; i += 2) {
             switch (args[i]) {
                 case "-e" -> filtroEscena = args[i + 1];
                 case "-m" -> filtroMotor = args[i + 1];
                 case "-r" -> reps = Integer.parseInt(args[i + 1]);
-                default -> throw new IllegalArgumentException("uso: [-e filtro] [-m motor] [-r repeticiones]");
+                case "-o" -> salida = args[i + 1];
+                default -> throw new IllegalArgumentException("uso: [-e filtro] [-m motor] [-r repeticiones] [-o carpeta_png]");
             }
         }
         System.out.printf("%-28s %-14s %9s  %-8s %s%n", "escena", "motor", "ms", "crc32", "");
@@ -165,6 +166,10 @@ public class RendimientoEscenas {
                     long dt = System.nanoTime() - t0;
                     if (i >= 0) t[i] = dt;
                     crc = crc(im);
+                    if (salida != null && i == reps - 1) {
+                        try { new java.io.File(salida).mkdirs(); javax.imageio.ImageIO.write(im, "png", new java.io.File(salida, e.nombre() + "_" + m.nombre().replace("/", "_") + ".png")); }
+                        catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+                    }
                 }
                 Arrays.sort(t);
                 System.out.printf("%-28s %-14s %9d  %-8s %s%n", e.nombre(), m.nombre(), t[t.length / 2] / 1_000_000, crc, nota);
