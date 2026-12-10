@@ -9,6 +9,8 @@ import utils.Zonas;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
+import java.awt.image.SinglePixelPackedSampleModel;
+import java.awt.image.WritableRaster;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -101,13 +103,19 @@ public final class Rejilla {
         for (int k = 0; k < ng; k++) cajas[k] = geos.get(k).bounds();
         // Solo se recorre lo que alguna geometría toca: el coste depende del tamaño de las geometrías, no del de la imagen.
         final Zonas z = new Zonas(cajas, w, h, n, MARGEN);
-        final int[] datos = ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
+        final WritableRaster raster = dst.getRaster();
+        if (!(raster.getSampleModel() instanceof SinglePixelPackedSampleModel sm))
+            throw new IllegalArgumentException("Raster no soportado: se requiere INT_ARGB empaquetado");
+        final int[] datos = ((DataBufferInt) raster.getDataBuffer()).getData();
+        // también vale para subimágenes: el píxel (i, j) está en base + j·stride + i
+        final int stride = sm.getScanlineStride();
+        final int base = raster.getDataBuffer().getOffset() - raster.getSampleModelTranslateY() * stride - raster.getSampleModelTranslateX();
         final long[] tot = new long[4];                                   // muestras, aportes, maxProf, maxFranja
         final long t0 = System.nanoTime();
         for (int j0 = z.yMin(); j0 < z.yMax(); j0 += franja) {
             final int j1 = Math.min(z.yMax(), j0 + franja);
             final long[] enFranja = new long[1];
-            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, w, cajas, z, datos, enFranja, tot));
+            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, base + j * stride, cajas, z, datos, enFranja, tot));
             tot[3] = Math.max(tot[3], enFranja[0]);
             tot[0] += (long) (j1 - j0) * Math.max(0, z.xMax() - z.xMin()) * n * n;
         }
@@ -115,7 +123,7 @@ public final class Rejilla {
     }
 
     /** Las muestras de la fila j, resueltas y compuestas sobre la imagen. Cada fila escribe solo sus píxeles. */
-    private void fila(int j, int w, Rectangle2D[] cajas, Zonas z, int[] datos, long[] enFranja, long[] tot) {
+    private void fila(int j, int origenFila, Rectangle2D[] cajas, Zonas z, int[] datos, long[] enFranja, long[] tot) {
         final int ng = cajas.length;
         // las geometrías que tocan esta fila y las columnas que cubren entre todas
         final int lo = z.lo(j), hi = z.hi(j);
@@ -172,7 +180,7 @@ public final class Rejilla {
             double a = acc[i * 4] / k2;
             if (a <= 0) continue;
             double r = deEspacio(acc[i * 4 + 1] / k2 / a), g2 = deEspacio(acc[i * 4 + 2] / k2 / a), b2 = deEspacio(acc[i * 4 + 3] / k2 / a);
-            final int pos = j * w + px0 + i;
+            final int pos = origenFila + px0 + i;
             datos[pos] = componer(datos[pos], r, g2, b2, a);
         }
         synchronized (enFranja) { enFranja[0] += aportes; }

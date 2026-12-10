@@ -46,6 +46,15 @@ public class GrupoPruebas {
         return n;
     }
 
+    /** Píxeles que difieren en más de un nivel en algún canal: una sola llamada compone en float y redondea una vez, varias redondean en cada una. */
+    static int distintosMasDeUnNivel(BufferedImage a, BufferedImage b) {
+        int[] x = ((DataBufferInt) a.getRaster().getDataBuffer()).getData(), y = ((DataBufferInt) b.getRaster().getDataBuffer()).getData();
+        int n = 0;
+        for (int i = 0; i < x.length; i++)
+            for (int s = 0; s < 32; s += 8) if (Math.abs(((x[i] >> s) & 255) - ((y[i] >> s) & 255)) > 1) { n++; break; }
+        return n;
+    }
+
     /** Un disco (gota circular) de un solo color. */
     static Pintada disco(double x, double y, double r, int color) {
         return Pintada.de(Gota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.01, y), r, Perfil.recto()), Colores.dosColores(color, color));
@@ -92,7 +101,7 @@ public class GrupoPruebas {
         Plotter.raster(seq).plot(b.conAltura(-1), OP);
         Plotter.raster(seq).plot(c, OP);
         Plotter.raster(seq).plot(a.conAltura(1), OP);
-        comprueba("con alfa, el grupo equivale a pintar una a una por altura", distintos(seq, pinta(new Grupo(a.conAltura(1), b.conAltura(-1), c))) == 0, "");
+        comprueba("con alfa, el grupo equivale a pintar una a una por altura (salvo el redondeo de un nivel)", distintosMasDeUnNivel(seq, pinta(new Grupo(a.conAltura(1), b.conAltura(-1), c))) == 0, "");
         comprueba("con alfa se ve lo de abajo (mezcla distinta del color de arriba)", pixel(new Grupo(a, b), 185, 180) != 0xAAE8283A && ((pixel(new Grupo(a, b), 185, 180) >> 8) & 255) != ((0xAAE8283A >> 8) & 255), "");
 
         // 3. la altura del grupo desplaza a todos los hijos
