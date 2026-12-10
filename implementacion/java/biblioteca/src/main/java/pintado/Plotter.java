@@ -1,11 +1,12 @@
 package pintado;
 
-import coordenadas.Solape;
+import color.Modelo;
 import color.Relleno;
 import coordenadas.Opciones;
-import coordenadas.Coordenadas;
 import forma.Gota;
+import geometria.Aporte;
 import geometria.Geometria;
+import geometria.composicion.Pintada;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.awt.image.SinglePixelPackedSampleModel;
@@ -16,15 +17,12 @@ import java.util.stream.IntStream;
  * Dibuja una gota en algún sitio: {@code plotter.plot(gota, relleno, opciones)}. Cada plotter es una forma distinta de hacerlo:
  * {@link #raster(BufferedImage)} la rasteriza en una imagen con antialiasing y composición alfa; el modo alambre y la exportación
  * a SVG serían otros plotters. La gota solo guarda sus parámetros: la máscara está en {@code Silueta}, las coordenadas en
- * {@link Coordenadas} y el color en {@link Relleno}; el plotter los ensambla.
+ * {@code Coordenadas} y el color en {@link Relleno}; el plotter los ensambla (una gota con su relleno es una {@link Pintada}, es decir, una geometría).
  *
  * <p>{@link PlotterAlambre} y {@link PlotterSvg} siguen la convención (prefijo {@code Plotter} y verbo {@code plot}) sin
  * implementar esta interfaz: no usan relleno ni opciones de costura. Se generalizará cuando se vean las necesidades de todos.
  */
 public interface Plotter {
-
-    /** Dibuja la gota con el relleno y las opciones dadas. */
-    void plot(Gota g, Relleno relleno, Opciones op);
 
     /**
      * Dibuja una geometría: por cada píxel de su {@link Geometria#bounds()} (con un margen de 2 píxeles para el
@@ -34,6 +32,12 @@ public interface Plotter {
 
     /** Igual, con las opciones por defecto. */
     default void plot(Geometria g) { plot(g, Opciones.POR_DEFECTO); }
+
+    /**
+     * Dibuja la gota con el relleno y las opciones dadas: una gota con su relleno es una {@link Pintada}, que es una
+     * geometría más. No hay un segundo camino de pintado.
+     */
+    default void plot(Gota g, Relleno relleno, Opciones op) { plot(Pintada.de(g, relleno), op); }
 
     /** Dibuja la gota con las opciones por defecto. */
     default void plot(Gota g, Relleno relleno) { plot(g, relleno, Opciones.POR_DEFECTO); }
@@ -85,43 +89,32 @@ public interface Plotter {
 
         void set(int i, int j, int argb) { datos[base + j * stride + i] = argb; }
 
-        @Override public void plot(Gota g, Relleno relleno, Opciones op) {
-            final Rectangle2DView b = new Rectangle2DView(g.bounds());
-            final Zona z = zona(b.minX, b.maxX, b.minY, b.maxY, 0);
-            if (z == null) return;
-            final Relleno rel = relleno.para(g, op);
-            final Solape solape = op.solape();
-            final Coordenadas coord = Coordenadas.de(g, op);
-            recorre(z, (i, j) -> solape.capas(g, coord, i + 0.5, j + 0.5,
-                    capa -> set(i, j, componer(get(i, j), rel.argb(capa.punto()), capa.cobertura()))));
-        }
-
         @Override public void plot(Geometria g, Opciones op) {
             java.util.Objects.requireNonNull(g, "geometria");
             java.util.Objects.requireNonNull(op, "opciones");
             final java.awt.geom.Rectangle2D b = g.bounds();
             final Zona z = zona(b.getMinX(), b.getMaxX(), b.getMinY(), b.getMaxY(), 2);
             if (z == null) return;
-            recorre(z, (i, j) -> g.aporta(i + 0.5, j + 0.5, op,
-                    t -> set(i, j, componer(get(i, j), t.argb(), t.cobertura()))));
+            recorre(z, (i, j) -> g.aporta(i + 0.5, j + 0.5, op, MODELO, t -> set(i, j, componer(get(i, j), t))));
         }
 
-        /** Composición alfa src-over, no premultiplicada: src con su cobertura sobre dst. */
-        static int componer(int dst, int src, double cob) {
-            double sa = ((src >>> 24) & 0xFF) / 255.0 * cob;
+        /** El modelo en el que compone: el del destino (sRGB de 8 bits). */
+        static final Modelo MODELO = Modelo.SRGB;
+
+        /** Composición alfa src-over, no premultiplicada: el aporte (opacidad × cobertura) sobre dst. */
+        static int componer(int dst, Aporte t) {
+            double sa = (double) t.opacidad() * t.cobertura();
             if (sa <= 0) return dst;
             double da = ((dst >>> 24) & 0xFF) / 255.0;
             double kd = da * (1 - sa);
             double oa = sa + kd;
-            int r = (int) Math.round((((src >> 16) & 0xFF) * sa + ((dst >> 16) & 0xFF) * kd) / oa);
-            int gg = (int) Math.round((((src >> 8) & 0xFF) * sa + ((dst >> 8) & 0xFF) * kd) / oa);
-            int bb = (int) Math.round(((src & 0xFF) * sa + (dst & 0xFF) * kd) / oa);
+            int r = canal((t.c0() * 255.0 * sa + ((dst >> 16) & 0xFF) * kd) / oa);
+            int gg = canal((t.c1() * 255.0 * sa + ((dst >> 8) & 0xFF) * kd) / oa);
+            int bb = canal((t.c2() * 255.0 * sa + (dst & 0xFF) * kd) / oa);
             int a = (int) Math.round(oa * 255);
             return a << 24 | r << 16 | gg << 8 | bb;
         }
 
-        private record Rectangle2DView(double minX, double maxX, double minY, double maxY) {
-            Rectangle2DView(java.awt.geom.Rectangle2D r) { this(r.getMinX(), r.getMaxX(), r.getMinY(), r.getMaxY()); }
-        }
+        private static int canal(double v) { return (int) Math.max(0, Math.min(255, Math.round(v))); }
     }
 }

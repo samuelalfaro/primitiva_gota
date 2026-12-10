@@ -5,7 +5,7 @@ import java.awt.image.DataBufferInt;
 import java.util.Arrays;
 import java.util.function.DoubleBinaryOperator;
 import pintado.Rejilla;
-import pintado.RejillaE;
+import espectral.RejillaE;
 import utils.Ruido2D;
 import pintado.Exporta;
 

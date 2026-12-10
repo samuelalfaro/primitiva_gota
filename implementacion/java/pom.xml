@@ -11,9 +11,10 @@
     <name>Primitiva Gota (padre)</name>
     <description>Primitiva de dibujo 2D que define las areas de influencia limitadas por el centro dirigido m\u00e1s cercano.</description>
 
-    <!-- La biblioteca conserva la identidad del artefacto principal; ejemplos y arte dependen de ella. -->
+    <!-- La biblioteca conserva la identidad del artefacto principal; el color espectral vive en su propio módulo; ejemplos y arte dependen de ellos. -->
     <modules>
         <module>biblioteca</module>
+        <module>espectral</module>
         <module>ejemplos</module>
         <module>arte</module>
     </modules>

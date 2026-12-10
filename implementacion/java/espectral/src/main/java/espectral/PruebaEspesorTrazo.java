@@ -1,6 +1,7 @@
-package pintado;
+package espectral;
 
 import coordenadas.Opciones;
+import pintado.Rejilla;
 import forma.Gota;
 import forma.Perfil;
 import java.awt.Color;

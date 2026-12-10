@@ -1,4 +1,4 @@
-package color;
+package espectral;
 
 /**
  * PROTOTIPO #86: la mezcla espectral de {@link Espectral} con menos bandas. A partir de las tablas de 38 bandas (10 nm) se agrupan

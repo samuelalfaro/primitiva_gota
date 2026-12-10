@@ -1,12 +1,13 @@
 package geometria.composicion;
 
+import color.Modelo;
 import color.Relleno;
 import coordenadas.Contorno;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import forma.Gota;
 import geometria.Geometria;
-import geometria.AporteR;
+import geometria.Aporte;
 import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -56,9 +57,9 @@ public final class Pintada implements Geometria {
 
     @Override public double altura() { return altura; }
 
-    @Override public void aporta(double x, double y, Opciones op, Consumer<AporteR> out) {
+    @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
         final Relleno rel = rellenos.computeIfAbsent(op, o -> relleno.para(gota, o));
         op.solape().capas(gota, Coordenadas.de(gota, op), x, y,
-                capa -> out.accept(new AporteR(rel.argb(capa.punto()), capa.cobertura(), altura)));
+                capa -> out.accept(Aporte.de(modelo, rel.argb(capa.punto()), capa.cobertura(), altura)));
     }
 }

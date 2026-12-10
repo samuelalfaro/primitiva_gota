@@ -1,5 +1,6 @@
 package geometria.composicion;
 
+import color.Modelo;
 import color.Colores;
 import color.Relleno;
 import coordenadas.Costura;
@@ -113,10 +114,10 @@ public class PintadaPruebas {
         int maxPlano = 0, maxTrazo = 0;
         for (int j = 0; j < H; j += 3) for (int i = 0; i < W; i += 3) {
             int[] n = { 0 };
-            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.PLANO), t -> n[0]++);
+            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.PLANO), Modelo.SRGB, t -> n[0]++);
             maxPlano = Math.max(maxPlano, n[0]);
             n[0] = 0;
-            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.TRAZO), t -> n[0]++);
+            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.TRAZO), Modelo.SRGB, t -> n[0]++);
             maxTrazo = Math.max(maxTrazo, n[0]);
         }
         comprueba("PLANO entrega como mucho un aporte por píxel", maxPlano <= 1, "máx " + maxPlano);

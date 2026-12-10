@@ -1,4 +1,4 @@
-package pintado;
+package espectral;
 
 import coordenadas.Opciones;
 import forma.Gota;

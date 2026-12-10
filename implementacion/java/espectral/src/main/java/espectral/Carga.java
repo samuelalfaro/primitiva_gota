@@ -1,6 +1,5 @@
-package pintado;
+package espectral;
 
-import color.EspectralG;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleUnaryOperator;
 

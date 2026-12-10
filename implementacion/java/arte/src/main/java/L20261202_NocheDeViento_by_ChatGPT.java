@@ -3,7 +3,7 @@ import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
 import forma.Perfil;
-import pintado.AporteE;
+import espectral.AporteE;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 import pintado.Rejilla;
-import pintado.RejillaE;
+import espectral.RejillaE;
 import java.nio.file.Path;
 import pintado.Exporta;
 

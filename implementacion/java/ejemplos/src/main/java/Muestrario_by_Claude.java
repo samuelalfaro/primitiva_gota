@@ -14,7 +14,8 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.function.DoubleUnaryOperator;
 import javax.imageio.ImageIO;
-import pintado.Aporte;
+import color.Modelo;
+import pintado.Pigmento;
 import pintado.Rejilla;
 import pintado.RejillaF;
 
@@ -36,9 +37,9 @@ public class Muestrario_by_Claude {
 
     static int hsb(double h, double s, double b) { return Color.HSBtoRGB((float) h, (float) s, (float) b) & 0xFFFFFF; }
 
-    static Aporte.Degradado pig(int rgb, double a0) {
+    static Pigmento.Degradado pig(int rgb, double a0) {
         double[] ok = Oklab.desdeSrgb(rgb);
-        return x -> { x = Math.max(0, Math.min(1, x)); return new Aporte.Color(ok[0], ok[1], ok[2], Math.min(1, a0 * BORDE.applyAsDouble(x))); };
+        return x -> { x = Math.max(0, Math.min(1, x)); return new Pigmento(ok[0], ok[1], ok[2], Math.min(1, a0 * BORDE.applyAsDouble(x))); };
     }
 
     /** Radio de curvatura mínimo de la cúbica P0..P3 (muestreo fino). */
@@ -59,7 +60,7 @@ public class Muestrario_by_Claude {
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : ".");
         dir.mkdirs();
-        RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, RejillaF.Modelo.OKLAB);
+        RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, Modelo.OKLAB);
         double[] radios = { 6, 12, 20, 30, 45, 60 }, lateral = { 50, 90, 130 };
         double alto = 230;
         double[][] rho = new double[3][];
@@ -72,10 +73,10 @@ public class Muestrario_by_Claude {
                 double[][] p = { { cx, yb }, { cx + d, yb - alto / 3 }, { cx - d, yt + alto / 3 }, { cx, yt } };
                 if (c == 0) { rho[f] = new double[] { rhoMin(p) }; tabla.append(String.format("%d   %3.0f   %6.1f   ", f, d, rho[f][0])); }
                 tabla.append(String.format("%.2f ", radios[c] / rho[f][0]));
-                Aporte.Degradado base = pig(hsb(0.02 + 0.13 * c, 0.85, 0.7), 0.75);
-                Aporte.Degradado punta = pig(hsb(0.06 + 0.13 * c, 0.7, 0.95), 0.75);
+                Pigmento.Degradado base = pig(hsb(0.02 + 0.13 * c, 0.85, 0.7), 0.75);
+                Pigmento.Degradado punta = pig(hsb(0.06 + 0.13 * c, 0.7, 0.95), 0.75);
                 Gota g = Gota.curva(new Point2D.Double(cx, yb), 2, v1, new Point2D.Double(cx, yt), 2, v2, Perfil.radioMedio(radios[c]));
-                rj.aporta(Aporte.gota(g, base, base, punta, punta, f * 10 + c * 0.1, Opciones.POR_DEFECTO));
+                rj.aporta(Pigmento.gota(g, base, base, punta, punta, f * 10 + c * 0.1));
             }
             tabla.append('\n');
         }
