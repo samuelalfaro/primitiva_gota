@@ -2,8 +2,9 @@
 
 Cada concepto que usa el código, definido una vez y sin ambigüedad. Es la referencia común antes de
 refactorizar: si un nombre se usa para dos cosas, aparece en [Homónimos declarados](#homónimos-declarados)
-con su propuesta de renombrado. Aplicada la fase 1 de la #86 (`Tinta` → `Aporte` y `Geometria.capas` →
-`aporta`); el resto sigue pendiente de decidir.
+con su propuesta de renombrado. Aplicadas la fase 1 de la #86 (`Tinta` → `Aporte` y `Geometria.capas` →
+`aporta`) y la #120 (un solo `Aporte` agnóstico del modelo de color, `Rejilla` dentro de la API, `Plotter` sobre ella y el color
+espectral en su propio módulo); el resto sigue pendiente de decidir.
 
 Reglas que el glosario defiende:
 
@@ -11,7 +12,8 @@ Reglas que el glosario defiende:
   se documenta aquí y se marca como homónimo.
 - **Sin estado global.** No hay estáticos mutables: lo derivado de una gota vive en su `cache()` por
   instancia, las opciones y los resultados son inmutables (records), y solo la *construcción* de
-  `Grafo` y `Grupo` es mutante (y no se toca ya al consultarlas).
+  `Grafo` y `Grupo` es mutante. Lo que esas dos construyen perezosamente al consultarlas (las gotas de un `Grafo`, el orden de los
+  hijos de un `Grupo`) lo hace un solo hilo y los demás esperan, de modo que se pueden consultar desde varios hilos.
 
 ---
 
@@ -51,15 +53,20 @@ biblioteca/src/main/java
 │                          Gota, Camino, Mascara, Silueta, SiluetaCurva, Perfil
 ├── coordenadas/         el píxel visto desde la gota: Muestra (t, ρ, axial, lateral) y tira (u, v)
 │                          Coordenadas, Punto, Costura, Zonas, Tira, Cortes, Solape, Contorno, Opciones
-├── color/               de un punto a un color: rellenos, degradados, mezclas y texturas
-│                          Relleno, Colores, Degradado, Mezcla, Texturas, Combinacion
+├── color/               de un punto a un color: rellenos, degradados, mezclas, texturas y modelos de color
+│                          Relleno, Colores, Degradado, Mezcla, Texturas, Combinacion, Modelo, Oklab
 ├── geometria/           lo que se puede pintar y lo que aporta: la estructura de geometrías
 │   │                      Geometria, Aporte, Grupo, Visitante
 │   └── composicion/     geometrías concretas
 │                          Pintada (gota + relleno), Grafo (topología de nodos y aristas)
-├── pintado/             plotters: ensamblan y dibujan; son los únicos que conocen a todos
-│                          Plotter (raster), PlotterAlambre, PlotterSvg, Trazos
-└── utils/               funciones numéricas, sin dependencias del proyecto
+├── pintado/             plotters y rejillas: ensamblan y dibujan; son los únicos que conocen a todos
+│                          Plotter (raster), Rejilla, RejillaF, Pigmento, PlotterAlambre, PlotterSvg, Trazos, Exporta
+└── utils/               funciones numéricas y de ordenación, sin dependencias del proyecto
+                           Utils, Ruido, Ruido2D, Ruido3D, Ordena, Zonas
+
+espectral/src/main/java    (otro módulo, depende de la biblioteca)
+└── espectral/           color espectral por bandas con composición Kubelka-Munk
+                           AporteE, RejillaE, Carga, EspectralG, EspectralDatos, Pigmentos, Paleta, Espesor
 ```
 
 Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` solo a `forma`
@@ -169,19 +176,23 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
 ### `geometria` — lo que se puede pintar
 
 - **Geometría** (`Geometria`) — contrato de lo pintable: `bounds`, `silueta` (contorno como
-  `Shape`), `label`, `altura()`, `aporta(x, y, opciones, modelo, salida)`, `acepta(Visitante)`,
-  `caminos()`.
+  `Shape`), `label`, `altura()`, `alturaUnica()`, `aporta(x, y, opciones, modelo, salida)`,
+  `acepta(Visitante)`, `caminos()`. `alturaUnica()` dice que todos sus aportes llevan exactamente su `altura()`
+  (lo declaran `Pintada`, `Grafo` y `Pigmento.gota`; por defecto es `false`, que siempre es correcto): así un `Grupo`
+  puede ordenarla una sola vez entre sus hermanas.
 - **Aporte** — lo que una geometría aporta en un punto, ya resuelto: record `(c0, c1, c2, opacidad, cobertura, altura)`.
-  Los tres componentes son `float` y agnósticos: su significado lo da el `Modelo` que pide quien compone. Cada
-  geometría entrega los suyos con `aporta(...)` y `Plotter` los compone de abajo arriba.
-- **Modelo** — el espacio de color de los tres componentes de un `Aporte` (`SRGB`, `LINEAL`, `OKLAB`, `KM`). Lo pide quien
-  compone (el `Plotter`, sRGB; una `Rejilla`, el suyo) y quien emite convierte una sola vez; no viaja en `Opciones` porque
+  Los tres componentes son `float` y agnósticos: su significado lo da el `Modelo` que pide quien compone; la cobertura
+  y la altura son `double`. Cada geometría entrega los suyos con `aporta(...)` y la `Rejilla` los compone de abajo arriba.
+  «Aporte» y «fragmento» (de un fragment shader) son sinónimos en las conversaciones; en el código manda `Aporte`.
+- **Modelo** — el espacio de color de los tres componentes de un `Aporte` (`SRGB`, `LINEAL`, `OKLAB`, `KM`; `LINEAL` y `KM`
+  comparten representación). Lo pide quien compone (el `Plotter`, sRGB; una `Rejilla`, el suyo) y quien emite convierte una sola vez; no viaja en `Opciones` porque
   `coordenadas` está por debajo de `color` en las capas. Ver #120.
 - **Pigmento** — (prototipo #86) color Oklab con opacidad de un punto; `Pigmento.gota(...)` es una `Geometria` que
   colorea una gota con degradados de pigmentos.
-- **Grupo** — geometrías sin relación topológica pintadas juntas. No hay orden de pintado: en
-  cada píxel se ordenan los aportes de todos los hijos por su `Aporte.altura()` (estable: a igual
-  altura, debajo la añadida antes). La altura del grupo se **suma** a la de sus hijos.
+- **Grupo** — geometrías sin relación topológica pintadas juntas. No hay orden de pintado: los aportes de todos los
+  hijos salen ordenados por su `Aporte.altura()` (estable: a igual altura, debajo la añadida antes). Si todos los hijos
+  tienen `alturaUnica()` se ordenan los hijos una vez (y se reordenan solos si se añade uno o cambia una altura); si no
+  (un grupo anidado, por ejemplo) se ordenan los aportes en cada punto. La altura del grupo se **suma** a la de sus hijos.
 - **Visitante** — recorrido de la estructura sin exponer a los hijos: `hoja(g)`,
   `entra(Grupo)`/`sale(Grupo)`.
 - **Pintada** — una `Gota` con su `Relleno`, como geometría. La gota sola no se puede pintar.
@@ -199,8 +210,19 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
 ### `pintado` — los plotters
 
 - **Plotter** — ensambla máscara, coordenadas y color para dibujar una geometría:
-  `Plotter.raster(imagen).plot(geometria, opciones)` compone los `Aporte` de abajo a arriba con
-  alfa y antialiasing.
+  `Plotter.raster(imagen).plot(geometria, opciones)`. No tiene motor propio: cada `plot` es una **Rejilla** de una muestra
+  por píxel con esa geometría, de modo que compone los `Aporte` de abajo arriba por altura, con alfa y antialiasing, y
+  vuelca el resultado sobre lo que ya hubiera en la imagen (también si es una subimagen). `plot(Gota, Relleno)` es una
+  `Pintada` por el mismo camino.
+- **Rejilla** (`Rejilla`) — la trama donde las geometrías dejan sus `Aporte`: una lista de aportes por muestra (un
+  *A-buffer*), con sobremuestreo N×N por píxel y franjas de filas para acotar la memoria. El **prensado** (`prensa(imagen)`)
+  ordena los aportes de cada muestra por altura (`Ordena`, estable: a igual altura queda encima el emitido después), los compone
+  src-over, promedia las N×N muestras (`Filtro`: en sRGB o en lineal) y escribe `INT_ARGB`. Cada geometría solo recorre las
+  filas y columnas de su caja (`Zonas`). `Cobertura` decide qué se hace con la cobertura de cada geometría (`TAL_CUAL`,
+  `ESTRECHADA` o `BINARIA`). **RejillaF** es la variante que compone en cualquier `Modelo` (Oklab, KM) y promedia en él.
+- **Pigmento** (`pintado.Pigmento`) — color Oklab con opacidad (el prototipo de #86); `Pigmento.gota(...)` es una `Geometria`
+  que colorea una gota con degradados de pigmentos y mezcla en Oklab o en Kubelka-Munk (`Pigmento.Mezcla`, por gota).
+- **Exporta** — escribe la imagen de una lámina sin sobreescribir: carpeta en `args[0]`, sufijo `renderNN`.
 - **Alambre** — representación vectorial de la estructura, sin relleno: los trazos los calcula
   `Trazos` y los dibuja `PlotterAlambre` (raster) o los escribe `PlotterSvg` (SVG, con los
   `Grupo` como `<g id=label>`). No usan `Relleno` ni `Costura`; sus opciones son
@@ -215,12 +237,14 @@ Las dependencias van solo hacia abajo: `forma` no conoce a nadie; `coordenadas` 
   (coordenadas de la tira, siluetas...). Claves y valores son de quien la usa; vive y muere con
   el camino. Es lo que mantiene la consulta sin estado global.
 
-### En estudio (aún no están en la API)
+### `espectral` — otro módulo
 
-- **Rejilla** y **prensado** — la idea de que las geometrías dejen sus `Aporte` en una rejilla y que el prensado
-  los convierta en imagen (con sobremuestreo N×N y franjas de filas para acotar la memoria). Hoy `Plotter` compone
-  los aportes píxel a píxel; la Rejilla solo existe como prototipo medido en
-  [`incubator/issue086_glosario/`](../../incubator/issue086_glosario/README.md). De ahí sale el nombre `Aporte`.
+- **AporteE** y **RejillaE** — el aporte espectral (reflectancia de 13 bandas con espesor, Kubelka-Munk) y la rejilla que lo
+  compone capa a capa, banda a banda. No encajan en los tres componentes de `Aporte`, por eso viven aparte; el módulo depende
+  de la biblioteca y nunca al revés.
+- **Carga** — la carga del pincel: pigmentos y porcentajes → una función que devuelve los canales del espectro.
+  **Pigmentos** (los tres pigmentos y sus espectros), **Paleta** (los tres cargados y ayudas) y **Espesor** (ruido y degradados
+  de espesor variable) son utilidades de las láminas espectrales.
 
 ---
 
@@ -287,6 +311,20 @@ Es una **función** de `x`, no estado mutable compartido; el nombre puede confun
 
 Misma letra, planos distintos (geometría del píxel, modelo radial, interpolación). El código los
 separa por contexto; el glosario los deja anotados por si un renombrado futuro lo zanja.
+
+### `Zonas` — dos clases
+
+1. `coordenadas.Zonas`: el reparto de la tira en banda y tapas según la costura.
+2. `utils.Zonas`: las filas y columnas de muestras que toca la caja de cada geometría, para que la `Rejilla` no recorra más.
+
+Nada en común salvo el nombre; se distinguen por el paquete (y por no importarse nunca a la vez).
+
+### `Pigmento` y `Mezcla` — también dos
+
+- `pintado.Pigmento` (color Oklab con opacidad) frente a `espectral.Carga.Pigmento` (pigmento con dispersión y fuerza de tinte
+  para el espectro).
+- `color.Mezcla` (interpolación entre dos colores) frente a `Pigmento.Mezcla` (en qué espacio se mezclan los pigmentos de un
+  degradado: `OKLAB` o `KM`).
 
 ### `fraccion(t)` y la familia `t / d / s / v`
 
