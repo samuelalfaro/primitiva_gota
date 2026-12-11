@@ -63,10 +63,10 @@ $(ESPECTRAL_CLASSES)/.compilado: $(CLASSES)/.compilado $(ESPECTRAL_SRC)
 	@$(JAVAC) $(JFLAGS) -cp $(CLASSES) -d $(ESPECTRAL_CLASSES) $(ESPECTRAL_SRC)
 	@touch $@
 
-$(EJEMPLOS_CLASSES)/.compilado: $(CLASSES)/.compilado $(EJEMPLOS_SRC)
+$(EJEMPLOS_CLASSES)/.compilado: $(CLASSES)/.compilado $(ESPECTRAL_CLASSES)/.compilado $(EJEMPLOS_SRC)
 	@mkdir -p $(EJEMPLOS_CLASSES)
 	@echo "javac: ejemplos -> $(EJEMPLOS_CLASSES)"
-	@$(JAVAC) $(JFLAGS) -cp $(CLASSES) -d $(EJEMPLOS_CLASSES) $(EJEMPLOS_SRC)
+	@$(JAVAC) $(JFLAGS) -cp $(CLASSES)$(SEP)$(ESPECTRAL_CLASSES) -d $(EJEMPLOS_CLASSES) $(EJEMPLOS_SRC)
 	@touch $@
 
 $(ARTE_CLASSES)/.compilado: $(CLASSES)/.compilado $(ESPECTRAL_CLASSES)/.compilado $(ARTE_SRC)
