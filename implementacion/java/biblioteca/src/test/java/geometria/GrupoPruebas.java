@@ -55,6 +55,17 @@ public class GrupoPruebas {
         return n;
     }
 
+    /** La misma geometría sin declarar altura única: obliga al grupo a ordenar los aportes en cada punto. */
+    static Geometria sinAlturaUnica(Geometria g) {
+        return new Geometria() {
+            @Override public java.awt.geom.Rectangle2D bounds() { return g.bounds(); }
+            @Override public java.awt.Shape silueta() { return g.silueta(); }
+            @Override public String label() { return g.label(); }
+            @Override public double altura() { return g.altura(); }
+            @Override public void aporta(double x, double y, Opciones op, color.Modelo m, java.util.function.Consumer<Aporte> out) { g.aporta(x, y, op, m, out); }
+        };
+    }
+
     /** Un disco (gota circular) de un solo color. */
     static Pintada disco(double x, double y, double r, int color) {
         return Pintada.de(Gota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.01, y), r, Perfil.recto()), Colores.dosColores(color, color));
@@ -178,6 +189,41 @@ public class GrupoPruebas {
         Plotter.raster(sola).plot(lazo, OP.conSolape(Solape.TRAZO));
         Plotter.raster(enGrupo).plot(new Grupo(lazo), OP.conSolape(Solape.TRAZO));
         comprueba("un grupo de una geometría pinta igual que ella sola (TRAZO, con lazo)", distintos(sola, enGrupo) == 0, "");
+
+        // 8. altura única: el grupo ordena los hijos una vez; sin ella (o con un grupo anidado) ordena los aportes por punto: mismo resultado
+        {
+            java.util.Random rnd = new java.util.Random(5);
+            int[] colores = { ROJO, AZUL, VERDE, 0xFFE8B428, 0xFF8E3FC4 };
+            Grupo rapido = new Grupo(), lento = new Grupo(), deUno = new Grupo();
+            for (int i = 0; i < 12; i++) {
+                Pintada d = disco(120 + rnd.nextInt(180), 120 + rnd.nextInt(180), 40 + rnd.nextInt(40), colores[i % colores.length]).conAltura(rnd.nextInt(4));
+                rapido.anade(d);
+                lento.anade(sinAlturaUnica(d));
+                deUno.anade(new Grupo(d));
+            }
+            comprueba("con alturas repetidas, ordenar los hijos una vez da lo mismo que ordenar los aportes por punto",
+                    distintos(pinta(rapido), pinta(lento)) == 0, "");
+            comprueba("un grupo de grupos de un hijo da lo mismo", distintos(pinta(rapido), pinta(deUno)) == 0, "");
+            comprueba("alturaUnica: las hojas lo declaran, el grupo no",
+                    disco(0, 0, 5, ROJO).alturaUnica() && new Grafo().alturaUnica() && !new Grupo().alturaUnica() && !sinAlturaUnica(disco(0, 0, 5, ROJO)).alturaUnica(), "");
+        }
+        {   // las alturas de los hijos cambian entre consultas (Grafo.altura): el orden se rehace
+            Grafo r2 = cinta(true), z2 = cinta(false);
+            Grupo g = new Grupo(r2, z2);
+            int antes = pixel(g, 210, 210);
+            r2.altura(5);
+            int conRojoArriba = pixel(g, 210, 210);
+            r2.altura(-5);
+            int conRojoAbajo = pixel(g, 210, 210);
+            comprueba("si un hijo cambia de altura tras pintar, el grupo lo reordena", antes == AZUL && conRojoArriba == ROJO && conRojoAbajo == AZUL,
+                    String.format("%08x %08x %08x", antes, conRojoArriba, conRojoAbajo));
+        }
+        {   // un hijo se añade después de haber pintado
+            Grupo g = new Grupo(disco(150, 200, 40, ROJO));
+            int ant = pixel(g, 150, 200);
+            g.anade(disco(150, 200, 40, AZUL).conAltura(1));
+            comprueba("si se añade un hijo tras pintar, el grupo lo tiene en cuenta", ant == ROJO && pixel(g, 150, 200) == AZUL, "");
+        }
 
         System.out.printf("%d pruebas, %d fallos%n", pruebas, fallos);
         if (fallos > 0) System.exit(1);

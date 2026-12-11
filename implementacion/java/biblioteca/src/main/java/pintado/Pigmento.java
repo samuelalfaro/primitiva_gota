@@ -78,6 +78,7 @@ public record Pigmento(double L, double a, double b, double opacidad) {
         @Override public Shape silueta() { Shape b = Contorno.de(gota).borde(); return b != null ? b : new Path2D.Double(); }
         @Override public String label() { return null; }
         @Override public double altura() { return altura; }
+    @Override public boolean alturaUnica() { return true; }
         @Override public List<? extends Camino> caminos() { return List.of(gota); }
 
         @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
