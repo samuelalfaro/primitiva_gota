@@ -31,6 +31,7 @@ public class Todas {
          ,"coordenadas.ContornoPruebas"
          ,"geometria.composicion.PintadaPruebas"
          //FIXME ,"geometria.composicion.GrafoGeometriaPruebas"
+         ,"geometria.composicion.GrafoConcurrenciaPruebas"
          ,"geometria.GrupoPruebas"
          ,"pintado.AlambreSvgGeometriaPruebas"
         },

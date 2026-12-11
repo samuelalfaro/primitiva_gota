@@ -9,6 +9,8 @@ import utils.Zonas;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
+import java.awt.image.SinglePixelPackedSampleModel;
+import java.awt.image.WritableRaster;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -58,6 +60,20 @@ public final class Rejilla {
 
     public Rejilla aporta(Geometria g) { return aporta(g, Opciones.POR_DEFECTO); }
 
+    /** Los datos empaquetados de una imagen INT_ARGB (propia o subimagen); lanza si no lo es. */
+    public static int[] datos(BufferedImage dst) {
+        if (dst.getType() != BufferedImage.TYPE_INT_ARGB || !(dst.getRaster().getSampleModel() instanceof SinglePixelPackedSampleModel))
+            throw new IllegalArgumentException("Se requiere TYPE_INT_ARGB empaquetado");
+        return ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
+    }
+
+    /** {base, stride} para direccionar el píxel (i, j) de {@code dst} en {@link #datos}: {@code base + j·stride + i}. */
+    public static int[] disposicion(BufferedImage dst) {
+        WritableRaster r = dst.getRaster();
+        int stride = ((SinglePixelPackedSampleModel) r.getSampleModel()).getScanlineStride();
+        return new int[] { r.getDataBuffer().getOffset() - r.getSampleModelTranslateY() * stride - r.getSampleModelTranslateX(), stride };
+    }
+
     /** Una fila de muestras materializada: aportes por muestra en listas enlazadas sobre arrays planos. */
     private static final class Fila {
         final int[] cabeza; int[] sig = new int[256]; float[] c0 = new float[256], c1 = new float[256], c2 = new float[256], op = new float[256];
@@ -101,13 +117,15 @@ public final class Rejilla {
         for (int k = 0; k < ng; k++) cajas[k] = geos.get(k).bounds();
         // Solo se recorre lo que alguna geometría toca: el coste depende del tamaño de las geometrías, no del de la imagen.
         final Zonas z = new Zonas(cajas, w, h, n, MARGEN);
-        final int[] datos = ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
+        final int[] datos = datos(dst);
+        final int[] pos = disposicion(dst);                 // también vale para subimágenes: el píxel (i, j) está en base + j·stride + i
+        final int base = pos[0], stride = pos[1];
         final long[] tot = new long[4];                                   // muestras, aportes, maxProf, maxFranja
         final long t0 = System.nanoTime();
         for (int j0 = z.yMin(); j0 < z.yMax(); j0 += franja) {
             final int j1 = Math.min(z.yMax(), j0 + franja);
             final long[] enFranja = new long[1];
-            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, w, cajas, z, datos, enFranja, tot));
+            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, base + j * stride, cajas, z, datos, enFranja, tot));
             tot[3] = Math.max(tot[3], enFranja[0]);
             tot[0] += (long) (j1 - j0) * Math.max(0, z.xMax() - z.xMin()) * n * n;
         }
@@ -115,7 +133,7 @@ public final class Rejilla {
     }
 
     /** Las muestras de la fila j, resueltas y compuestas sobre la imagen. Cada fila escribe solo sus píxeles. */
-    private void fila(int j, int w, Rectangle2D[] cajas, Zonas z, int[] datos, long[] enFranja, long[] tot) {
+    private void fila(int j, int origenFila, Rectangle2D[] cajas, Zonas z, int[] datos, long[] enFranja, long[] tot) {
         final int ng = cajas.length;
         // las geometrías que tocan esta fila y las columnas que cubren entre todas
         final int lo = z.lo(j), hi = z.hi(j);
@@ -172,7 +190,7 @@ public final class Rejilla {
             double a = acc[i * 4] / k2;
             if (a <= 0) continue;
             double r = deEspacio(acc[i * 4 + 1] / k2 / a), g2 = deEspacio(acc[i * 4 + 2] / k2 / a), b2 = deEspacio(acc[i * 4 + 3] / k2 / a);
-            final int pos = j * w + px0 + i;
+            final int pos = origenFila + px0 + i;
             datos[pos] = componer(datos[pos], r, g2, b2, a);
         }
         synchronized (enFranja) { enFranja[0] += aportes; }

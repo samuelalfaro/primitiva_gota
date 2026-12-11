@@ -1,4 +1,4 @@
-import espectral.PruebaCarga;
+import espectral.Paleta;
 import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
@@ -11,7 +11,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 import espectral.Carga;
-import espectral.PruebaEspesorTrazo;
+import espectral.Espesor;
 import pintado.Rejilla;
 import espectral.RejillaE;
 import pintado.Exporta;
@@ -26,7 +26,7 @@ import pintado.Exporta;
 public class L20261202_PlumaSeca_by_Grok {
 
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
-    static final Carga.Pigmento[] P = PruebaCarga.P;   // AZ, AM, RO
+    static final Carga.Pigmento[] P = Paleta.P;   // AZ, AM, RO
 
     static double[] carga(double a, double r) {
         return new double[] { a, 1 - a - r, r };
@@ -66,7 +66,7 @@ public class L20261202_PlumaSeca_by_Grok {
         // con un umbral de ruido en UV.
         final var cortes = Opciones.POR_DEFECTO.tira().cortes(g);
         final double a1 = cortes.c1(), a3 = cortes.c3();
-        final double[] k = PruebaEspesorTrazo.ruido(40, semilla);
+        final double[] k = Espesor.ruido(40, semilla);
 
         AporteE.GeometriaE geo = new AporteE.GeometriaE() {
             @Override public java.awt.geom.Rectangle2D bounds() { return g.bounds(); }
@@ -81,7 +81,7 @@ public class L20261202_PlumaSeca_by_Grok {
                     double lat = Math.abs(u - 0.5) * 2;
 
                     // ruido suave en UV
-                    double n = PruebaEspesorTrazo.v1(k, 18 * v + 9 * lat);
+                    double n = Espesor.v1(k, 18 * v + 9 * lat);
 
                     // umbral que sube hacia la punta y hacia los bordes
                     double thr = 0.28 + 0.38 * v + 0.22 * lat;

@@ -56,6 +56,7 @@ public final class Pintada implements Geometria {
     @Override public String label() { return label; }
 
     @Override public double altura() { return altura; }
+    @Override public boolean alturaUnica() { return true; }
 
     @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
         final Relleno rel = rellenos.computeIfAbsent(op, o -> relleno.para(gota, o));

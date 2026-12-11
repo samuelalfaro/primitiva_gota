@@ -1,4 +1,4 @@
-import espectral.PruebaCarga;
+import espectral.Paleta;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import forma.Gota;
@@ -28,7 +28,7 @@ import pintado.Exporta;
  */
 public class L20261203_Marea_by_Claude {
     static final int W = 900, H = 620, FONDO = 0xFFF5F1E8;
-    static final Carga.Pigmento[] P = PruebaCarga.P;   // azul, amarillo, rojo
+    static final Carga.Pigmento[] P = Paleta.P;   // azul, amarillo, rojo
 
     static double suave(double a, double b, double x) { double t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 

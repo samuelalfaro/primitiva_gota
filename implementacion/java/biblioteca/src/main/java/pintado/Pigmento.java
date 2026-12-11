@@ -26,11 +26,10 @@ public record Pigmento(double L, double a, double b, double opacidad) {
 
     /** Espacio en el que se mezclan dos colores de una función (degradados): lineal en Oklab o en K/S (Kubelka-Munk). */
     public enum Mezcla { OKLAB, KM }
-    public static Mezcla MEZCLA = Mezcla.OKLAB;
 
-    static Pigmento mezcla(Pigmento p, Pigmento q, double t) {
+    static Pigmento mezcla(Mezcla modo, Pigmento p, Pigmento q, double t) {
         double op = p.opacidad() + (q.opacidad() - p.opacidad()) * t;
-        if (MEZCLA == Mezcla.KM) {
+        if (modo == Mezcla.KM) {
             double[] a = new double[3], b = new double[3], o = new double[3], m = new double[3];
             Oklab.aLineal(p.L(), p.a(), p.b(), a); Oklab.aLineal(q.L(), q.a(), q.b(), b);
             for (int i = 0; i < 3; i++) {
@@ -53,17 +52,24 @@ public record Pigmento(double L, double a, double b, double opacidad) {
      * más: los pigmentos (Oklab) se entregan en el modelo que pide quien compone, y las opciones son las de {@code aporta}.
      */
     public static Geometria gota(Gota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
-        return new GotaPigmento(gota, normal1, contra1, normal2, contra2, altura);
+        return gota(gota, Mezcla.OKLAB, normal1, contra1, normal2, contra2, altura);
+    }
+
+    /** Como {@link #gota(Gota, Degradado, Degradado, Degradado, Degradado, double)}, eligiendo el espacio en que se mezclan los colores. */
+    public static Geometria gota(Gota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
+        return new GotaPigmento(gota, mezcla, normal1, contra1, normal2, contra2, altura);
     }
 
     private static final class GotaPigmento implements Geometria {
         private final Gota gota;
+        private final Mezcla mezcla;
         private final Degradado normal1, contra1, normal2, contra2;
         private final double altura;
         private final ConcurrentMap<Opciones, double[]> cortes = new ConcurrentHashMap<>();     // c1 y c3 dependen de la tira
 
-        GotaPigmento(Gota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
+        GotaPigmento(Gota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
             this.gota = java.util.Objects.requireNonNull(gota, "gota");
+            this.mezcla = java.util.Objects.requireNonNull(mezcla, "mezcla");
             this.normal1 = normal1; this.contra1 = contra1; this.normal2 = normal2; this.contra2 = contra2;
             this.altura = altura;
         }
@@ -72,6 +78,7 @@ public record Pigmento(double L, double a, double b, double opacidad) {
         @Override public Shape silueta() { Shape b = Contorno.de(gota).borde(); return b != null ? b : new Path2D.Double(); }
         @Override public String label() { return null; }
         @Override public double altura() { return altura; }
+    @Override public boolean alturaUnica() { return true; }
         @Override public List<? extends Camino> caminos() { return List.of(gota); }
 
         @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
@@ -90,13 +97,13 @@ public record Pigmento(double L, double a, double b, double opacidad) {
             if (d != null) {
                 boolean primera = d[2] == 0;
                 double s = Math.min(1, Math.hypot(d[0], d[1])), th = Math.atan2(d[1], d[0]);
-                return mezcla((primera ? normal1 : normal2).en(s), (primera ? contra1 : contra2).en(s), th / Math.PI);
+                return mezcla(this.mezcla, (primera ? normal1 : normal2).en(s), (primera ? contra1 : contra2).en(s), th / Math.PI);
             }
             double u = Math.max(0, Math.min(1, uv.u()));
             double v = Math.max(0, Math.min(1, (uv.v() - a1) / (a3 - a1)));
             boolean haciaContra = u <= 0.5;
             double x = haciaContra ? 1 - 2 * u : 2 * u - 1;
-            return mezcla((haciaContra ? contra1 : normal1).en(x), (haciaContra ? contra2 : normal2).en(x), v);
+            return mezcla(this.mezcla, (haciaContra ? contra1 : normal1).en(x), (haciaContra ? contra2 : normal2).en(x), v);
         }
     }
 }

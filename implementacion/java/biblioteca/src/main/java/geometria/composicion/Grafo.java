@@ -341,7 +341,7 @@ public final class Grafo implements Geometria {
     public List<Nodo> nodos() { return Collections.unmodifiableList(nodos); }
     public List<Arista> aristas() { return Collections.unmodifiableList(aristas); }
 
-    private void invalida() { gotas = null; rellenos = null; bounds = null; invertida = null; preps.clear(); }
+    private void invalida() { construido = false; gotas = null; rellenos = null; bounds = null; invertida = null; preps.clear(); }
 
     // ---------- Consulta ----------
 
@@ -375,6 +375,7 @@ public final class Grafo implements Geometria {
     public Grafo label(String label) { this.label = label; return this; }
 
     @Override public double altura() { return altura; }
+    @Override public boolean alturaUnica() { return true; }
 
     /** Nivel de esta composición respecto a otras geometrías de un grupo (por defecto 0). No es la altura de las aristas. */
     public Grafo altura(double altura) {
@@ -840,8 +841,29 @@ public final class Grafo implements Geometria {
         return i;
     }
 
+    /** {@code true} cuando {@link #construye} ha terminado y publicado todo lo que construye (gotas, rellenos, límites...). */
+    private volatile boolean construido;
+
+    /**
+     * Construye lo derivado de la estructura (gotas, rellenos, límites). Es perezoso y lo piden varios hilos a la vez (las filas de una
+     * rejilla), así que solo uno construye y los demás esperan: nadie ve un estado a medio hacer. Si la construcción falla, queda
+     * sin construir y la siguiente consulta repite el fallo.
+     */
     private void construye() {
-        if (gotas != null) return;
+        if (construido) return;
+        synchronized (this) {
+            if (construido) return;
+            try {
+                construyeAqui();
+                construido = true;
+            } catch (RuntimeException | Error e) {
+                gotas = null; rellenos = null; bounds = null; invertida = null;
+                throw e;
+            }
+        }
+    }
+
+    private void construyeAqui() {
         if (nodos.isEmpty()) throw new IllegalStateException("la composición no tiene aristas");
         compruebaConexo();                                                  // antes de nada: un Grafo es conexo, varias partes sin unir son un Grupo
         final boolean disco = aristas.isEmpty();                            // conexo y sin aristas: un único nodo, un disco (gota de centros coincidentes)

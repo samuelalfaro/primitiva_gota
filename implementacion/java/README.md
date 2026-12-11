@@ -38,25 +38,31 @@ biblioteca/src/main/java      la biblioteca, de abajo a arriba
     Texturas.java        texturas: imagen, textura de referencia 1 x 2 y mapeos (tira, disco) sobre las coordenadas
     Degradado.java       degradados
     Mezcla.java          interpolación entre dos colores (RGB, RGB lineal, HSL, Oklch)
+    Modelo.java          espacio de color de los tres componentes de un Aporte (SRGB, LINEAL, OKLAB, KM) y las conversiones entre ellos
+    Oklab.java           conversiones sRGB / lineal / Oklab
     Combinacion.java     composición de rellenos al estilo glTexEnv (color x textura)
   geometria/         lo que se puede pintar
     Geometria.java       contrato: bounds, silueta, label, altura, aporta(x, y, opciones, modelo, salida); acepta(Visitante), caminos(), recorre, esHoja, nHijos
     Aporte.java          lo que una geometría aporta en un punto: tres componentes de color float (según el Modelo pedido), opacidad, cobertura y altura
     Visitante.java       recorrido de la estructura: hoja, entra(Grupo), sale(Grupo)
-    Grupo.java           varias geometrías sin topología; los aportes de sus hijos se ordenan por altura (estable)
+    Grupo.java           varias geometrías sin topología; los aportes de sus hijos salen ordenados por altura (estable; los hijos con alturaUnica() se ordenan una vez)
     composicion/       las geometrías concretas
       Pintada.java         una gota con su relleno, como Geometria
       Grafo.java           composición topológica: varias gotas con nodos compartidos (cadena, ciclo, estrella, ocho); también textura(...)
   pintado/           plotters: solo saben pintar o dibujar Geometria
-    Plotter.java         Plotter.raster(imagen).plot(geometria, opciones); también plot(gota, relleno, opciones)
+    Plotter.java         Plotter.raster(imagen).plot(geometria, opciones); también plot(gota, relleno, opciones); cada plot es una Rejilla de N = 1
+    Rejilla.java         la trama de aportes: sobremuestreo N x N, franjas de filas y prensado por altura (estable) a INT_ARGB
+    RejillaF.java        variante que compone y promedia en cualquier Modelo (Oklab, KM)
+    Pigmento.java        pigmento Oklab con opacidad; Pigmento.gota(...) es una Geometria con degradados de pigmentos
+    Exporta.java         guarda la imagen de una lámina sin sobreescribir (carpeta en args[0], sufijo renderNN)
     PlotterAlambre.java  dibuja el alambre de una gota o de una geometría (Graphics2D o imagen)
     PlotterSvg.java      dibuja el alambre como un documento SVG (se escribe al cerrar); los Grupo salen como <g id=label>
     Trazos.java          los trazos del modo alambre (rol + Shape): la ayuda común de PlotterAlambre y PlotterSvg
-  utils/             transversal: funciones numéricas auxiliares (Utils), sin dependencias del proyecto
+  utils/             transversal: funciones numéricas y de ordenación auxiliares (Utils, Ruido, Ordena, Zonas), sin dependencias del proyecto
 biblioteca/src/test/java      las suites de pruebas (cada una es un programa con main; terminan con código 1 si algo falla)
   common/Todas.java  las ejecuta, cada una en su JVM; niveles: unitarias, regresion y estudio
 biblioteca/src/test/resources textura base que usan algunas suites
-espectral/src/main/java        el módulo espectral (paquete espectral): AporteE, RejillaE, Carga, EspectralG, EspectralDatos y sus estudios
+espectral/src/main/java        el módulo espectral (paquete espectral): AporteE, RejillaE, Carga, EspectralG, EspectralDatos y las utilidades Pigmentos, Paleta y Espesor
 ejemplos/src/main/java         dibujos y demos (Flor, Hoja, Figura8, ...); el módulo ejemplos
 arte/src/main/java             las piezas del Club de los Cinco (*_by_Claude, *_by_Grok, ...); el módulo arte
 ```
@@ -112,8 +118,8 @@ utils: lo usan todos; no usa a ninguno
 ```
 
 Cada paquete solo puede usar los de su izquierda: `forma` no conoce a nadie, `coordenadas` solo a `forma`, y así hasta
-`pintado`, que ve todo (la regla la comprueba `ArquitecturaPruebas`). Hoy `geometria.composicion` (Grafo, Pintada) y
-`pintado` (plotters) no se usan entre sí: los plotters pintan cualquier `Geometria` y las geometrías no saben pintarse.
+`pintado`, que ve todo (la regla la comprueba `ArquitecturaPruebas`). Las geometrías (`geometria.composicion`: Grafo, Pintada) no saben
+pintarse: los plotters y las rejillas pintan cualquier `Geometria` (el `Plotter` solo usa `Pintada` para `plot(gota, relleno)`).
 `coordenadas` solo conoce la interfaz `Camino`, no la clase `Gota`.
 
 ```
@@ -123,7 +129,8 @@ Gota ──implementa──> Camino <──lee── Coordenadas ──usa──
 Coordenadas ──> Colores ──┐
             └─> Texturas ─┼─> Relleno ──> color ARGB     (Colores y Texturas interpolan con Mezcla)
 Combinacion combina dos rellenos cualquiera.
-Pintada (gota + relleno), Grafo (gotas con nodos compartidos) y Grupo implementan Geometria; Plotter las pinta con aporta().
+Pintada (gota + relleno), Grafo (gotas con nodos compartidos) y Grupo implementan Geometria; Plotter y Rejilla las pintan con aporta().
+Plotter ──> Rejilla (N = 1) ──> Aporte (tres floats en el Modelo pedido) ──> INT_ARGB. El módulo espectral tiene su propia RejillaE y su AporteE.
 ```
 
 ## Modelo de color y textura en la tira

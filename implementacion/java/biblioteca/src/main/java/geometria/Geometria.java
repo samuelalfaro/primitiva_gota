@@ -16,6 +16,13 @@ public interface Geometria {
     String label();                  // metadato de depuración
     double altura();                 // nivel entre geometrías de un Grupo (0 por defecto)
     /**
+     * {@code true} si todos los aportes que emite llevan exactamente su {@link #altura()}: entonces un {@link Grupo} puede ordenar
+     * esta geometría una sola vez entre sus hermanas en lugar de ordenar los aportes en cada punto. Por defecto {@code false}, que
+     * siempre es correcto (el grupo ordena por punto); lo declaran {@code true} las geometrías que lo cumplen, que pueden cambiar
+     * de altura entre consultas (el grupo lo comprueba) pero no dentro de una.
+     */
+    default boolean alturaUnica() { return false; }
+    /**
      * Lo que aporta en el punto (x, y): ya convertido al {@code modelo} que pide quien compone (ver {@link Aporte}).
      */
     void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out);
