@@ -1,4 +1,4 @@
-import espectral.TresPigmentosE_by_Claude;
+import espectral.Pigmentos;
 import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 import espectral.AporteE;
-import espectral.PruebaEspesorTrazo;
+import espectral.Espesor;
 import pintado.Rejilla;
 import espectral.RejillaE;
 import pintado.Exporta;
@@ -25,14 +25,14 @@ import pintado.Exporta;
  */
 public class L20261201_Bambu_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
-    static final int AZUL = TresPigmentosE_by_Claude.AZUL, AMARILLO = TresPigmentosE_by_Claude.AMARILLO, ROJO = TresPigmentosE_by_Claude.ROJO;
+    static final int AZUL = Pigmentos.AZUL, AMARILLO = Pigmentos.AMARILLO, ROJO = Pigmentos.ROJO;
 
     /** Pincelada: pigmento pa en el extremo 1 y pb en el 2; espesor(v) por la espina; con cerdas, rayas a lo largo en los radios. */
     static void pincel(RejillaE rj, Gota g, int pa, int pb, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
-        double[] ra = TresPigmentosE_by_Claude.espectro(pa), rb = TresPigmentosE_by_Claude.espectro(pb);
+        double[] ra = Pigmentos.espectro(pa), rb = Pigmentos.espectro(pb);
         double e0 = ley.applyAsDouble(0), e1 = ley.applyAsDouble(1);
-        AporteE.Degradado r1 = cerdas ? PruebaEspesorTrazo.cerdas(ra, e0, semilla) : PruebaEspesorTrazo.radial(ra, e0);
-        AporteE.Degradado r2 = cerdas ? PruebaEspesorTrazo.cerdas(rb, e1, semilla + 1) : PruebaEspesorTrazo.radial(rb, e1);
+        AporteE.Degradado r1 = cerdas ? Espesor.cerdas(ra, e0, semilla) : Espesor.radial(ra, e0);
+        AporteE.Degradado r2 = cerdas ? Espesor.cerdas(rb, e1, semilla + 1) : Espesor.radial(rb, e1);
         AporteE.Degradado espina = v -> { var m = AporteE.ColorE.mezcla(r1.en(0), r2.en(0), v); return new AporteE.ColorE(m.r(), m.s(), m.tinte(), ley.applyAsDouble(v)); };
         rj.aporta(AporteE.gota(g, r1, r1, espina, r2, r2, altura, Opciones.POR_DEFECTO));
     }

@@ -6,7 +6,7 @@ Patrón de nombre de clase: `LYYYYMMDD_Titulo_by_Autor`. La `L` hace válido el 
 Todas las láminas guardan su imagen con `pintado.Exporta`: el nombre sale de la clase (`LYYYYMMDD_PaisajeVeraniego_by_Autor` → `YYYYMMDD_Paisaje_veraniego_render01_by_Autor.png`), la carpeta es `args[0]` (o la actual) y **nunca se sobreescribe**: el contador va siempre y, si ya existe, se guarda `..._render02_by_Autor.png`, `..._render03_...`.
 
 - Las láminas con varias imágenes añaden una variante en minúsculas tras el título (`Llama`/`Nube_by_Vibe`: `a_plotter`, `b_rejilla_n1`...; `Abecedario_by_Claude`: `suave`/`recto`; `Abecedario_by_Vibe`: `detalle`; `SerpienteEnroscada`: `plano`).
-- `Abecedario_by_Vibe` y `SerpienteEnroscada` usan `args[0]` como opción (`detalle`, `plano`), así que siempre guardan en la carpeta actual.
+- Todas las láminas reciben la carpeta de salida en `args[0]`. `Abecedario_by_Vibe` y `SerpienteEnroscada` usan además `args[1]` como opción (`detalle`, `plano`); `Abecedario_by_Vibe detalle` admite después los glifos a mostrar.
 - Los PNG ya versionados en `arte/` conservan su nombre antiguo (en minúsculas): no se han renombrado.
 
 ## Cómo se ha fechado

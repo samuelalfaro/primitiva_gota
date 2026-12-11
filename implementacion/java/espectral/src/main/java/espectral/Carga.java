@@ -16,7 +16,7 @@ public final class Carga {
 
     /** Pigmento de tubo: espectro, dispersión S y fuerza de tinte. */
     public record Pigmento(double[] r, double s, double tinte) {
-        public static Pigmento de(int rgb, double s, double tinte) { return new Pigmento(TresPigmentosE_by_Claude.espectro(rgb), s, tinte); }
+        public static Pigmento de(int rgb, double s, double tinte) { return new Pigmento(Pigmentos.espectro(rgb), s, tinte); }
     }
 
     private static AporteE.ColorE mezcla(Pigmento[] p, double[] w, Concentracion c, double espesor) {
@@ -29,7 +29,7 @@ public final class Carga {
     /**
      * Carga constante: la mezcla se hace aquí, una vez; la clausura solo pone el espesor (que puede depender de x). Los pesos deben ser &gt;= 0 y no
      * necesitan sumar 1 (se normalizan); si no, lanza {@link IllegalArgumentException}. El espesor es el de la capa: el óptico es S · espesor, y con un
-     * S alto (el cadmio, 3,0) es fácil salirse de la zona sensible (~0,4) y saturar a pardo oscuro (ver PruebaEspesorTrazo).
+     * S alto (el cadmio, 3,0) es fácil salirse de la zona sensible (~0,4) y saturar a pardo oscuro (ver Espesor).
      */
     public static AporteE.Degradado carga(Pigmento[] p, double[] pesos, Concentracion c, DoubleUnaryOperator espesor) {
         AporteE.ColorE base = mezcla(p, pesos, c, 1);

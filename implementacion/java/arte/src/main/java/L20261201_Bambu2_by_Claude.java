@@ -1,5 +1,5 @@
-import espectral.PruebaCarga;
-import espectral.TresPigmentosE_by_Claude;
+import espectral.Paleta;
+import espectral.Pigmentos;
 import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
@@ -12,7 +12,7 @@ import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 import espectral.AporteE;
 import espectral.Carga;
-import espectral.PruebaEspesorTrazo;
+import espectral.Espesor;
 import pintado.Rejilla;
 import espectral.RejillaE;
 import pintado.Exporta;
@@ -27,9 +27,9 @@ import pintado.Exporta;
  */
 public class L20261201_Bambu2_by_Claude {
     static final int W = 720, H = 900, FONDO = 0xFFF5F1E8;
-    static final int AZUL = TresPigmentosE_by_Claude.AZUL, AMARILLO = TresPigmentosE_by_Claude.AMARILLO, ROJO = TresPigmentosE_by_Claude.ROJO;
+    static final int AZUL = Pigmentos.AZUL, AMARILLO = Pigmentos.AMARILLO, ROJO = Pigmentos.ROJO;
 
-    static final Carga.Pigmento[] P = PruebaCarga.P;
+    static final Carga.Pigmento[] P = Paleta.P;
 
     /** Pincelada: carga w1 en el extremo 1 y w2 en el 2 (azul, amarillo, rojo); espesor(v) por la espina; con cerdas, rayas en los radios
      *  que cambian espesor y carga (más azul donde la raya es profunda). */
@@ -43,12 +43,12 @@ public class L20261201_Bambu2_by_Claude {
 
     static AporteE.Degradado radial(double[] w, double ec, boolean cerdas, long semilla) {
         if (!cerdas) return Carga.carga(P, w, Carga.Concentracion.VOLUMEN, x -> ec * (1 - 0.65 * x * x));
-        double[] k = PruebaEspesorTrazo.ruido(30, semilla);
+        double[] k = Espesor.ruido(30, semilla);
         return Carga.carga(P, x -> {
-            double h = x * (1 - PruebaEspesorTrazo.v1(k, 22 * x)) * 0.95;   // profundidad de la raya, 0 en el centro
+            double h = x * (1 - Espesor.v1(k, 22 * x)) * 0.95;   // profundidad de la raya, 0 en el centro
             double d = 0.35 * h;
             return new double[] { w[0] + d, w[1] - d, w[2] };
-        }, Carga.Concentracion.VOLUMEN, x -> ec * (1 - 0.65 * x * x) * (1 - x * (1 - PruebaEspesorTrazo.v1(k, 22 * x)) * 0.95));
+        }, Carga.Concentracion.VOLUMEN, x -> ec * (1 - 0.65 * x * x) * (1 - x * (1 - Espesor.v1(k, 22 * x)) * 0.95));
     }
 
     static double[] carga(double a, double r) { return new double[] { a, 1 - a - r, r }; }

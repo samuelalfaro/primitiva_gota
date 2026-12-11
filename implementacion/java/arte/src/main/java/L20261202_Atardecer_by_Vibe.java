@@ -1,4 +1,4 @@
-import espectral.PruebaCarga;
+import espectral.Paleta;
 import coordenadas.Opciones;
 import forma.Gota;
 import forma.Gota.Vec;
@@ -11,7 +11,7 @@ import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 import espectral.AporteE;
 import espectral.Carga;
-import espectral.PruebaEspesorTrazo;
+import espectral.Espesor;
 import pintado.Rejilla;
 import espectral.RejillaE;
 import pintado.Exporta;
@@ -26,7 +26,7 @@ import pintado.Exporta;
  */
 public class L20261202_Atardecer_by_Vibe {
     static final int W = 960, H = 680, FONDO = 0xFFF5F1E8;
-    static final Carga.Pigmento[] P = PruebaCarga.P;
+    static final Carga.Pigmento[] P = Paleta.P;
 
     /** Carga constante de pesos (azul, amarillo, rojo) con espesor dado. */
     static AporteE.Degradado carga(double az, double am, double ro, DoubleUnaryOperator esp) {
@@ -50,11 +50,11 @@ public class L20261202_Atardecer_by_Vibe {
     /** Radios: carga constante o con rayas (la profundidad de la raya h añade azul y quita amarillo). */
     static AporteE.Degradado radial(double[] w, double ec, boolean cerdas, long semilla) {
         if (!cerdas) return carga(w[0], w[1], w[2], x -> ec * (1 - 0.65 * x * x));
-        double[] k = PruebaEspesorTrazo.ruido(30, semilla);
+        double[] k = Espesor.ruido(30, semilla);
         return Carga.carga(P, x -> {
-            double d = 0.35 * x * (1 - PruebaEspesorTrazo.v1(k, 22 * x)) * 0.95;
+            double d = 0.35 * x * (1 - Espesor.v1(k, 22 * x)) * 0.95;
             return new double[] { Math.max(0, w[0] + d), Math.max(0, w[1] - d), w[2] };
-        }, Carga.Concentracion.VOLUMEN, x -> ec * (1 - 0.65 * x * x) * (1 - x * (1 - PruebaEspesorTrazo.v1(k, 22 * x)) * 0.95));
+        }, Carga.Concentracion.VOLUMEN, x -> ec * (1 - 0.65 * x * x) * (1 - x * (1 - Espesor.v1(k, 22 * x)) * 0.95));
     }
 
     static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {

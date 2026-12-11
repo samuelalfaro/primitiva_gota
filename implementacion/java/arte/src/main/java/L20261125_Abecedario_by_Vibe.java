@@ -15,7 +15,7 @@ import pintado.Exporta;
  * Mayusculas, digitos y minusculas (x-altura a 30, ascendentes a 0, descendentes a unos 132).
  * Cada glifo son datos (nodos con su radio mas aristas; menos de 12 gotas), la expresividad sale
  * del reparto de los radios y del relajar() y alisar() del Grafo. Escribe su PNG (con {@code Exporta}) y, con
- * parametro "detalle", su variante «detalle» con unos glifos a mayore rama.
+ * segundo parametro (tras la carpeta de salida) "detalle", su variante «detalle» con unos glifos a mayore rama.
  */
 public class L20261125_Abecedario_by_Vibe {
 
@@ -312,10 +312,10 @@ public class L20261125_Abecedario_by_Vibe {
         digitos();
         minusculas();
 
-        boolean detalle = args.length > 0 && args[0].equals("detalle");
+        boolean detalle = args.length > 1 && args[1].equals("detalle");
         if (detalle) {
-            String[] muestra = args.length > 1
-                    ? java.util.Arrays.copyOfRange(args, 1, args.length)
+            String[] muestra = args.length > 2
+                    ? java.util.Arrays.copyOfRange(args, 2, args.length)
                     : new String[] { "R", "8", "S", "B" };
             int w = muestra.length * (ANCHO_CELDA * ESCALA + 40) + 40;
             BufferedImage im = hoja(w, ALTO_CELDA * ESCALA + 80);
@@ -326,7 +326,7 @@ public class L20261125_Abecedario_by_Vibe {
                 p.plot(construye(g, x + 5 * ESCALA, 40));
                 x += ANCHO_CELDA * ESCALA + 40;
             }
-            Path pDetalle = Exporta.imagen(L20261125_Abecedario_by_Vibe.class, im, Path.of("."), "detalle");
+            Path pDetalle = Exporta.imagen(L20261125_Abecedario_by_Vibe.class, im, args, "detalle");
             System.out.println(pDetalle);
             return;
         }
@@ -342,7 +342,7 @@ public class L20261125_Abecedario_by_Vibe {
             p.plot(construye(e.getValue(), dx, dy));
             i++;
         }
-        Path pBase = Exporta.imagen(L20261125_Abecedario_by_Vibe.class, im, Path.of("."));
+        Path pBase = Exporta.imagen(L20261125_Abecedario_by_Vibe.class, im, args);
         System.out.println(pBase + " (" + GLIFOS.size() + " glifos)");
     }
 }

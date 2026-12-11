@@ -11,7 +11,6 @@ import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.ArrayList;
 import java.util.List;
-import java.nio.file.Path;
 import pintado.Exporta;
 
 /**
@@ -78,7 +77,7 @@ public class L20261108_SerpienteEnroscada_by_Claude {
             prev = nd;
         }
         System.out.println("nodos: " + n);
-        Opciones op = Opciones.POR_DEFECTO.conSolape(args.length > 0 && args[0].equals("plano") ? Solape.PLANO : Solape.TRAZO);
+        Opciones op = Opciones.POR_DEFECTO.conSolape(args.length > 1 && args[1].equals("plano") ? Solape.PLANO : Solape.TRAZO);
         Plotter.raster(im).plot(c, op);
         // cabeza: ojos y lengua
         double[] h = nodos.get(n - 1), h0 = nodos.get(n - 3);
@@ -97,7 +96,7 @@ public class L20261108_SerpienteEnroscada_by_Claude {
         lengua.arista(l1, l2);
         lengua.arista(l1, l3);
         Plotter.raster(im).plot(lengua);
-        Exporta.imagen(L20261108_SerpienteEnroscada_by_Claude.class, im, Path.of("."), args.length > 0 && args[0].equals("plano") ? "plano" : null);
+        Exporta.imagen(L20261108_SerpienteEnroscada_by_Claude.class, im, args, args.length > 1 && args[1].equals("plano") ? "plano" : null);
         System.out.printf("render: %.1f s%n", (System.nanoTime() - t0) / 1e9);
     }
 }
