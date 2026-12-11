@@ -1,20 +1,21 @@
-import espectral.Paleta;
 import coordenadas.Opciones;
+import espectral.AporteE;
+import espectral.Carga;
+import espectral.Espesor;
+import espectral.Paleta;
+import espectral.RejillaE;
 import forma.Gota;
 import forma.Gota.Vec;
 import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import espectral.AporteE;
-import espectral.Carga;
-import espectral.Espesor;
-import pintado.Rejilla;
-import espectral.RejillaE;
 import pintado.Exporta;
+import pintado.Rejilla;
 
 /**
  * L20261202_Atardecer_by_Vibe — atardecer en la mar con la carga del pincel ({@link Carga}), para poner a prueba lo que los cuadros anteriores
@@ -126,7 +127,8 @@ public class L20261202_Atardecer_by_Vibe {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         var st = rj.prensa(im);
-        Exporta.imagen(L20261202_Atardecer_by_Vibe.class, im, args);
-        System.out.printf("atardecer_by_mistral.png: %.1f s, profundidad máxima %d, máx. fragmentos por subfila %d%n", st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
+        Path out = Exporta.imagen(L20261202_Atardecer_by_Vibe.class, im, args);
+        System.out.printf("%s:  %.1f s, profundidad máxima %d, máx. fragmentos por subfila %d%n",
+                out.getFileName(), st.nanos() / 1e9, st.maxProfundidad(), RejillaE.MAXC);
     }
 }
