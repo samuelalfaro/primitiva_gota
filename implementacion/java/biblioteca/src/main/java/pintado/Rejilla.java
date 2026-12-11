@@ -60,6 +60,20 @@ public final class Rejilla {
 
     public Rejilla aporta(Geometria g) { return aporta(g, Opciones.POR_DEFECTO); }
 
+    /** Los datos empaquetados de una imagen INT_ARGB (propia o subimagen); lanza si no lo es. */
+    public static int[] datos(BufferedImage dst) {
+        if (dst.getType() != BufferedImage.TYPE_INT_ARGB || !(dst.getRaster().getSampleModel() instanceof SinglePixelPackedSampleModel))
+            throw new IllegalArgumentException("Se requiere TYPE_INT_ARGB empaquetado");
+        return ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
+    }
+
+    /** {base, stride} para direccionar el píxel (i, j) de {@code dst} en {@link #datos}: {@code base + j·stride + i}. */
+    public static int[] disposicion(BufferedImage dst) {
+        WritableRaster r = dst.getRaster();
+        int stride = ((SinglePixelPackedSampleModel) r.getSampleModel()).getScanlineStride();
+        return new int[] { r.getDataBuffer().getOffset() - r.getSampleModelTranslateY() * stride - r.getSampleModelTranslateX(), stride };
+    }
+
     /** Una fila de muestras materializada: aportes por muestra en listas enlazadas sobre arrays planos. */
     private static final class Fila {
         final int[] cabeza; int[] sig = new int[256]; float[] c0 = new float[256], c1 = new float[256], c2 = new float[256], op = new float[256];
@@ -103,13 +117,9 @@ public final class Rejilla {
         for (int k = 0; k < ng; k++) cajas[k] = geos.get(k).bounds();
         // Solo se recorre lo que alguna geometría toca: el coste depende del tamaño de las geometrías, no del de la imagen.
         final Zonas z = new Zonas(cajas, w, h, n, MARGEN);
-        final WritableRaster raster = dst.getRaster();
-        if (!(raster.getSampleModel() instanceof SinglePixelPackedSampleModel sm))
-            throw new IllegalArgumentException("Raster no soportado: se requiere INT_ARGB empaquetado");
-        final int[] datos = ((DataBufferInt) raster.getDataBuffer()).getData();
-        // también vale para subimágenes: el píxel (i, j) está en base + j·stride + i
-        final int stride = sm.getScanlineStride();
-        final int base = raster.getDataBuffer().getOffset() - raster.getSampleModelTranslateY() * stride - raster.getSampleModelTranslateX();
+        final int[] datos = datos(dst);
+        final int[] pos = disposicion(dst);                 // también vale para subimágenes: el píxel (i, j) está en base + j·stride + i
+        final int base = pos[0], stride = pos[1];
         final long[] tot = new long[4];                                   // muestras, aportes, maxProf, maxFranja
         final long t0 = System.nanoTime();
         for (int j0 = z.yMin(); j0 < z.yMax(); j0 += franja) {

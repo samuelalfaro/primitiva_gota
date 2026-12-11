@@ -1,9 +1,9 @@
 package espectral;
 
 /**
- * PROTOTIPO #86: la mezcla espectral de {@link Espectral} con menos bandas. A partir de las tablas de 38 bandas (10 nm) se agrupan
+ * PROTOTIPO #86: la mezcla espectral de {@code Espectral} (la mezcla de 38 bandas) con menos bandas. A partir de las tablas de 38 bandas (10 nm) se agrupan
  * {@code g} bandas contiguas: los espectros base se promedian (son reflectancias) y las funciones de igualación del color se suman
- * (son pesos de una integral), de modo que un blanco sigue dando blanco. Con {@code g = 1} es idéntica a {@link Espectral}.
+ * (son pesos de una integral), de modo que un blanco sigue dando blanco. Con {@code g = 1} es idéntica a {@code Espectral} (la mezcla de 38 bandas).
  * El resto del modelo (levantar a reflectancia, K/S por banda, concentración = factor² · luminancia, XYZ, RGB lineal) no cambia.
  * Los datos son los de {@link EspectralDatos} (spectral.js, MIT); no son pigmentos medidos.
  */

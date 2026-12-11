@@ -56,21 +56,23 @@ public final class RejillaE {
         final int B = esp.n;
         final Rectangle2D[] cajas = new Rectangle2D[geos.size()];
         for (int k = 0; k < cajas.length; k++) cajas[k] = geos.get(k).bounds();
-        final int[] datos = ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
+        final int[] datos = Rejilla.datos(dst);
+        final int[] pos = Rejilla.disposicion(dst);
+        final int base = pos[0], stride = pos[1];
         final long[] tot = new long[4];
         final long t0 = System.nanoTime();
         // Solo se recorre lo que alguna geometría toca: el coste depende del tamaño de las geometrías, no del de la imagen.
         final Zonas z = new Zonas(cajas, w, h, n, 2);
         for (int j0 = z.yMin(); j0 < z.yMax(); j0 += franja) {
             final int j1 = Math.min(z.yMax(), j0 + franja);
-            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, w, cajas, z, esp, B, datos, tot));
+            IntStream.range(j0, j1).parallel().forEach(j -> fila(j, base + j * stride, cajas, z, esp, B, datos, tot));
             tot[0] += (long) (j1 - j0) * Math.max(0, z.xMax() - z.xMin()) * n * n;
         }
         return new Rejilla.Estadisticas(tot[0], tot[1], (int) tot[2], 0, System.nanoTime() - t0);
     }
 
     /** Las muestras de la fila j, resueltas y compuestas sobre la imagen. Cada fila escribe solo sus píxeles. */
-    private void fila(int j, int w, Rectangle2D[] cajas, Zonas z, EspectralG esp, int B, int[] datos, long[] tot) {
+    private void fila(int j, int origen, Rectangle2D[] cajas, Zonas z, EspectralG esp, int B, int[] datos, long[] tot) {
         final int ng = geos.size();
         final int lo = z.lo(j), hi = z.hi(j);
         if (lo >= hi) return;
@@ -115,7 +117,7 @@ public final class RejillaE {
                 for (int a = 0; a < cnt / 2; a++) { int t = ord[a]; ord[a] = ord[cnt - 1 - a]; ord[cnt - 1 - a] = t; }
                 Ordena.indices(ord, cnt, f.alt);                    // estable: a igual altura, la emitida después queda encima
                 // el papel (lo que hay en la imagen) levantado a espectro
-                int px = s / n, d = datos[j * w + px0 + px];
+                int px = s / n, d = datos[origen + px0 + px];
                 paper[0] = Oklab.lin(((d >> 16) & 255) / 255.0); paper[1] = Oklab.lin(((d >> 8) & 255) / 255.0); paper[2] = Oklab.lin((d & 255) / 255.0);
                 double[] R0 = esp.reflectancia(paper);
                 System.arraycopy(R0, 0, Rg, 0, B);
@@ -138,12 +140,12 @@ public final class RejillaE {
         final double k2 = n * n;
         for (int i = 0; i < ancho; i++) {
             if (acc[i * 4] <= 0) continue;
-            int d = datos[j * w + px0 + i];
+            int d = datos[origen + px0 + i];
             double hit = acc[i * 4];
             double[] sus = { Oklab.lin(((d >> 16) & 255) / 255.0), Oklab.lin(((d >> 8) & 255) / 255.0), Oklab.lin((d & 255) / 255.0) };
             double[] c = new double[3];
             for (int ch = 0; ch < 3; ch++) c[ch] = c01(Oklab.gam(c01((acc[i * 4 + 1 + ch] + (k2 - hit) * sus[ch]) / k2)));
-            datos[j * w + px0 + i] = 0xFF000000 | (int) Math.round(c[0] * 255) << 16 | (int) Math.round(c[1] * 255) << 8 | (int) Math.round(c[2] * 255);
+            datos[origen + px0 + i] = 0xFF000000 | (int) Math.round(c[0] * 255) << 16 | (int) Math.round(c[1] * 255) << 8 | (int) Math.round(c[2] * 255);
         }
         synchronized (tot) { tot[1] += aportes; tot[2] = Math.max(tot[2], maxProf); }
     }
