@@ -30,16 +30,16 @@ import javax.imageio.ImageIO;
 public class MezclaKM {
     static final int FONDO = 0xFFF5F1E8;
 
-    static final EspectralG ESPECTRAL = new EspectralG(1);   // 38 bandas
+    static final EspectralG BANDAS13 = new EspectralG(3), BANDAS38 = new EspectralG(1);
 
     static double[] lin(int rgb) { return new double[] { Oklab.lin(((rgb >> 16) & 255) / 255.0), Oklab.lin(((rgb >> 8) & 255) / 255.0), Oklab.lin((rgb & 255) / 255.0) }; }
     static int srgb(double[] l) { int v = 0; for (int i = 0; i < 3; i++) v = v << 8 | (int) Math.round(255 * Math.max(0, Math.min(1, Oklab.gam(l[i])))); return v; }
 
-    /** t = 0 → a, t = 1 → b; modo 0 sRGB codificado, 1 Oklab, 2 K/S. */
+    /** t = 0 → a, t = 1 → b; modo 0 sRGB codificado, 1 Oklab, 2 K/S de 3 bandas, 3 K/S de 13 bandas, 4 K/S de 38 bandas. */
     static int mezcla(int a, int b, double t, int modo) {
         if (modo == 0) { int v = 0; for (int sh = 16; sh >= 0; sh -= 8) v |= (int) Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t) << sh; return v; }
         double[] la = lin(a), lb = lin(b), o = new double[3];
-        if (modo == 3) return srgb(ESPECTRAL.mezcla(la, lb, 1 - t, t));
+        if (modo >= 3) return srgb((modo == 3 ? BANDAS13 : BANDAS38).mezcla(la, lb, 1 - t, t));
         if (modo == 1) { double[] x = Oklab.desdeSrgb(a), y = Oklab.desdeSrgb(b); Oklab.aLineal(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t, o); return srgb(o); }
         for (int i = 0; i < 3; i++) {
             double ra = Math.max(0.003, Math.min(0.997, la[i])), rb = Math.max(0.003, Math.min(0.997, lb[i]));
@@ -52,20 +52,24 @@ public class MezclaKM {
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : ".");
         dir.mkdirs();
-        String[] par = { "azul / amarillo", "rojo / azul", "rojo / amarillo", "azul / amarillo (primarios RGB puros)" };
-        int[][] pig = { { 0x1A33CC, 0xE6D91A }, { 0xD91A1A, 0x1A33CC }, { 0xD91A1A, 0xE6D91A }, { 0x0000FF, 0xFFFF00 } };
-        String[] modo = { "sRGB", "Oklab", "K/S 3 bandas (RGB)", "K/S espectral 38 bandas" };
+        // de menos a más calidad: primarios RGB y pigmentos de la tabla, y en cada par, de la mezcla más simple a la más completa
+        String[] par = { "Azul / Amarillo (primarios RGB)", "Azul / Amarillo (tabla actual)", "Amarillo / Rojo (primarios RGB)", "Amarillo / Rojo (tabla actual)",
+                         "Rojo / Azul (primarios RGB)", "Rojo / Azul (tabla actual)" };
+        int[][] pig = { { 0x0000FF, 0xFFFF00 }, { Pigmentos.AZUL, Pigmentos.AMARILLO }, { 0xFFFF00, 0xFF0000 }, { Pigmentos.AMARILLO, Pigmentos.ROJO },
+                        { 0xFF0000, 0x0000FF }, { Pigmentos.ROJO, Pigmentos.AZUL } };
+        String[] modo = { "RGB", "Oklab", "K/M 38 bandas", "K/M 13 bandas", "K/M 3 bandas" };
+        int[] orden = { 0, 1, 4, 3, 2 };   // modo de mezcla() de cada fila: de más a menos bandas
         // Parte A: franjas
-        BufferedImage fr = new BufferedImage(720, 4 * 4 * 34 + 4 * 24, BufferedImage.TYPE_INT_RGB);
+        BufferedImage fr = new BufferedImage(720, 6 * (5 * 34 + 24), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = fr.createGraphics();
         g.setColor(new Color(FONDO)); g.fillRect(0, 0, fr.getWidth(), fr.getHeight());
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         int y = 0;
-        for (int p = 0; p < 4; p++) {
+        for (int p = 0; p < 6; p++) {
             g.setColor(Color.DARK_GRAY); g.drawString(par[p], 10, y + 16); y += 24;
-            for (int m = 0; m < 4; m++) {
-                for (int x = 0; x < 520; x++) { g.setColor(new Color(mezcla(pig[p][0], pig[p][1], x / 519.0, m))); g.fillRect(190 + x, y, 1, 28); }
+            for (int m = 0; m < 5; m++) {
+                for (int x = 0; x < 520; x++) { g.setColor(new Color(mezcla(pig[p][0], pig[p][1], x / 519.0, orden[m]))); g.fillRect(190 + x, y, 1, 28); }
                 g.setColor(Color.DARK_GRAY); g.drawString(modo[m], 10, y + 19);
                 y += 34;
             }
@@ -82,11 +86,11 @@ public class MezclaKM {
                 double yy = 110 + p * 140;
                 Gota gota = Gota.lineal(new Point2D.Double(120, yy), 50, new Point2D.Double(600, yy), 50, Perfil.recto());
                 if (k < 2) {
-                    double[] a = Oklab.desdeSrgb(pig[p][0]), b = Oklab.desdeSrgb(pig[p][1]);
+                    double[] a = Oklab.desdeSrgb(pig[2 * p + 1][0]), b = Oklab.desdeSrgb(pig[2 * p + 1][1]);
                     Pigmento.Degradado fa = x -> new Pigmento(a[0], a[1], a[2], 0.9), fb = x -> new Pigmento(b[0], b[1], b[2], 0.9);
                     rj.aporta(Pigmento.gota(gota, k == 0 ? Pigmento.Mezcla.OKLAB : Pigmento.Mezcla.KM, fa, fa, fb, fb, p));
                 } else {
-                    double[] ra = Pigmentos.espectro(pig[p][0]), rb = Pigmentos.espectro(pig[p][1]);
+                    double[] ra = Pigmentos.espectro(pig[2 * p + 1][0]), rb = Pigmentos.espectro(pig[2 * p + 1][1]);
                     AporteE.Degradado fa = x -> new AporteE.ColorE(ra, 1, 1, 3), fb = x -> new AporteE.ColorE(rb, 1, 1, 3);
                     re.aporta(AporteE.gota(gota, fa, fa, fb, fb, p, Opciones.POR_DEFECTO));
                 }
