@@ -43,4 +43,9 @@ las cuatro placas por separado. Una tinta al 100 % queda maciza y no se trama.
 
 ![trama](trama.png)
 
+Lo anterior apila las tintas con src-over, que promedia: una gota sin cian le quita cian a la de debajo. Con
+`Modelo.Cmyk.acumulativa()` las tintas se acumulan, `1 − (1 − abajo)(1 − arriba)`:
+
+![trama acumulativa](trama_acumula.png)
+
     java -cp $O PruebaTrama .
