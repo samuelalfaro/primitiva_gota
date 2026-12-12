@@ -38,7 +38,8 @@ Sigue sin perfil ICC, trama ni ganancia de punto.
 ## Trama (`PruebaTrama`)
 
 Puntos de radio variable por placa, con los ángulos clásicos (C 15°, M 75°, Y 0°, K 45°). La trama va grabada en la
-placa, así que se mueve y gira con ella. Una tinta al 100 % queda maciza y no se trama.
+placa, así que se mueve y gira con ella. La lámina usa las tres gotas de color semitransparentes y muestra debajo
+las cuatro placas por separado. Una tinta al 100 % queda maciza y no se trama.
 
 ![trama](trama.png)
 
