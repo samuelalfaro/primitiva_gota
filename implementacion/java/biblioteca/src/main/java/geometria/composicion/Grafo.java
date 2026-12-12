@@ -16,6 +16,7 @@ import forma.Perfil;
 import forma.Gota;
 import geometria.Geometria;
 import geometria.Aporte;
+import coordenadas.Punto;
 import java.awt.Shape;
 import java.awt.geom.Area;
 import java.awt.geom.Point2D;
@@ -71,6 +72,10 @@ import java.util.function.DoubleUnaryOperator;
  * </ul>
  */
 public final class Grafo implements Geometria {
+
+    /** Resultado geométrico de consultar el píxel ganador, sin incluir su color; inicio y fin siguen el sentido de la gota. */
+    public record Impacto(Gota gota, Arista arista, Nodo inicio, Nodo fin, Punto punto,
+                         double cobertura, double altura, Opciones opciones) {}
 
     // ---------- Modelo ----------
 
@@ -385,16 +390,43 @@ public final class Grafo implements Geometria {
     }
 
     /**
+     * Consulta qué cinta representa este punto, con su cobertura y coordenadas locales.
+     * No evalúa el relleno; el color puede resolverlo un {@code PintableGrafo} externo.
+     * {@code arista} es null para el Grafo mínimo formado por un solo nodo.
+     */
+    public Impacto impacto(double x, double y, Opciones op) {
+        return impacto(x, y, op, reparto);
+    }
+
+    /** Igual que {@link #impacto(double, double, Opciones)}, eligiendo cómo se reparten las coordenadas longitudinales. */
+    public Impacto impacto(double x, double y, Opciones op, Reparto reparto) {
+        construye();
+        Objects.requireNonNull(reparto, "reparto");
+        return impacto(x, y, opciones(op, reparto));
+    }
+
+    private Impacto impacto(double x, double y, Opciones[] ops) {
+        double[] ev = evalua(x, y, ops[0], ops);
+        if (ev[1] < 0) return null;
+        int k = (int) ev[1];
+        Arista arista = aristas.isEmpty() ? null : aristas.get(k);
+        Nodo inicio = arista == null ? nodos.get(0) : invertida[k] ? arista.b : arista.a;
+        Nodo fin = arista == null ? nodos.get(0) : invertida[k] ? arista.a : arista.b;
+        return new Impacto(gotas.get(k), arista, inicio, fin,
+                Coordenadas.punto(gotas.get(k), x, y, ops[k]), ev[0], altura, ops[k]);
+    }
+
+    /**
      * Un aporte por píxel: la gota que manda, con el color lateral de los nodos y la cobertura de la unión. Es lo que pinta
      * {@code Plotter.plot(grafo, op)}, con la {@link #textura(Texturas.Textura) textura} si la hay.
      */
     @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
         construye();
         final Prep pr = preps.computeIfAbsent(op, o -> prepara(rellenosPintado(), o));
-        double[] ev = evalua(x, y, op, pr.ops());
-        if (ev[1] < 0) return;
-        final int k = (int) ev[1];
-        out.accept(Aporte.de(modelo, pr.rel().get(k).argb(Coordenadas.punto(gotas.get(k), x, y, pr.ops()[k])), ev[0], altura));
+        Impacto impacto = impacto(x, y, pr.ops());
+        if (impacto == null) return;
+        final int k = impacto.arista() == null ? 0 : impacto.arista().id;
+        out.accept(Aporte.de(modelo, pr.rel().get(k).argb(impacto.punto()), impacto.cobertura(), impacto.altura()));
     }
 
     /** Opciones de cada gota y relleno de cada gota ligado a ellas, para unas opciones de pintado. */
@@ -402,13 +434,23 @@ public final class Grafo implements Geometria {
 
     private Prep prepara(List<Relleno> rellenos, Opciones op) {
         final List<Relleno> rel = new ArrayList<>();
-        final Opciones[] ops = new Opciones[gotas.size()];
+        final Opciones[] ops = opciones(op);
         for (int i = 0; i < gotas.size(); i++) {
-            Cortes k = cortesDe(i, op);
-            ops[i] = reparto == Reparto.GLOBAL ? op.conTira(Tira.fija(k.c1(), k.c3())) : op;    // GLOBAL: v corre por toda la composición
             rel.add(rellenos.get(i).para(gotas.get(i), ops[i]));
         }
         return new Prep(ops, rel);
+    }
+
+    private Opciones[] opciones(Opciones op) { return opciones(op, reparto); }
+
+    private Opciones[] opciones(Opciones op, Reparto reparto) {
+        Objects.requireNonNull(op, "opciones");
+        final Opciones[] ops = new Opciones[gotas.size()];
+        for (int i = 0; i < gotas.size(); i++) {
+            Cortes k = cortesDe(i, op, reparto);
+            ops[i] = reparto == Reparto.GLOBAL ? op.conTira(Tira.fija(k.c1(), k.c3())) : op;
+        }
+        return ops;
     }
 
     /** Pertenencia exacta a la unión dura (el suavizado solo afecta al pintado y a la sdf). */
@@ -704,11 +746,15 @@ public final class Grafo implements Geometria {
      */
     public Cortes cortes(Arista e, Opciones op) {
         construye();
-        return cortesDe(e.id, op);
+        return cortesDe(e.id, op, reparto);
     }
 
     /** Cortes de v con que se pinta la gota i: los globales o, con {@link Reparto#POR_GOTA}, los de la tira de las opciones aplicada a esa gota. */
     private Cortes cortesDe(int i, Opciones op) {
+        return cortesDe(i, op, reparto);
+    }
+
+    private Cortes cortesDe(int i, Opciones op, Reparto reparto) {
         return reparto == Reparto.GLOBAL && !aristas.isEmpty() ? cortesGlobales(i, op) : op.tira().cortes(gotas.get(i));
     }
 
