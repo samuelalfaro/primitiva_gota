@@ -10,8 +10,27 @@ public final class Estampa {
         public static final Ajuste NINGUNO = new Ajuste(0, 0, 0);
     }
 
+    /** Trama de puntos: paso en píxeles y ángulo en grados. */
+    public record Trama(double paso, double angulo) {
+        /** Los ángulos clásicos de C, M, Y, K. */
+        public static Trama[] clasica(double paso) {
+            return new Trama[] { new Trama(paso, 15), new Trama(paso, 75), new Trama(paso, 0), new Trama(paso, 45) };
+        }
+
+        /** ¿Hay tinta en (x, y) para una cantidad v? El área del punto es v; pasado el 50 % lo que se dibuja es el hueco. */
+        boolean entinta(double x, double y, double v) {
+            double g = Math.toRadians(angulo), a = (x * Math.cos(g) + y * Math.sin(g)) / paso, b = (y * Math.cos(g) - x * Math.sin(g)) / paso;
+            a -= Math.floor(a); b -= Math.floor(b);
+            if (v <= 0.5) return Math.PI * ((a - 0.5) * (a - 0.5) + (b - 0.5) * (b - 0.5)) < v;
+            a = Math.min(a, 1 - a); b = Math.min(b, 1 - b);
+            return Math.PI * (a * a + b * b) >= 1 - v;
+        }
+    }
+
+    public static void cmyk(float[][] placas, int n, BufferedImage dst, Ajuste... ajustes) { cmyk(placas, n, dst, null, ajustes); }
+
     /** Las tintas son transparentes: multiplican el color del papel. Se promedian las n×n muestras en lineal. */
-    public static void cmyk(float[][] placas, int n, BufferedImage dst, Ajuste... ajustes) {
+    public static void cmyk(float[][] placas, int n, BufferedImage dst, Trama[] tramas, Ajuste... ajustes) {
         final int w = dst.getWidth(), h = dst.getHeight(), W = w * n, H = h * n;
         final int[] datos = ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
         IntStream.range(0, h).parallel().forEach(j -> {
@@ -27,6 +46,8 @@ public final class Estampa {
                         int u = (int) Math.floor(px * Math.cos(g) - py * Math.sin(g) + W / 2.0);
                         int v = (int) Math.floor(px * Math.sin(g) + py * Math.cos(g) + H / 2.0);
                         tinta[k] = u < 0 || v < 0 || u >= W || v >= H ? 0 : placas[k][v * W + u];
+                        // la trama va grabada en la placa: se mueve y gira con ella
+                        if (tramas != null) tinta[k] = tramas[k].entinta((u + 0.5) / n, (v + 0.5) / n, tinta[k]) ? 1 : 0;
                     }
                     for (int ch = 0; ch < 3; ch++)
                         rgb[ch] += Oklab.lin(((papel >> (16 - 8 * ch)) & 255) / 255.0 * (1 - tinta[ch]) * (1 - tinta[3]));
