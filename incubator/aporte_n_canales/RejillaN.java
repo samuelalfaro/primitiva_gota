@@ -37,10 +37,18 @@ public final class RejillaN {
         final int w = dst.getWidth(), h = dst.getHeight();
         final int[] datos = ((DataBufferInt) dst.getRaster().getDataBuffer()).getData();
         final Zonas z = new Zonas(cajas.toArray(Rectangle2D[]::new), w, h, n, 2);
-        IntStream.range(z.yMin(), z.yMax()).parallel().forEach(j -> fila(j, j * w, z, datos));
+        IntStream.range(z.yMin(), z.yMax()).parallel().forEach(j -> fila(j, j * w, z, datos, w, null));
     }
 
-    private void fila(int j, int origen, Zonas z, int[] datos) {
+    /** Primer paso de imprenta: un plano por canal, a resolución de muestra (w·n × h·n), entintado sin papel. */
+    public float[][] entinta(int w, int h) {
+        final float[][] placas = new float[tinta.get().canales()][w * n * h * n];
+        final Zonas z = new Zonas(cajas.toArray(Rectangle2D[]::new), w, h, n, 2);
+        IntStream.range(z.yMin(), z.yMax()).parallel().forEach(j -> fila(j, 0, z, null, w, placas));
+        return placas;
+    }
+
+    private void fila(int j, int origen, Zonas z, int[] datos, int w, float[][] placas) {
         final int lo = z.lo(j), hi = z.hi(j);
         if (lo >= hi) return;
         final int px0 = lo / n, px1 = (hi + n - 1) / n, base = px0 * n, ancho = px1 - px0;
@@ -68,11 +76,12 @@ public final class RejillaN {
                 for (int e = f.cabeza[s]; e >= 0; e = f.sig[e]) { if (cnt == ord.length) ord = Arrays.copyOf(ord, cnt * 2); ord[cnt++] = e; }
                 for (int a = 0; a < cnt / 2; a++) { int x = ord[a]; ord[a] = ord[cnt - 1 - a]; ord[cnt - 1 - a] = x; }
                 Ordena.indices(ord, cnt, f.alt);
-                t.inicia(datos[origen + px0 + s / n], muestra);
+                t.inicia(placas != null ? 0xFFFFFFFF : datos[origen + px0 + s / n], muestra);
                 for (int a = 0; a < cnt; a++) { int e = ord[a]; t.apila(muestra, f.c, e * N, f.q[e], f.cb[e]); }
-                t.acumula(muestra, pixel, s / n * Modelo.PIXEL);
+                if (placas == null) t.acumula(muestra, pixel, s / n * Modelo.PIXEL);
+                else for (int i = 0; i < N; i++) placas[i][(j * n + sub) * w * n + base + s] = (float) muestra[i];
             }
         }
-        for (int i = 0; i < ancho; i++) datos[origen + px0 + i] = t.resuelve(pixel, i * Modelo.PIXEL, n * n, datos[origen + px0 + i]);
+        if (placas == null) for (int i = 0; i < ancho; i++) datos[origen + px0 + i] = t.resuelve(pixel, i * Modelo.PIXEL, n * n, datos[origen + px0 + i]);
     }
 }

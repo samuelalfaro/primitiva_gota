@@ -80,6 +80,10 @@ public interface Modelo {
 
     /** CMYK ingenuo (sin perfil ICC): canales = cobertura de cada tinta; una capa tapa a la anterior (src-over). */
     class Cmyk extends SobrePapel {
+        private final boolean sobreimprime;
+        public Cmyk() { this(false); }
+        /** Con {@code sobreimprime}, una capa de solo K no borra el CMY que tiene debajo (no lo «cala»). */
+        public Cmyk(boolean sobreimprime) { this.sobreimprime = sobreimprime; }
         public int canales() { return 4; }
         public void inicia(int papel, double[] m) {
             double r = ((papel >> 16) & 255) / 255.0, g = ((papel >> 8) & 255) / 255.0, b = (papel & 255) / 255.0;
@@ -87,7 +91,8 @@ public interface Modelo {
         }
         public void apila(double[] m, float[] c, int o, double q, double cob) {
             double sa = q * cob;
-            for (int i = 0; i < 4; i++) m[i] += (c[o + i] - m[i]) * sa;
+            boolean soloK = sobreimprime && c[o] == 0 && c[o + 1] == 0 && c[o + 2] == 0;
+            for (int i = soloK ? 3 : 0; i < 4; i++) m[i] += (c[o + i] - m[i]) * sa;
         }
         void lineal(double[] m, double[] rgb) { for (int i = 0; i < 3; i++) rgb[i] = Oklab.lin(c01((1 - m[i]) * (1 - m[3]))); }
     }

@@ -23,3 +23,14 @@ Ejecutar desde esta carpeta:
     J=../../implementacion/java; O=$(mktemp -d)
     javac -d $O $(find $J/biblioteca/src/main/java $J/espectral/src/main/java -name '*.java') *.java
     java -cp $O PruebaN .
+
+## Placas desajustadas (`PruebaPlacas`)
+
+`RejillaN.entinta` deja un plano por canal y `Estampa.cmyk` los estampa sobre el papel, cada placa con su `Ajuste(dx, dy, giro)`.
+El contorno en solo K se mantiene nítido; en negro compuesto (CMY) se deshace en flecos de color. Calar el negro deja filetes
+claros que la sobreimpresión evita. Sin desajuste y sobre blanco coincide con la rejilla directa salvo 2 píxeles (1 nivel).
+Sigue sin perfil ICC, trama ni ganancia de punto.
+
+![placas](placas.png)
+
+    java -cp $O PruebaPlacas .
