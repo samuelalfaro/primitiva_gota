@@ -10,11 +10,11 @@ import java.util.stream.IntStream;
 /** Una sola rejilla para cualquier N. Cobertura ESTRECHADA; los canales van en un array plano con paso N. */
 public final class RejillaN {
     private final int n;
-    private final Supplier<Tinta> tinta;
+    private final Supplier<Modelo> tinta;
     private final List<AporteN.Geo> geos = new ArrayList<>();
     private final List<Rectangle2D> cajas = new ArrayList<>();
 
-    public RejillaN(int n, Supplier<Tinta> tinta) { this.n = n; this.tinta = tinta; }
+    public RejillaN(int n, Supplier<Modelo> tinta) { this.n = n; this.tinta = tinta; }
 
     public RejillaN aporta(Rectangle2D caja, AporteN.Geo g) { cajas.add(caja); geos.add(g); return this; }
 
@@ -44,9 +44,9 @@ public final class RejillaN {
         final int lo = z.lo(j), hi = z.hi(j);
         if (lo >= hi) return;
         final int px0 = lo / n, px1 = (hi + n - 1) / n, base = px0 * n, ancho = px1 - px0;
-        final Tinta t = tinta.get();
+        final Modelo t = tinta.get();
         final int N = t.canales();
-        final double[] pixel = new double[ancho * Tinta.PIXEL], muestra = new double[Math.max(N, 4)];
+        final double[] pixel = new double[ancho * Modelo.PIXEL], muestra = new double[Math.max(N, 4)];
         for (int sub = 0; sub < n; sub++) {
             final double ys = j + (sub + 0.5) / n;
             final Fila f = new Fila(ancho * n, N);
@@ -70,9 +70,9 @@ public final class RejillaN {
                 Ordena.indices(ord, cnt, f.alt);
                 t.inicia(datos[origen + px0 + s / n], muestra);
                 for (int a = 0; a < cnt; a++) { int e = ord[a]; t.apila(muestra, f.c, e * N, f.q[e], f.cb[e]); }
-                t.acumula(muestra, pixel, s / n * Tinta.PIXEL);
+                t.acumula(muestra, pixel, s / n * Modelo.PIXEL);
             }
         }
-        for (int i = 0; i < ancho; i++) datos[origen + px0 + i] = t.resuelve(pixel, i * Tinta.PIXEL, n * n, datos[origen + px0 + i]);
+        for (int i = 0; i < ancho; i++) datos[origen + px0 + i] = t.resuelve(pixel, i * Modelo.PIXEL, n * n, datos[origen + px0 + i]);
     }
 }
