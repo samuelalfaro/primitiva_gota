@@ -1,0 +1,21 @@
+# Aporte de N canales (prueba aparte, no toca la API)
+
+`AporteN(float[] c, float cantidad, cobertura, altura)` y una sola `RejillaN`; lo específico de cada modelo está en `Tinta`
+(cuántos canales, cómo se inicia sobre el papel, cómo se apila una capa y cómo se resuelve el píxel).
+
+| Modelo | N | cantidad | Frente a lo actual |
+|---|---|---|---|
+| sRGB | 3 | opacidad | idéntico a `RejillaF` (0 píxeles distintos) |
+| KM espectral | 13 | s · espesor | idéntico a `RejillaE` (0 píxeles distintos) |
+| CMYK | 4 | opacidad | nuevo: ingenuo, sin perfil ICC, src-over |
+| Duotono | 2 | opacidad | nuevo: las tintas filtran, no tapan |
+
+![comparación](aporte_n.png)
+
+Límites: la igualdad está comprobada en una escena de tres gotas; no se ha medido tiempo ni memoria.
+
+Ejecutar desde esta carpeta:
+
+    J=../../implementacion/java; O=$(mktemp -d)
+    javac -d $O $(find $J/biblioteca/src/main/java $J/espectral/src/main/java -name '*.java') *.java
+    java -cp $O PruebaN .
