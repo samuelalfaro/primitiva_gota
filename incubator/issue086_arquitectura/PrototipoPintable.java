@@ -110,8 +110,8 @@ public final class PrototipoPintable {
     /**
      * Apariencia externa del Grafo: el Grafo decide la cinta, las coordenadas y la topología (ramas y sectores, solo lectura);
      * aquí viven rellenos, color de nodos, funciones radiales, color de eje y textura. Reproduce el color lateral de
-     * {@link Grafo.Nodo} (color, centro, lados, sectores, radio, radios) y {@link Grafo.Arista#espina}. Los rellenos se preparan una
-     * sola vez por (arista, opciones).
+     * {@link Grafo.Nodo} (color, centro, lados, sectores, radio, radios y ajustes heredados) y {@link Grafo.Arista#espina}.
+     * Los rellenos se preparan una sola vez por (arista, opciones).
      */
     public static final class PintableGrafo implements Pintable {
         private final Grafo grafo;
@@ -140,6 +140,7 @@ public final class PrototipoPintable {
             private int[] sectores;
             private Degradado fNormal, fContra;
             private Texturas.Textura textura;
+            private double ajusteLateral = 0.5, ajusteArco = 0.5;
 
             /** Color único: centro y todos los sectores. */
             public EstiloNodo color(int argb) { centro = argb; sectores = null; contra = normal = null; return cambia(); }
@@ -155,6 +156,22 @@ public final class PrototipoPintable {
             public EstiloNodo radios(Degradado normal, Degradado contra) {
                 fNormal = Objects.requireNonNull(normal, "normal");
                 fContra = Objects.requireNonNull(contra, "contra");
+                return cambia();
+            }
+            /** Ajuste heredado del paso centro-lado; 0.5 es lineal. */
+            @Deprecated
+            public EstiloNodo ajusteLateral(double ajuste) {
+                if (!(ajuste >= 0 && ajuste <= 1))
+                    throw new IllegalArgumentException("ajusteLateral debe estar en [0, 1]");
+                ajusteLateral = ajuste;
+                return cambia();
+            }
+            /** Ajuste heredado de la mezcla normal-contra en las tapas; 0.5 es lineal. */
+            @Deprecated
+            public EstiloNodo ajusteArco(double ajuste) {
+                if (!(ajuste >= 0 && ajuste <= 1))
+                    throw new IllegalArgumentException("ajusteArco debe estar en [0, 1]");
+                ajusteArco = ajuste;
                 return cambia();
             }
             /** Textura de la tapa de este nodo si es un extremo abierto. */
@@ -329,8 +346,8 @@ public final class PrototipoPintable {
                 if (r.arista() == e && r.inicio() == inicio) {
                     int sc0 = r.sectorContra(), sc1 = r.sectorNormal();
                     return invertida
-                            ? new Lado(new Colores.Lateral(col[sc1], centro, col[sc0]), fun[sc0], fun[sc1])
-                            : new Lado(new Colores.Lateral(col[sc0], centro, col[sc1]), fun[sc1], fun[sc0]);
+                            ? new Lado(new Colores.Lateral(col[sc1], centro, col[sc0], s.ajusteLateral, s.ajusteArco), fun[sc0], fun[sc1])
+                            : new Lado(new Colores.Lateral(col[sc0], centro, col[sc1], s.ajusteLateral, s.ajusteArco), fun[sc1], fun[sc0]);
                 }
             }
             return new Lado(Colores.Lateral.uniforme(centro), s.fNormal, s.fContra);

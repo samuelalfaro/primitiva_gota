@@ -125,6 +125,8 @@ public final class PruebaPrototipoPintable {
         void sectores(Grafo.Nodo n, int... c);
         void radio(Grafo.Nodo n, Degradado f);
         void radios(Grafo.Nodo n, Degradado normal, Degradado contra);
+        void ajusteLateral(Grafo.Nodo n, double ajuste);
+        void ajusteArco(Grafo.Nodo n, double ajuste);
         void espina(Grafo.Arista e, Degradado f);
         void mezcla(Mezcla m);
     }
@@ -137,6 +139,8 @@ public final class PruebaPrototipoPintable {
             public void sectores(Grafo.Nodo n, int... c) { n.sectores(c); }
             public void radio(Grafo.Nodo n, Degradado f) { n.radio(f); }
             public void radios(Grafo.Nodo n, Degradado normal, Degradado contra) { n.radios(normal, contra); }
+            public void ajusteLateral(Grafo.Nodo n, double ajuste) { n.ajusteLateral(ajuste); }
+            public void ajusteArco(Grafo.Nodo n, double ajuste) { n.ajusteArco(ajuste); }
             public void espina(Grafo.Arista e, Degradado f) { e.espina(f); }
             public void mezcla(Mezcla m) { g.mezcla(m); }
         };
@@ -150,6 +154,8 @@ public final class PruebaPrototipoPintable {
             public void sectores(Grafo.Nodo n, int... c) { p.nodo(n).sectores(c); }
             public void radio(Grafo.Nodo n, Degradado f) { p.nodo(n).radio(f); }
             public void radios(Grafo.Nodo n, Degradado normal, Degradado contra) { p.nodo(n).radios(normal, contra); }
+            public void ajusteLateral(Grafo.Nodo n, double ajuste) { p.nodo(n).ajusteLateral(ajuste); }
+            public void ajusteArco(Grafo.Nodo n, double ajuste) { p.nodo(n).ajusteArco(ajuste); }
             public void espina(Grafo.Arista e, Degradado f) { p.espina(e, f); }
             public void mezcla(Mezcla m) { p.mezcla(m); }
         };
@@ -178,6 +184,14 @@ public final class PruebaPrototipoPintable {
             Grafo.Arista ab = g.arista(a, m); g.arista(m, b);
             e.color(a, rojo); e.radios(m, f2, g1); e.centro(m, rojo); e.color(b, azul);
             e.espina(ab, Degradado.entre(rojo, rojo, Mezcla.RGB));
+        });
+        casos.put("ajustes heredados del lateral y del arco", (g, e) -> {
+            Grafo.Nodo a = g.nodo(10, 40, 6), m = g.nodo(50, 70, 9), b = g.nodo(90, 40, 6);
+            g.arista(a, m); g.arista(m, b);
+            e.color(a, rojo);
+            e.lados(m, verde, oro);
+            e.ajusteLateral(m, 0.2); e.ajusteArco(m, 0.8);
+            e.color(b, azul);
         });
         casos.put("radio(f) en todos los nodos con otra mezcla", (g, e) -> {
             e.mezcla(Mezcla.RGB);
