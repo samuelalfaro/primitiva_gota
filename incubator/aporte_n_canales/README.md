@@ -1,6 +1,6 @@
 # Aporte de N canales (prueba aparte, no toca la API)
 
-`AporteN(float[] c, float cantidad, cobertura, altura)` y una sola `RejillaN`; lo específico de cada modelo está en `Tinta`
+`AporteN(float[] c, float cantidad, cobertura, altura)` y una sola `RejillaN`; lo específico de cada modelo está en `Modelo`
 (cuántos canales, cómo se inicia sobre el papel, cómo se apila una capa y cómo se resuelve el píxel).
 
 | Modelo | N | cantidad | Frente a lo actual |
@@ -9,10 +9,14 @@
 | KM espectral | 13 | s · espesor | idéntico a `RejillaE` (0 píxeles distintos) |
 | CMYK | 4 | opacidad | nuevo: ingenuo, sin perfil ICC, src-over |
 | Duotono | 2 | opacidad | nuevo: las tintas filtran, no tapan |
+| Luz | 3 | opacidad | nuevo: suma; con oclusión, además tapa |
+
+La escena lleva encima una gota desplazada que solo pinta su borde (escalón de transparente a opaco). La luz que solo
+suma no puede dibujarlo: sumar negro es sumar cero. El duotono no tiene tinta negra y lo imita sobrecargando las dos.
 
 ![comparación](aporte_n.png)
 
-Límites: la igualdad está comprobada en una escena de tres gotas; no se ha medido tiempo ni memoria.
+Límites: la igualdad está comprobada en una escena de cuatro gotas; no se ha medido tiempo ni memoria.
 
 Ejecutar desde esta carpeta:
 
