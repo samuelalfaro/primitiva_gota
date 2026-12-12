@@ -251,6 +251,9 @@ public final class Grafo implements Geometria {
     private double altura = 0;
     /** Lo que el pintado calcula por opciones (opciones por gota y rellenos ligados a ellas); se descarta al modificar. */
     private final ConcurrentMap<Opciones, Prep> preps = new ConcurrentHashMap<>();
+    /** Opciones por gota para unas opciones y un reparto (las consultas de {@link #impacto} las piden por píxel); se descarta al modificar. */
+    private record ClaveOps(Opciones op, Reparto reparto) {}
+    private final ConcurrentMap<ClaveOps, Opciones[]> opsPorClave = new ConcurrentHashMap<>();
 
     // ---------- Construcción ----------
 
@@ -343,10 +346,35 @@ public final class Grafo implements Geometria {
         return g;
     }
 
+    /**
+     * Una rama de un nodo: la arista que llega y por qué extremo ({@code inicio}: sale de {@link Arista#a()}). Los sectores son los
+     * del color lateral: el de su lado contra y el de su lado normal, respecto al avance de la rama desde el nodo (ver
+     * {@link Nodo#sectores(int...)}). Con una sola rama, los dos son 0.
+     */
+    public record Rama(Arista arista, boolean inicio, int sectorContra, int sectorNormal) {}
+
+    /** Las ramas del nodo en orden de ángulo de salida creciente (el orden de {@link Nodo#sectores(int...)}). Solo lectura. */
+    public List<Rama> ramas(Nodo n) {
+        Objects.requireNonNull(n, "nodo");
+        List<Brazo> br = brazos(n);
+        List<Rama> rs = new ArrayList<>(br.size());
+        for (int k = 0; k < br.size(); k++) {
+            int[] sc = sectoresDe(br, k);
+            rs.add(new Rama(br.get(k).e(), br.get(k).inicio(), sc[0], sc[1]));
+        }
+        return List.copyOf(rs);
+    }
+
+    /** {@code true} si la gota de la arista va de {@link Arista#b()} a {@link Arista#a()} (el recorrido la alcanza por su extremo b). */
+    public boolean invertida(Arista e) {
+        construye();
+        return invertida[e.id];
+    }
+
     public List<Nodo> nodos() { return Collections.unmodifiableList(nodos); }
     public List<Arista> aristas() { return Collections.unmodifiableList(aristas); }
 
-    private void invalida() { construido = false; gotas = null; rellenos = null; bounds = null; invertida = null; preps.clear(); }
+    private void invalida() { construido = false; gotas = null; rellenos = null; bounds = null; invertida = null; preps.clear(); opsPorClave.clear(); }
 
     // ---------- Consulta ----------
 
@@ -445,12 +473,14 @@ public final class Grafo implements Geometria {
 
     private Opciones[] opciones(Opciones op, Reparto reparto) {
         Objects.requireNonNull(op, "opciones");
-        final Opciones[] ops = new Opciones[gotas.size()];
-        for (int i = 0; i < gotas.size(); i++) {
-            Cortes k = cortesDe(i, op, reparto);
-            ops[i] = reparto == Reparto.GLOBAL ? op.conTira(Tira.fija(k.c1(), k.c3())) : op;
-        }
-        return ops;
+        return opsPorClave.computeIfAbsent(new ClaveOps(op, reparto), c -> {
+            final Opciones[] ops = new Opciones[gotas.size()];
+            for (int i = 0; i < gotas.size(); i++) {
+                Cortes k = cortesDe(i, op, reparto);
+                ops[i] = reparto == Reparto.GLOBAL ? op.conTira(Tira.fija(k.c1(), k.c3())) : op;
+            }
+            return ops;
+        });
     }
 
     /** Pertenencia exacta a la unión dura (el suavizado solo afecta al pintado y a la sdf). */

@@ -44,6 +44,7 @@ public final class PruebaPrototipoPintable {
 
         pruebaGrafo();
         pruebaRadiales();
+        pruebaSectores();
         pruebaTexturaPorNodo();
         System.out.printf("envoltura/capacidad: %d aporte(s) equivalentes; color SRGB=%s, LINEAL=%s%n",
                 a.size(), a.get(0), lineal.get(0));
@@ -70,21 +71,6 @@ public final class PruebaPrototipoPintable {
                         + ": " + actual + " != " + externo);
         }
         comparaPlotter(grafo, separado);
-
-        var normal = Degradado.entre(0xFF202020, 0xFFFF2222, Mezcla.RGB);
-        var contra = Degradado.entre(0xFF202020, 0xFF2222FF, Mezcla.RGB);
-        Grafo asimetrico = new Grafo();
-        Grafo.Nodo asimetricoA = asimetrico.nodo(10, 70, 8).centro(0xFF202020);
-        Grafo.Nodo asimetricoB = asimetrico.nodo(42, 70, 8).centro(0xFF202020);
-        asimetrico.arista(asimetricoA, asimetricoB);
-        var radialAsimetrico = new PrototipoPintable.PintableGrafo(asimetrico);
-        radialAsimetrico.nodo(asimetricoA).radios(normal, contra);
-        radialAsimetrico.nodo(asimetricoB).radios(normal, contra);
-        List<PrototipoPintable.Muestra> ladoNormal = new ArrayList<>(), ladoContra = new ArrayList<>();
-        radialAsimetrico.aporta(10, 66, Opciones.POR_DEFECTO, ladoNormal::add);
-        radialAsimetrico.aporta(10, 74, Opciones.POR_DEFECTO, ladoContra::add);
-        if (ladoNormal.isEmpty() || ladoContra.isEmpty() || ladoNormal.get(0).argb() == ladoContra.get(0).argb())
-            throw new AssertionError("Las funciones radiales normal y contra deben poder diferir");
 
         Texturas.Textura textura = (u, v) -> (u < 0.5 ? 0xFF33AA55 : 0xFFEEBB22);
         grafo.textura(textura);
@@ -126,6 +112,108 @@ public final class PruebaPrototipoPintable {
             }
         }
         comparaPlotter(grafo, separado);
+    }
+
+
+    // ---------- Equivalencia del color lateral por nodos y sectores ----------
+
+    /** La misma configuración de color aplicada a un {@link Grafo} (su API) o a un {@code PintableGrafo} (el estilo externo). */
+    private interface Estilo {
+        void color(Grafo.Nodo n, int c);
+        void centro(Grafo.Nodo n, int c);
+        void lados(Grafo.Nodo n, int contra, int normal);
+        void sectores(Grafo.Nodo n, int... c);
+        void radio(Grafo.Nodo n, Degradado f);
+        void radios(Grafo.Nodo n, Degradado normal, Degradado contra);
+        void espina(Grafo.Arista e, Degradado f);
+        void mezcla(Mezcla m);
+    }
+
+    private static Estilo enGrafo(Grafo g) {
+        return new Estilo() {
+            public void color(Grafo.Nodo n, int c) { n.color(c); }
+            public void centro(Grafo.Nodo n, int c) { n.centro(c); }
+            public void lados(Grafo.Nodo n, int contra, int normal) { n.lados(contra, normal); }
+            public void sectores(Grafo.Nodo n, int... c) { n.sectores(c); }
+            public void radio(Grafo.Nodo n, Degradado f) { n.radio(f); }
+            public void radios(Grafo.Nodo n, Degradado normal, Degradado contra) { n.radios(normal, contra); }
+            public void espina(Grafo.Arista e, Degradado f) { e.espina(f); }
+            public void mezcla(Mezcla m) { g.mezcla(m); }
+        };
+    }
+
+    private static Estilo enPintable(PrototipoPintable.PintableGrafo p) {
+        return new Estilo() {
+            public void color(Grafo.Nodo n, int c) { p.nodo(n).color(c); }
+            public void centro(Grafo.Nodo n, int c) { p.nodo(n).centro(c); }
+            public void lados(Grafo.Nodo n, int contra, int normal) { p.nodo(n).lados(contra, normal); }
+            public void sectores(Grafo.Nodo n, int... c) { p.nodo(n).sectores(c); }
+            public void radio(Grafo.Nodo n, Degradado f) { p.nodo(n).radio(f); }
+            public void radios(Grafo.Nodo n, Degradado normal, Degradado contra) { p.nodo(n).radios(normal, contra); }
+            public void espina(Grafo.Arista e, Degradado f) { p.espina(e, f); }
+            public void mezcla(Mezcla m) { p.mezcla(m); }
+        };
+    }
+
+    /** Una configuración: dibuja la geometría en el Grafo y colorea con el estilo dado (se llama dos veces, una por cada lado). */
+    private interface Config { void aplica(Grafo g, Estilo e); }
+
+    private static void pruebaSectores() {
+        int rojo = 0xFFCC3322, azul = 0xFF2255CC, verde = 0xFF33AA55, oro = 0xFFEEBB22, gris = 0xFF404040;
+        Degradado f1 = Degradado.entre(rojo, 0xFFFFDD44, Mezcla.RGB), f2 = Degradado.entre(rojo, 0xFF22DDFF, Mezcla.RGB);
+        Degradado g1 = Degradado.entre(rojo, 0xFF44DD88, Mezcla.RGB), g2 = Degradado.entre(azul, 0xFF44DD88, Mezcla.RGB);
+        java.util.LinkedHashMap<String, Config> casos = new java.util.LinkedHashMap<>();
+        casos.put("cadena de 3 nodos con lados en el del medio", (g, e) -> {
+            Grafo.Nodo a = g.nodo(10, 40, 6), m = g.nodo(50, 70, 9), b = g.nodo(90, 40, 6);
+            g.arista(a, m); g.arista(m, b);
+            e.color(a, rojo); e.lados(m, verde, oro); e.color(b, azul);
+        });
+        casos.put("nodo en Y con sectores", (g, e) -> {
+            Grafo.Nodo c = g.nodo(50, 50, 8), a = g.nodo(10, 20, 5), b = g.nodo(90, 20, 5), d = g.nodo(50, 95, 5);
+            g.arista(c, a); g.arista(c, b); g.arista(c, d);
+            e.sectores(c, rojo, verde, azul); e.color(a, oro); e.color(b, gris); e.color(d, rojo);
+        });
+        casos.put("radios (normal, contra) en un nodo de grado 2 y espina", (g, e) -> {
+            Grafo.Nodo a = g.nodo(10, 40, 6), m = g.nodo(50, 70, 9), b = g.nodo(90, 40, 6);
+            Grafo.Arista ab = g.arista(a, m); g.arista(m, b);
+            e.color(a, rojo); e.radios(m, f2, g1); e.centro(m, rojo); e.color(b, azul);
+            e.espina(ab, Degradado.entre(rojo, rojo, Mezcla.RGB));
+        });
+        casos.put("radio(f) en todos los nodos con otra mezcla", (g, e) -> {
+            e.mezcla(Mezcla.RGB);
+            Grafo.Nodo a = g.nodo(10, 60, 8), b = g.nodo(60, 60, 8);
+            Grafo.Nodo c = g.nodo(110, 60, 8);
+            g.arista(a, b); g.arista(b, c);
+            e.radio(a, f1); e.radio(b, f1); e.radio(c, g2);
+        });
+        casos.put("un nodo sin aristas (disco)", (g, e) -> { Grafo.Nodo a = g.nodo(40, 40, 20); e.color(a, verde); });
+        casos.put("lazo con cierre (círculo de 3 nodos)", (g, e) -> {
+            Grafo.Nodo a = g.nodo(50, 20, 6), b = g.nodo(90, 80, 7), c = g.nodo(10, 80, 8);
+            g.arista(a, b); g.arista(b, c); g.arista(c, a);
+            e.color(a, rojo); e.lados(b, verde, oro); e.sectores(c, azul, gris); e.mezcla(Mezcla.RGB);
+        });
+        for (var caso : casos.entrySet())
+            for (Grafo.Reparto reparto : Grafo.Reparto.values())
+                for (var op : List.of(Opciones.POR_DEFECTO, Opciones.POR_DEFECTO.conSolape(coordenadas.Solape.TRAZO))) {
+                    Grafo g = new Grafo().reparto(reparto);
+                    caso.getValue().aplica(g, enGrafo(g));
+                    Grafo h = new Grafo().reparto(reparto);
+                    var p = new PrototipoPintable.PintableGrafo(h).reparto(reparto);
+                    caso.getValue().aplica(h, enPintable(p));
+                    String etiqueta = caso.getKey() + " [" + reparto + ", " + op.solape() + "]";
+                    var r = g.bounds();
+                    int muestras = 0;
+                    for (double x = r.getMinX() - 1; x <= r.getMaxX() + 1; x += 1.5)
+                        for (double y = r.getMinY() - 1; y <= r.getMaxY() + 1; y += 1.5) {
+                            List<Aporte> actual = new ArrayList<>(), externo = new ArrayList<>();
+                            g.aporta(x, y, op, Modelo.SRGB, actual::add);
+                            new PrototipoPintable.Escena(Modelo.SRGB, List.of(p)).aporta(x, y, op, externo::add);
+                            if (!actual.equals(externo))
+                                throw new AssertionError(etiqueta + " en (" + x + ", " + y + "): " + actual + " != " + externo);
+                            muestras++;
+                        }
+                    System.out.printf("  sectores OK: %-62s %d muestras%n", etiqueta, muestras);
+                }
     }
 
     private static void pruebaTexturaPorNodo() {
