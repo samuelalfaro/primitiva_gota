@@ -368,6 +368,13 @@ public final class Grafo implements Geometria {
 
     // ---------- Consulta ----------
 
+    /**
+     * Comprueba la geometría y el estilo (conexión, lazos sin tiradores, alturas por nodo, disco, sectores por rama...) y deja
+     * todo construido: lo que {@link #bounds()} o el pintado harían de forma perezosa, pero ahora a voluntad, antes de pintar.
+     * Si falla, lanza {@link IllegalStateException} y lo repite hasta que se corrija.
+     */
+    @Override public void valida() { construye(); }
+
     public List<Gota> gotas() { construye(); return Collections.unmodifiableList(gotas); }
 
     @Override public List<Gota> caminos() { return gotas(); }

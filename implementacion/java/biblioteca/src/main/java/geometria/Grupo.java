@@ -59,6 +59,9 @@ public final class Grupo implements Geometria {
         return r;
     }
 
+    /** Valida todos los miembros, en orden; el primer fallo se propaga. */
+    @Override public void valida() { for (Geometria g : hijos) g.valida(); }
+
     /** Un grupo nunca es hoja, aunque esté vacío. */
     @Override public boolean esHoja() { return false; }
 

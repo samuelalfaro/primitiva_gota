@@ -114,6 +114,7 @@ public final class Rejilla {
         // antes del muestreo en paralelo (el Plotter actual hace lo mismo antes de recorrer la zona).
         final int ng = geos.size();
         final Rectangle2D[] cajas = new Rectangle2D[ng];
+        for (int k = 0; k < ng; k++) geos.get(k).valida();
         for (int k = 0; k < ng; k++) cajas[k] = geos.get(k).bounds();
         // Solo se recorre lo que alguna geometría toca: el coste depende del tamaño de las geometrías, no del de la imagen.
         final Zonas z = new Zonas(cajas, w, h, n, MARGEN);

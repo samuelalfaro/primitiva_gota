@@ -558,6 +558,15 @@ public class GrafoPruebas {
         ka.sectores(0xFFFF0000, 0xFF00FF00);
         comprueba("un color mal configurado tras construir falla al pintar", lanza(IllegalStateException.class, () -> pinta(k)), "");
         comprueba("y el fallo se repite hasta corregirlo", lanza(IllegalStateException.class, () -> pinta(k)), "");
+        // valida(): los mismos errores, pero sin pintar, y un Grupo se lo pasa a sus miembros.
+        ka.sectores(0xFFFF0000, 0xFF00FF00);
+        comprueba("valida() lanza ante un color mal configurado, sin pintar", lanza(IllegalStateException.class, k::valida), "");
+        comprueba("valida() repite el fallo hasta corregirlo", lanza(IllegalStateException.class, k::valida), "");
+        geometria.Grupo grupo = new geometria.Grupo(cadena(), k);
+        comprueba("Grupo.valida() propaga el fallo de un miembro", lanza(IllegalStateException.class, grupo::valida), "");
+        ka.color(0xFFFF0000);
+        comprueba("valida() no lanza con el estilo corregido", !lanza(IllegalStateException.class, k::valida), "");
+        comprueba("valida() lanza con una geometría mal formada (nodo suelto)", lanza(IllegalStateException.class, f::valida), "");
         ka.color(0xFFFF0000);
         comprueba("corregido el color vuelve a pintar", k.gotas().get(0) == g0 && datos(pinta(k)).length > 0, "");
         Grafo kd = new Grafo();

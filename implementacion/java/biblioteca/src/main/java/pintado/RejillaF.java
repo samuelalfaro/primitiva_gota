@@ -65,6 +65,7 @@ public final class RejillaF {
     public Rejilla.Estadisticas prensa(BufferedImage dst) {
         final int w = dst.getWidth(), h = dst.getHeight();
         final Rectangle2D[] cajas = new Rectangle2D[geos.size()];
+        for (int k = 0; k < cajas.length; k++) geos.get(k).valida();
         for (int k = 0; k < cajas.length; k++) cajas[k] = geos.get(k).bounds();
         final int[] datos = Rejilla.datos(dst);
         final int[] pos = Rejilla.disposicion(dst);
