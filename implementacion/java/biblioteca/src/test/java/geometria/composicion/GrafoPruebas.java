@@ -543,6 +543,28 @@ public class GrafoPruebas {
         f.arista(centro, punta);
         f.nodo(0, 0, 1);
         comprueba("nodo suelto (sin aristas) se rechaza al construir", lanza(IllegalStateException.class, f::gotas), "");
+        // El color no reconstruye la geometría; la estructura sí.
+        Grafo k = new Grafo();
+        var ka = k.nodo(60, 60, 12).color(0xFFFF0000);
+        var kb = k.nodo(200, 60, 12).color(0xFF0000FF);
+        k.arista(ka, kb);
+        Gota g0 = k.gotas().get(0);
+        int[] antesPx = datos(pinta(k));
+        kb.color(0xFF00FF00);
+        comprueba("cambiar un color conserva las gotas construidas", k.gotas().get(0) == g0, "");
+        comprueba("cambiar un color se ve al pintar", !java.util.Arrays.equals(antesPx, datos(pinta(k))), "");
+        k.mezcla(Mezcla.RGB);
+        comprueba("cambiar la mezcla conserva las gotas", k.gotas().get(0) == g0, "");
+        ka.sectores(0xFFFF0000, 0xFF00FF00);
+        comprueba("un color mal configurado tras construir falla al pintar", lanza(IllegalStateException.class, () -> pinta(k)), "");
+        comprueba("y el fallo se repite hasta corregirlo", lanza(IllegalStateException.class, () -> pinta(k)), "");
+        ka.color(0xFFFF0000);
+        comprueba("corregido el color vuelve a pintar", k.gotas().get(0) == g0 && datos(pinta(k)).length > 0, "");
+        Grafo kd = new Grafo();
+        var disco = kd.nodo(100, 100, 30).color(0xFFD02020);
+        int[] d1 = datos(pinta(kd));
+        disco.color(0xFF2020D0);
+        comprueba("el disco cambia de color sin reconstruirse", datos(pinta(kd))[100 * W + 100] == 0xFF2020D0 && d1[100 * W + 100] == 0xFFD02020, "");
     }
 
     /** Un único nodo sin aristas es un disco: una gota de centros coincidentes y radios iguales. */

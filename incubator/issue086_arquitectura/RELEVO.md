@@ -16,6 +16,8 @@ Un solo agente trabaja a la vez; Samuel da el turno. Al empezar: `git fetch` y r
 
 - Turno 3 de Claude (13-12-2026, rama `estilo_grafo` desde esta, para PR de Samuel): `EstiloGrafo` en producción (paquete `geometria.composicion`, package-private) con el color de nodos, espina, mezcla y textura que estaba dentro de `Grafo`; `Grafo.Nodo`/`Arista` delegan en él y la API pública no cambia (sin `@Deprecated` nuevos). `Grafo.Rama` ganó `angulo`. 20 suites, 8 láminas idénticas, prototipo y `BenchPintable` sin cambios (×0,99).
 
+- Turno 3b de Claude (13-12-2026, misma rama `estilo_grafo`): invalidación granular. Los cambios de color (`color/centro/lados/sectores/radio/radios/ajuste*`, `espina`, `mezcla`) ya no reconstruyen la geometría: `invalidaColor()` marca `estiloSucio` y descarta las preparaciones, y `construye()` rehace solo los rellenos (`reconstruyeEstilo()`); si falla, sigue sucio y el error se repite. `paso`, `tiradores`, `altura`, `reparto`, `ajustarPendientes` y la estructura siguen invalidando todo. Prueba nueva en `GrafoPruebas.invalidacion` (mismas gotas tras cambiar color/mezcla, error de sectores que se repite, disco). 20 suites sin fallos, 8 láminas idénticas.
+
 ## Pendiente (para el siguiente turno)
 - `PintableGrafo` (prototipo) duplica ahora la lógica de `EstiloGrafo`: cuando se decida el contrato público, debería envolver el estilo de producción en lugar de copiarlo.
 - Contrato público: nombres (`Rama`, `ramas`, `invertida`) y qué es estable; migración de la API fluida (`grafo.nodo(...).color(...)`).

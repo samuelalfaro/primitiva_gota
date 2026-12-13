@@ -119,16 +119,16 @@ public final class Grafo implements Geometria {
         }
 
         /** Color único: centro y todos los sectores. */
-        public Nodo color(int argb) { dueña.estilo.nodo(this).color(argb); return cambia(); }
+        public Nodo color(int argb) { dueña.estilo.nodo(this).color(argb); return cambiaColor(); }
 
         /** Color del eje de la tira (u = 1/2); por defecto el de {@link #color(int)}. */
-        public Nodo centro(int argb) { dueña.estilo.nodo(this).centro(argb); return cambia(); }
+        public Nodo centro(int argb) { dueña.estilo.nodo(this).centro(argb); return cambiaColor(); }
 
         /**
          * Colores de los dos lados de un nodo de grado 2, relativos al avance de la PRIMERA arista que se añadió en
          * él: normal es el lado de N = (Ty, -Tx) y contra el opuesto.
          */
-        public Nodo lados(int contra, int normal) { dueña.estilo.nodo(this).lados(contra, normal); return cambia(); }
+        public Nodo lados(int contra, int normal) { dueña.estilo.nodo(this).lados(contra, normal); return cambiaColor(); }
 
         /**
          * Un color por sector, en orden de ángulo creciente (atan2, y hacia abajo) de las ramas del nodo: el ángulo es el
@@ -137,7 +137,7 @@ public final class Grafo implements Geometria {
          * error lista las ramas con su ángulo y su nodo vecino. En un nodo de grado 2, {@link #lados(int, int)} evita
          * contar ramas; con un solo color para todo el nodo, {@link #color(int)}.
          */
-        public Nodo sectores(int... colores) { dueña.estilo.nodo(this).sectores(colores); return cambia(); }
+        public Nodo sectores(int... colores) { dueña.estilo.nodo(this).sectores(colores); return cambiaColor(); }
 
 
         /**
@@ -145,7 +145,7 @@ public final class Grafo implements Geometria {
          * a la mezcla lineal entre el color del centro y el de los lados; en el centro debe valer lo mismo que el color del
          * nodo ({@link #centro(int)}; si no se dio, se toma de la función).
          */
-        public Nodo radio(Degradado f) { dueña.estilo.nodo(this).radio(f); return cambia(); }
+        public Nodo radio(Degradado f) { dueña.estilo.nodo(this).radio(f); return cambiaColor(); }
 
         /**
          * Una función de color para cada lado, de x = 0 (centro) a x = 1 (contorno), con el mismo criterio de normal y
@@ -153,7 +153,7 @@ public final class Grafo implements Geometria {
          */
         public Nodo radios(Degradado normal, Degradado contra) {
             dueña.estilo.nodo(this).radios(normal, contra);
-            return cambia();
+            return cambiaColor();
         }
 
         /**
@@ -166,7 +166,7 @@ public final class Grafo implements Geometria {
         public Nodo ajusteLateral(double s) {
             if (!(s >= 0 && s <= 1)) throw new IllegalArgumentException("ajusteLateral debe estar en [0, 1]");
             dueña.estilo.nodo(this).ajusteLateral = s;
-            return cambia();
+            return cambiaColor();
         }
 
         /**
@@ -179,10 +179,11 @@ public final class Grafo implements Geometria {
         public Nodo ajusteArco(double s) {
             if (!(s >= 0 && s <= 1)) throw new IllegalArgumentException("ajusteArco debe estar en [0, 1]");
             dueña.estilo.nodo(this).ajusteArco = s;
-            return cambia();
+            return cambiaColor();
         }
 
         private Nodo cambia() { dueña.invalida(); return this; }
+        private Nodo cambiaColor() { dueña.invalidaColor(); return this; }
     }
 
     /** Gota entre dos nodos. Se obtiene con {@link Grafo#arista(Nodo, Nodo)}. */
@@ -210,7 +211,7 @@ public final class Grafo implements Geometria {
          * Función de color a lo largo del eje de la gota, del color del centro de {@link #a()} (x = 0) al de {@link #b()}
          * (x = 1); por defecto, la mezcla lineal entre los dos. Debe coincidir con los colores de los centros.
          */
-        public Arista espina(Degradado f) { dueña.estilo.espina(this, f); dueña.invalida(); return this; }
+        public Arista espina(Degradado f) { dueña.estilo.espina(this, f); dueña.invalidaColor(); return this; }
 
         /**
          * Altura de la arista a lo largo de su eje, de {@link #a()} (x = 0) a {@link #b()} (x = 1): en un solape con
@@ -277,7 +278,7 @@ public final class Grafo implements Geometria {
     }
 
     /** Mezcla de color (por defecto LCH). Ojo: el arco corto del tono puede dejar un salto con tonos opuestos. */
-    public Grafo mezcla(Mezcla m) { estilo.mezcla = Objects.requireNonNull(m, "mezcla"); invalida(); return this; }
+    public Grafo mezcla(Mezcla m) { estilo.mezcla = Objects.requireNonNull(m, "mezcla"); invalidaColor(); return this; }
 
     /**
      * Pinta con una textura en lugar del color lateral: cada arista es una tira (u a lo ancho, v a lo largo, tapas de
@@ -360,7 +361,10 @@ public final class Grafo implements Geometria {
     public List<Nodo> nodos() { return Collections.unmodifiableList(nodos); }
     public List<Arista> aristas() { return Collections.unmodifiableList(aristas); }
 
-    private void invalida() { construido = false; gotas = null; rellenos = null; bounds = null; invertida = null; preps.clear(); opsPorClave.clear(); }
+    /** El color no cambia la geometría: solo hay que rehacer los rellenos y lo preparado con ellos. */
+    private void invalidaColor() { estiloSucio = true; preps.clear(); }
+
+    private void invalida() { estiloSucio = false; construido = false; gotas = null; rellenos = null; bounds = null; invertida = null; preps.clear(); opsPorClave.clear(); }
 
     // ---------- Consulta ----------
 
@@ -905,6 +909,8 @@ public final class Grafo implements Geometria {
 
     /** {@code true} cuando {@link #construye} ha terminado y publicado todo lo que construye (gotas, rellenos, límites...). */
     private volatile boolean construido;
+    /** El color cambió tras construir: hay que rehacer los rellenos (no la geometría). */
+    private volatile boolean estiloSucio;
 
     /**
      * Construye lo derivado de la estructura (gotas, rellenos, límites). Es perezoso y lo piden varios hilos a la vez (las filas de una
@@ -912,10 +918,15 @@ public final class Grafo implements Geometria {
      * sin construir y la siguiente consulta repite el fallo.
      */
     private void construye() {
-        if (construido) return;
+        if (construido && !estiloSucio) return;
         synchronized (this) {
-            if (construido) return;
+            if (construido) {
+                if (!estiloSucio) return;
+                reconstruyeEstilo();                                        // solo cambió el color: la geometría se conserva
+                return;
+            }
             try {
+                estiloSucio = false;
                 construyeAqui();
                 construido = true;
             } catch (RuntimeException | Error e) {
@@ -923,6 +934,20 @@ public final class Grafo implements Geometria {
                 throw e;
             }
         }
+    }
+
+    /** Rehace los rellenos con el estilo actual; si falla, sigue sucio y la siguiente consulta repite el fallo. */
+    private void reconstruyeEstilo() {
+        final boolean disco = aristas.isEmpty();
+        List<Relleno> nuevos;
+        if (disco) {
+            Nodo n = nodos.get(0);
+            estilo.validaDisco(n);
+            nuevos = new ArrayList<>(List.of(estilo.disco(n)));
+        } else nuevos = estilo.laterales(this, invertida);
+        rellenos = nuevos;
+        preps.clear();
+        estiloSucio = false;
     }
 
     private void construyeAqui() {
