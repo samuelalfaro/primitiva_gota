@@ -84,11 +84,6 @@ public final class Grafo implements Geometria {
         private final Grafo dueña;
         private final int id;
         private final double x, y, radio;
-        private Integer centro;
-        private int[] sectores;
-        private Integer contra, normal;
-        private double ajusteLateral = 0.5, ajusteArco = 0.5;
-        private Degradado fNormal, fContra;
         private final List<Arista[]> pasos = new ArrayList<>();
 
         private Nodo(Grafo dueña, int id, double x, double y, double radio) {
@@ -98,6 +93,7 @@ public final class Grafo implements Geometria {
         public double x() { return x; }
         public double y() { return y; }
         public double radio() { return radio; }
+        int id() { return id; }
 
         /**
          * Declara que las aristas e1 y e2, que llegan a este nodo, se continúan por él: su tangente en el nodo es la de
@@ -123,16 +119,16 @@ public final class Grafo implements Geometria {
         }
 
         /** Color único: centro y todos los sectores. */
-        public Nodo color(int argb) { centro = argb; sectores = null; contra = normal = null; return cambia(); }
+        public Nodo color(int argb) { dueña.estilo.nodo(this).color(argb); return cambia(); }
 
         /** Color del eje de la tira (u = 1/2); por defecto el de {@link #color(int)}. */
-        public Nodo centro(int argb) { centro = argb; return cambia(); }
+        public Nodo centro(int argb) { dueña.estilo.nodo(this).centro(argb); return cambia(); }
 
         /**
          * Colores de los dos lados de un nodo de grado 2, relativos al avance de la PRIMERA arista que se añadió en
          * él: normal es el lado de N = (Ty, -Tx) y contra el opuesto.
          */
-        public Nodo lados(int contra, int normal) { this.contra = contra; this.normal = normal; sectores = null; return cambia(); }
+        public Nodo lados(int contra, int normal) { dueña.estilo.nodo(this).lados(contra, normal); return cambia(); }
 
         /**
          * Un color por sector, en orden de ángulo creciente (atan2, y hacia abajo) de las ramas del nodo: el ángulo es el
@@ -141,7 +137,7 @@ public final class Grafo implements Geometria {
          * error lista las ramas con su ángulo y su nodo vecino. En un nodo de grado 2, {@link #lados(int, int)} evita
          * contar ramas; con un solo color para todo el nodo, {@link #color(int)}.
          */
-        public Nodo sectores(int... colores) { sectores = colores.clone(); contra = normal = null; return cambia(); }
+        public Nodo sectores(int... colores) { dueña.estilo.nodo(this).sectores(colores); return cambia(); }
 
 
         /**
@@ -149,14 +145,14 @@ public final class Grafo implements Geometria {
          * a la mezcla lineal entre el color del centro y el de los lados; en el centro debe valer lo mismo que el color del
          * nodo ({@link #centro(int)}; si no se dio, se toma de la función).
          */
-        public Nodo radio(Degradado f) { fNormal = fContra = Objects.requireNonNull(f, "radio"); return cambia(); }
+        public Nodo radio(Degradado f) { dueña.estilo.nodo(this).radio(f); return cambia(); }
 
         /**
          * Una función de color para cada lado, de x = 0 (centro) a x = 1 (contorno), con el mismo criterio de normal y
          * contra que {@link #lados(int, int)}. Solo en nodos de grado 2.
          */
         public Nodo radios(Degradado normal, Degradado contra) {
-            fNormal = Objects.requireNonNull(normal, "normal"); fContra = Objects.requireNonNull(contra, "contra");
+            dueña.estilo.nodo(this).radios(normal, contra);
             return cambia();
         }
 
@@ -169,7 +165,7 @@ public final class Grafo implements Geometria {
         @Deprecated
         public Nodo ajusteLateral(double s) {
             if (!(s >= 0 && s <= 1)) throw new IllegalArgumentException("ajusteLateral debe estar en [0, 1]");
-            ajusteLateral = s;
+            dueña.estilo.nodo(this).ajusteLateral = s;
             return cambia();
         }
 
@@ -182,7 +178,7 @@ public final class Grafo implements Geometria {
         @Deprecated
         public Nodo ajusteArco(double s) {
             if (!(s >= 0 && s <= 1)) throw new IllegalArgumentException("ajusteArco debe estar en [0, 1]");
-            ajusteArco = s;
+            dueña.estilo.nodo(this).ajusteArco = s;
             return cambia();
         }
 
@@ -195,7 +191,6 @@ public final class Grafo implements Geometria {
         private final int id;
         private final Nodo a, b;
         private Gota.Vec va, vb;
-        private Degradado espina;
         private DoubleUnaryOperator altura;
         private Gota.Vec ava, avb;                  // tiradores de alisar(): solo si no hay tiradores explícitos
 
@@ -215,7 +210,7 @@ public final class Grafo implements Geometria {
          * Función de color a lo largo del eje de la gota, del color del centro de {@link #a()} (x = 0) al de {@link #b()}
          * (x = 1); por defecto, la mezcla lineal entre los dos. Debe coincidir con los colores de los centros.
          */
-        public Arista espina(Degradado f) { espina = Objects.requireNonNull(f, "espina"); dueña.invalida(); return this; }
+        public Arista espina(Degradado f) { dueña.estilo.espina(this, f); dueña.invalida(); return this; }
 
         /**
          * Altura de la arista a lo largo de su eje, de {@link #a()} (x = 0) a {@link #b()} (x = 1): en un solape con
@@ -230,12 +225,9 @@ public final class Grafo implements Geometria {
     private final List<Nodo> nodos = new ArrayList<>();
     private final List<Arista> aristas = new ArrayList<>();
     private double suaviza = 0;
-    private Mezcla mezcla = Mezcla.LCH;
+    private final EstiloGrafo estilo = new EstiloGrafo();
     private boolean ajustaPendientes = true;
     private Reparto reparto = Reparto.GLOBAL;
-    private Texturas.Textura textura;          // null: color lateral de los nodos
-    private Combinacion.Modo modo;             // null con textura: la textura sola (REPLACE)
-    private int entorno = 0xFF000000;          // color de entorno de BLEND
 
     // Resultado de construir (se rehace tras cualquier cambio).
     private List<Gota> gotas;
@@ -285,7 +277,7 @@ public final class Grafo implements Geometria {
     }
 
     /** Mezcla de color (por defecto LCH). Ojo: el arco corto del tono puede dejar un salto con tonos opuestos. */
-    public Grafo mezcla(Mezcla m) { mezcla = Objects.requireNonNull(m, "mezcla"); invalida(); return this; }
+    public Grafo mezcla(Mezcla m) { estilo.mezcla = Objects.requireNonNull(m, "mezcla"); invalida(); return this; }
 
     /**
      * Pinta con una textura en lugar del color lateral: cada arista es una tira (u a lo ancho, v a lo largo, tapas de
@@ -293,7 +285,7 @@ public final class Grafo implements Geometria {
      * nodos compartidos desaparecen y solo quedan las de los extremos libres. Se queda configurada hasta {@link #sinTextura()}.
      */
     public Grafo textura(Texturas.Textura tex) {
-        textura = Objects.requireNonNull(tex, "textura"); modo = null; preps.clear(); return this;
+        estilo.textura(tex, null, 0xFF000000); preps.clear(); return this;
     }
 
     /**
@@ -305,22 +297,16 @@ public final class Grafo implements Geometria {
 
     /** Igual, con el color de entorno Ce de BLEND (su alfa se ignora). */
     public Grafo textura(Texturas.Textura tex, Combinacion.Modo m, int entorno) {
-        textura = Objects.requireNonNull(tex, "textura"); modo = Objects.requireNonNull(m, "modo"); this.entorno = entorno;
+        estilo.textura(tex, Objects.requireNonNull(m, "modo"), entorno);
         preps.clear();
         return this;
     }
 
     /** Vuelve al color lateral de los nodos. */
-    public Grafo sinTextura() { textura = null; modo = null; preps.clear(); return this; }
+    public Grafo sinTextura() { estilo.sinTextura(); preps.clear(); return this; }
 
     /** Los rellenos con los que se pinta: los laterales, o la textura (sola o combinada con ellos). */
-    private List<Relleno> rellenosPintado() {
-        if (textura == null) return rellenos;
-        List<Relleno> rs = new ArrayList<>();
-        for (int i = 0; i < gotas.size(); i++)
-            rs.add(modo == null ? Texturas.tira(textura) : Combinacion.combinar(rellenos.get(i), Texturas.tira(textura), modo, entorno));
-        return rs;
-    }
+    private List<Relleno> rellenosPintado() { return estilo.pintado(rellenos); }
 
     /** Igualar la pendiente del radio en las uniones (por defecto sí). */
 
@@ -351,7 +337,7 @@ public final class Grafo implements Geometria {
      * del color lateral: el de su lado contra y el de su lado normal, respecto al avance de la rama desde el nodo (ver
      * {@link Nodo#sectores(int...)}). Con una sola rama, los dos son 0.
      */
-    public record Rama(Arista arista, boolean inicio, int sectorContra, int sectorNormal) {}
+    public record Rama(Arista arista, boolean inicio, int sectorContra, int sectorNormal, double angulo) {}
 
     /** Las ramas del nodo en orden de ángulo de salida creciente (el orden de {@link Nodo#sectores(int...)}). Solo lectura. */
     public List<Rama> ramas(Nodo n) {
@@ -360,7 +346,7 @@ public final class Grafo implements Geometria {
         List<Rama> rs = new ArrayList<>(br.size());
         for (int k = 0; k < br.size(); k++) {
             int[] sc = sectoresDe(br, k);
-            rs.add(new Rama(br.get(k).e(), br.get(k).inicio(), sc[0], sc[1]));
+            rs.add(new Rama(br.get(k).e(), br.get(k).inicio(), sc[0], sc[1], br.get(k).ang()));
         }
         return List.copyOf(rs);
     }
@@ -945,8 +931,7 @@ public final class Grafo implements Geometria {
         final boolean disco = aristas.isEmpty();                            // conexo y sin aristas: un único nodo, un disco (gota de centros coincidentes)
         if (disco) {
             Nodo n = nodos.get(0);
-            if (n.sectores != null || n.contra != null || n.normal != null || n.fNormal != null || n.fContra != null)
-                throw new IllegalStateException("nodo " + n.id + " sin aristas: un disco solo admite color(c) o centro(c), sin sectores, lados ni radio(f)");
+            estilo.validaDisco(n);
         }
         // Tiradores.
         List<Ar> ars = new ArrayList<>();
@@ -965,7 +950,6 @@ public final class Grafo implements Geometria {
         for (Paso p : pasos) inv[p.arista] = p.desde != aristas.get(p.arista).a.id;
 
         gotas = new ArrayList<>();
-        rellenos = new ArrayList<>();
         Rectangle2D.Double bb = null;
         for (int i = 0; i < ars.size(); i++) {
             Ar r = ars.get(i);
@@ -979,22 +963,17 @@ public final class Grafo implements Geometria {
                     : Perfil.tangentes(Double.isNaN(m1) ? dr : m1, Double.isNaN(m2) ? dr : m2);
             Gota g = Gota.curva(new Point2D.Double(A.x, A.y), A.radio, va, new Point2D.Double(B.x, B.y), B.radio, vb, base);
             gotas.add(g);
-            Arista ea = aristas.get(i);
-            Lado la = lateralDe(A, ea, !v, v), lb = lateralDe(B, ea, v, v);
-            if (la.normal == null && la.contra == null && lb.normal == null && lb.contra == null && ea.espina == null)
-                rellenos.add(Colores.cadenaLateral(la.lat, lb.lat, mezcla));
-            else rellenos.add(Colores.cadenaLateral(funcionesDe(la, lb, ea, v), mezcla));
             Rectangle2D gb = g.bounds();
             if (bb == null) bb = new Rectangle2D.Double(gb.getX(), gb.getY(), gb.getWidth(), gb.getHeight());
             else bb.add(gb);
         }
+        if (!disco) rellenos = estilo.laterales(this, inv);
         if (disco) {
             Nodo n = nodos.get(0);
             Point2D.Double c = new Point2D.Double(n.x, n.y);
             Gota g = Gota.lineal(c, n.radio, c, n.radio, Perfil.recto());
             gotas.add(g);
-            Colores.Lateral lat = Colores.Lateral.uniforme(n.centro != null ? n.centro : 0xFFCCCCCC);
-            rellenos.add(Colores.cadenaLateral(lat, lat, mezcla));
+            rellenos = new ArrayList<>(List.of(estilo.disco(n)));
             Rectangle2D gb = g.bounds();
             bb = new Rectangle2D.Double(gb.getX(), gb.getY(), gb.getWidth(), gb.getHeight());
         }
@@ -1045,87 +1024,6 @@ public final class Grafo implements Geometria {
         boolean creciente = b.ox * ny - b.oy * nx > 0;
         int sCre = k, sDec = (k - 1 + d) % d;
         return creciente ? new int[] { sDec, sCre } : new int[] { sCre, sDec };
-    }
-
-    /**
-     * Mensaje de sectores() con el número de colores que no cuadra: dice cuántos colores hacen falta y por qué (qué
-     * aristas llegan al nodo, con su ángulo y el nodo del otro extremo), en el orden en que se esperan los colores.
-     */
-    private String mensajeSectores(Nodo n, List<Brazo> br) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("nodo %d (x=%.1f, y=%.1f): sectores() recibió %d colores y el nodo tiene %d rama%s; hace falta un color por rama",
-                n.id, n.x, n.y, n.sectores.length, br.size(), br.size() == 1 ? "" : "s"));
-        sb.append(", en orden de ángulo de salida creciente, en (-180°, 180°] (atan2 con y hacia abajo: 0° = +x, 90° = hacia abajo en pantalla; es la tangente con que sale la rama del nodo, no la dirección al otro nodo). Ramas: ");
-        for (int k = 0; k < br.size(); k++) {
-            Brazo b = br.get(k);
-            Nodo otro = b.inicio() ? b.e().b : b.e().a;
-            if (k > 0) sb.append("; ");
-            sb.append(String.format("%d.ª sale a %.0f° (arista hacia el nodo %d)", k + 1, Math.toDegrees(b.ang()), otro.id));
-        }
-        sb.append(". Si la cuenta no es la esperada, quizá falta o sobra una arista (o se añadió otra después de dar los colores).");
-        return sb.toString();
-    }
-
-    /** Colores de un extremo de gota y, si el nodo las tiene, sus funciones de color (null = mezcla lineal). */
-    private record Lado(Colores.Lateral lat, Degradado normal, Degradado contra) {}
-
-    private Colores.Funciones funcionesDe(Lado a, Lado b, Arista e, boolean invertida) {
-        Mezcla m = mezcla;
-        Degradado espina = e.espina == null ? Degradado.entre(a.lat.centro(), b.lat.centro(), m)
-                         : invertida ? x -> e.espina.en(1 - x) : e.espina;
-        return new Colores.Funciones(
-            a.normal != null ? a.normal : Degradado.entre(a.lat.centro(), a.lat.normal(), m),
-            a.contra != null ? a.contra : Degradado.entre(a.lat.centro(), a.lat.contra(), m),
-            espina,
-            b.normal != null ? b.normal : Degradado.entre(b.lat.centro(), b.lat.normal(), m),
-            b.contra != null ? b.contra : Degradado.entre(b.lat.centro(), b.lat.contra(), m));
-    }
-
-    private Lado lateralDe(Nodo n, Arista e, boolean inicio, boolean invertida) {
-        int centro = n.centro != null ? n.centro
-                   : n.fNormal != null ? n.fNormal.en(0)
-                   : (n.sectores != null && n.sectores.length > 0 ? n.sectores[0] : 0xFFCCCCCC);
-        List<Brazo> br = brazos(n);
-        int d = br.size();
-        int[] col = new int[d];
-        java.util.Arrays.fill(col, centro);
-        Degradado[] fun = new Degradado[d];
-        if (n.fNormal != null && n.fNormal != n.fContra && d != 2)
-            throw new IllegalStateException("radios() solo en nodos de grado 2 (nodo " + n.id + "); con radio(f) vale cualquier grado");
-        if (n.sectores != null) {
-            if (n.sectores.length != d) throw new IllegalStateException(mensajeSectores(n, br));
-            col = n.sectores;
-            if (n.fNormal != null) java.util.Arrays.fill(fun, n.fNormal);
-        } else if (n.contra != null) {
-            if (d != 2) throw new IllegalStateException("lados() solo en nodos de grado 2 (nodo " + n.id + ")");
-            Arista primera = null;
-            for (Arista f : aristas) if (f.a == n || f.b == n) { primera = f; break; }
-            for (int k = 0; k < d; k++)
-                if (br.get(k).e == primera) {
-                    int[] sc = sectoresDe(br, k);
-                    col = new int[2];
-                    col[sc[0]] = n.contra;
-                    col[sc[1]] = n.normal;
-                }
-        }
-        if (n.fNormal != null && n.sectores == null) {
-            if (n.fNormal == n.fContra) java.util.Arrays.fill(fun, n.fNormal);
-            else {
-                Arista primera = null;
-                for (Arista f : aristas) if (f.a == n || f.b == n) { primera = f; break; }
-                for (int k = 0; k < d; k++)
-                    if (br.get(k).e == primera) { int[] sc = sectoresDe(br, k); fun[sc[0]] = n.fContra; fun[sc[1]] = n.fNormal; }
-            }
-        }
-        for (int k = 0; k < d; k++)
-            if (br.get(k).e == e && br.get(k).inicio == inicio) {
-                int[] sc = sectoresDe(br, k);
-                return invertida ? new Lado(new Colores.Lateral(col[sc[1]], centro, col[sc[0]], n.ajusteLateral, n.ajusteArco),   // la gota va al revés: normal y contra se cambian
-                                            fun[sc[0]], fun[sc[1]])
-                                 : new Lado(new Colores.Lateral(col[sc[0]], centro, col[sc[1]], n.ajusteLateral, n.ajusteArco),
-                                            fun[sc[1]], fun[sc[0]]);
-            }
-        return new Lado(Colores.Lateral.uniforme(centro), n.fNormal, n.fContra);
     }
 
     // ---------- Pendiente del radio ----------

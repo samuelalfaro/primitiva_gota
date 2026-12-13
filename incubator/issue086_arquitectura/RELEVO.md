@@ -14,7 +14,10 @@ Un solo agente trabaja a la vez; Samuel da el turno. Al empezar: `git fetch` y r
 - Hecho por Copilot: eliminado el modelo incorrecto de textura distinta por nodo del prototipo; ampliada la comparación de textura a una cadena de tres nodos y documentada la diferencia `GLOBAL`/`POR_GOTA`.
 - Verificado: 20 suites sin fallos; 8 láminas con Grafo idénticas a `main`.
 
+- Turno 3 de Claude (13-12-2026, rama `estilo_grafo` desde esta, para PR de Samuel): `EstiloGrafo` en producción (paquete `geometria.composicion`, package-private) con el color de nodos, espina, mezcla y textura que estaba dentro de `Grafo`; `Grafo.Nodo`/`Arista` delegan en él y la API pública no cambia (sin `@Deprecated` nuevos). `Grafo.Rama` ganó `angulo`. 20 suites, 8 láminas idénticas, prototipo y `BenchPintable` sin cambios (×0,99).
+
 ## Pendiente (para el siguiente turno)
+- `PintableGrafo` (prototipo) duplica ahora la lógica de `EstiloGrafo`: cuando se decida el contrato público, debería envolver el estilo de producción en lugar de copiarlo.
 - Contrato público: nombres (`Rama`, `ramas`, `invertida`) y qué es estable; migración de la API fluida (`grafo.nodo(...).color(...)`).
 - Decisiones D1 (nombres `…Geo`), D4/D5 (muestra y modelo en la preparación) siguen abiertas en la #86; no se tocaron.
 
