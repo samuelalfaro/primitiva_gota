@@ -7,7 +7,6 @@ import color.Combinacion;
 import color.Degradado;
 import color.Mezcla;
 import color.Texturas;
-import coordenadas.Cortes;
 import coordenadas.Contorno;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
@@ -128,7 +127,6 @@ public final class PrototipoPintable {
         private final Map<Grafo.Arista, Relleno> lateralesCache = new ConcurrentHashMap<>();
 
         private record Clave(Grafo.Arista arista, Opciones opciones) {}
-        private record ClaveTexNodo(Grafo.Arista arista, Opciones opciones, Texturas.Textura textura) {}
 
         public PintableGrafo(Grafo grafo) {
             this.grafo = Objects.requireNonNull(grafo, "grafo");
@@ -139,7 +137,6 @@ public final class PrototipoPintable {
             private Integer centro, contra, normal;
             private int[] sectores;
             private Degradado fNormal, fContra;
-            private Texturas.Textura textura;
             private double ajusteLateral = 0.5, ajusteArco = 0.5;
 
             /** Color único: centro y todos los sectores. */
@@ -174,9 +171,6 @@ public final class PrototipoPintable {
                 ajusteArco = ajuste;
                 return cambia();
             }
-            /** Textura de la tapa de este nodo si es un extremo abierto. */
-            public EstiloNodo textura(Texturas.Textura textura) { this.textura = Objects.requireNonNull(textura, "textura"); return cambia(); }
-
             private EstiloNodo cambia() { cache.clear(); lateralesCache.clear(); return this; }
         }
 
@@ -204,6 +198,7 @@ public final class PrototipoPintable {
             return limpia();
         }
 
+        /** Una textura común al Grafo; {@link #reparto(Grafo.Reparto)} controla si continúa o se repite por arista. */
         public PintableGrafo textura(Texturas.Textura textura) {
             this.textura = Objects.requireNonNull(textura, "textura");
             modo = null;
@@ -217,6 +212,7 @@ public final class PrototipoPintable {
             return limpia();
         }
 
+        /** Reparte la misma textura de forma continua por el Grafo o la reinicia en cada tramo entre nodos. */
         public PintableGrafo reparto(Grafo.Reparto reparto) {
             this.reparto = Objects.requireNonNull(reparto, "reparto");
             return limpia();
@@ -242,12 +238,6 @@ public final class PrototipoPintable {
             if (impacto == null) return;
             Relleno preparado = cache.computeIfAbsent(new Clave(impacto.arista(), impacto.opciones()),
                     k -> prepara(impacto));
-            Texturas.Textura texturaNodo = texturaNodo(impacto);
-            if (texturaNodo != null) {
-                final Texturas.Textura tn = texturaNodo;
-                preparado = cache.computeIfAbsent(new ClaveTexNodo(impacto.arista(), impacto.opciones(), tn),
-                        k -> Texturas.tira(tn).para(impacto.gota(), impacto.opciones()));
-            }
             salida.accept(new Muestra(preparado.argb(impacto.punto()), impacto.cobertura(), impacto.altura()));
         }
 
@@ -355,16 +345,6 @@ public final class PrototipoPintable {
 
         @Override public String toString() { return "PintableGrafo"; }
 
-        private Texturas.Textura texturaNodo(Grafo.Impacto impacto) {
-            if (impacto.arista() == null) return null;
-            Cortes cortes = impacto.opciones().tira().cortes(impacto.gota());
-            double[] tapa = Coordenadas.discoTapa(impacto.punto().uv(), cortes.c1(), cortes.c3());
-            if (tapa == null) return null;
-            Grafo.Nodo nodo = tapa[2] == 0 ? impacto.inicio() : impacto.fin();
-            if (grafo.grado(nodo) != 1) return null;
-            EstiloNodo estilo = estilos.get(nodo);
-            return estilo == null ? null : estilo.textura;
-        }
     }
 
     public static Forma forma(Gota gota) {

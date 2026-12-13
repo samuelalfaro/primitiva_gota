@@ -45,7 +45,7 @@ public final class PruebaPrototipoPintable {
         pruebaGrafo();
         pruebaRadiales();
         pruebaSectores();
-        pruebaTexturaPorNodo();
+        pruebaTexturaPorReparto();
         System.out.printf("envoltura/capacidad: %d aporte(s) equivalentes; color SRGB=%s, LINEAL=%s%n",
                 a.size(), a.get(0), lineal.get(0));
     }
@@ -230,44 +230,70 @@ public final class PruebaPrototipoPintable {
                 }
     }
 
-    private static void pruebaTexturaPorNodo() {
-        Grafo grafo = new Grafo();
-        Grafo.Nodo inicio = grafo.nodo(10, 70, 8);
-        Grafo.Nodo fin = grafo.nodo(42, 70, 8);
-        grafo.arista(inicio, fin);
-        Texturas.Textura texturaGrafo = (u, v) -> 0xFF22AA44;
-        Texturas.Textura texturaInicio = (u, v) -> 0xFFDD3344;
-        Texturas.Textura texturaFin = (u, v) -> 0xFF3344DD;
-        var pintable = new PrototipoPintable.PintableGrafo(grafo).textura(texturaGrafo);
-        pintable.nodo(inicio).textura(texturaInicio);
-        pintable.nodo(fin).textura(texturaFin);
+    private static void pruebaTexturaPorReparto() {
+        Texturas.Textura textura = (u, v) -> v < 0.2 ? 0xFF0000FF
+                : v < 0.4 ? 0xFF00FF00
+                : v < 0.6 ? 0xFFFFFF00
+                : v < 0.8 ? 0xFFFF8800
+                : 0xFFFF0000;
+        Grafo global = cadenaTexturada(textura, Grafo.Reparto.GLOBAL);
+        Grafo porTramo = cadenaTexturada(textura, Grafo.Reparto.POR_GOTA);
+        var estiloGlobal = new PrototipoPintable.PintableGrafo(global)
+                .textura(textura).reparto(Grafo.Reparto.GLOBAL);
+        var estiloPorTramo = new PrototipoPintable.PintableGrafo(porTramo)
+                .textura(textura).reparto(Grafo.Reparto.POR_GOTA);
 
-        boolean vioTapaInicio = false, vioTapaFin = false;
-        for (double x = 0; x <= 54 && (!vioTapaInicio || !vioTapaFin); x += 1) {
-            for (double y = 60; y <= 80 && (!vioTapaInicio || !vioTapaFin); y += 1) {
-                Grafo.Impacto impacto = grafo.impacto(x, y, Opciones.POR_DEFECTO);
-                if (impacto == null) continue;
-                var cortes = impacto.opciones().tira().cortes(impacto.gota());
-                double[] tapa = Coordenadas.discoTapa(impacto.punto().uv(), cortes.c1(), cortes.c3());
-                if (tapa == null) continue;
-                boolean esInicio = tapa[2] == 0;
-                if ((esInicio && vioTapaInicio) || (!esInicio && vioTapaFin)) continue;
-                List<PrototipoPintable.Muestra> muestras = new ArrayList<>();
-                pintable.aporta(x, y, Opciones.POR_DEFECTO, muestras::add);
-                int esperado = esInicio ? 0xFFDD3344 : 0xFF3344DD;
-                if (muestras.size() != 1 || muestras.get(0).argb() != esperado)
-                    throw new AssertionError("La tapa abierta debe usar la textura de su nodo: " + muestras);
-                if (esInicio) vioTapaInicio = true;
-                else vioTapaFin = true;
+        for (var caso : List.of(
+                new Object[] { global, estiloGlobal },
+                new Object[] { porTramo, estiloPorTramo })) {
+            Grafo referencia = (Grafo) caso[0];
+            PrototipoPintable.Pintable externo = (PrototipoPintable.Pintable) caso[1];
+            for (double x = 0; x <= 84; x += 1) {
+                for (double y = 60; y <= 80; y += 1) {
+                    List<Aporte> actual = new ArrayList<>(), separado = new ArrayList<>();
+                    referencia.aporta(x, y, Opciones.POR_DEFECTO, Modelo.SRGB, actual::add);
+                    new PrototipoPintable.Escena(Modelo.SRGB, List.of(externo))
+                            .aporta(x, y, Opciones.POR_DEFECTO, separado::add);
+                    if (!actual.equals(separado))
+                        throw new AssertionError("El mapeo de textura debe conservarse en ("
+                                + x + ", " + y + "): " + actual + " != " + separado);
+                }
+            }
+            comparaPlotter(referencia, externo);
+        }
+
+        if (color(global, 26, 70) == color(porTramo, 26, 70)
+                || color(global, 58, 70) == color(porTramo, 58, 70))
+            throw new AssertionError("El reparto por tramo debe reiniciar la misma textura en cada arista");
+        if (color(porTramo, 8, 70) != 0x0000FF || color(porTramo, 76, 70) != 0xFF0000)
+            throw new AssertionError("Las tapas de los extremos abiertos deben conservar los extremos de la textura");
+
+        for (double x = 34; x <= 50; x += 1) {
+            for (double y = 62; y <= 78; y += 1) {
+                if (color(porTramo, x, y) == 0x0000FF || color(porTramo, x, y) == 0xFF0000)
+                    throw new AssertionError("Las tapas de textura no deben repetirse en el nodo interno");
             }
         }
-        if (!vioTapaInicio) throw new AssertionError("No se encontró la tapa del nodo abierto inicial");
-        if (!vioTapaFin) throw new AssertionError("No se encontró la tapa del nodo abierto final");
+    }
 
-        List<PrototipoPintable.Muestra> cuerpo = new ArrayList<>();
-        pintable.aporta(26, 70, Opciones.POR_DEFECTO, cuerpo::add);
-        if (cuerpo.size() != 1 || cuerpo.get(0).argb() != 0xFF22AA44)
-            throw new AssertionError("La textura global debe cubrir el cuerpo: " + cuerpo);
+    private static Grafo cadenaTexturada(Texturas.Textura textura, Grafo.Reparto reparto) {
+        Grafo grafo = new Grafo().reparto(reparto);
+        Grafo.Nodo n1 = grafo.nodo(10, 70, 8);
+        Grafo.Nodo n2 = grafo.nodo(42, 70, 8);
+        Grafo.Nodo n3 = grafo.nodo(74, 70, 8);
+        grafo.arista(n1, n2);
+        grafo.arista(n2, n3);
+        return grafo.textura(textura);
+    }
+
+    private static int color(Grafo grafo, double x, double y) {
+        List<Aporte> aportes = new ArrayList<>();
+        grafo.aporta(x, y, Opciones.POR_DEFECTO, Modelo.SRGB, aportes::add);
+        if (aportes.isEmpty()) return 0;
+        Aporte aporte = aportes.get(0);
+        return (int) Math.round(aporte.c0() * 255) << 16
+                | (int) Math.round(aporte.c1() * 255) << 8
+                | (int) Math.round(aporte.c2() * 255);
     }
 
     private static void comparaPlotter(Grafo grafo, PrototipoPintable.Pintable pintable) {

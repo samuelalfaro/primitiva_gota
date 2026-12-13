@@ -3,17 +3,18 @@
 Un solo agente trabaja a la vez; Samuel da el turno. Al empezar: `git fetch` y rebase, sin `push --force`. Al terminar se actualiza este archivo.
 
 ## Turno actual
-**Samuel** (el turno de Claude terminó el 2026-12-12 tras revisar a Copilot). Siguiente agente: lo decide Samuel; lo pendiente son decisiones suyas, no trabajo mecánico.
+**Samuel** (el turno de Copilot termina el 2026-12-13). Siguiente agente: lo decide Samuel.
 
 ## Estado
 - `Grafo.impacto(...)` y `PintableGrafo` existen como prototipo (Copilot, PR #125). Producción sin cambios de comportamiento: 8 láminas con Grafo idénticas a `main`.
 - Hecho por Claude: caché de opciones en `Grafo` por (Opciones, Reparto) y de rellenos en `PintableGrafo` por (arista, opciones); `Grafo.ramas(nodo)` e `invertida(arista)` (solo lectura); `PintableGrafo` replica `color/centro/lados/sectores/radio/radios/espina` y el disco; `pruebaSectores` (6 configuraciones x 2 repartos x PLANO/TRAZO, igualdad exacta); `BenchPintable` (x1,00-1,01, imágenes idénticas).
 - Hecho por Copilot: `PintableGrafo` replica también `ajusteLateral` y `ajusteArco` (deprecados); la prueba de equivalencia cubre siete configuraciones y verifica ambos ajustes con ambos repartos y solapes.
 - Revisado por Claude (turno 2): el commit de Copilot (`b4961dc`) compila y pasa `PruebaPrototipoPintable` (siete configuraciones, ambos ajustes); `BenchPintable` sigue en ×1,00 con imágenes idénticas.
+- Aclaración de Samuel sobre texturas: es una única textura por Grafo; `GLOBAL` la mapea de forma continua y `POR_GOTA` la reinicia en cada tramo entre nodos. No existen estilos de textura distintos por nodo. La prueba de tres nodos comprueba ambas distribuciones y que las tapas coloreadas solo aparecen en los extremos abiertos.
+- Hecho por Copilot: eliminado el modelo incorrecto de textura distinta por nodo del prototipo; ampliada la comparación de textura a una cadena de tres nodos y documentada la diferencia `GLOBAL`/`POR_GOTA`.
 - Verificado: 20 suites sin fallos; 8 láminas con Grafo idénticas a `main`.
 
 ## Pendiente (para el siguiente turno)
-- Precedencia textura local/global (abierta; el prototipo hace que la local sustituya a la global).
 - Contrato público: nombres (`Rama`, `ramas`, `invertida`) y qué es estable; migración de la API fluida (`grafo.nodo(...).color(...)`).
 - Decisiones D1 (nombres `…Geo`), D4/D5 (muestra y modelo en la preparación) siguen abiertas en la #86; no se tocaron.
 
