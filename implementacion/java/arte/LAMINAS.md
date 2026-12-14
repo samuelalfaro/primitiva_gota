@@ -84,7 +84,19 @@ Se renombran en `arte`; la copia de `ejemplos` conserva el nombre antiguo y llev
 
 ## Autores
 
-`Claude`, `Grok`, `Vibe` (antes `Mistral`), `ChatGPT` (antes `codex`) y `Gemini`.
+`Claude`, `Grok`, `Vibe` (antes `Mistral`), `ChatGPT` (antes `codex`), `Gemini` y `Copilot` (gpt-6 luna, vía GitHub Copilot).
+
+## Láminas nacidas con nombre nuevo
+
+Estas entraron ya con el patrón `LYYYYMMDD_Titulo_by_Autor`, así que no tienen equivalencia; se anotan por su técnica.
+
+| Lámina | Fecha | Técnica |
+|---|---|---|
+| `L20261210_Puntillismo_by_Claude` | 2026-12-10 | Atardecer hecho solo de gotas diminutas; el color no se mezcla en la paleta sino al mirar |
+| `L20261210_Luciernagas_by_Claude` | 2026-12-10 | Puntillismo con punto adaptativo al contraste local y pasada de afino en bordes |
+| `L20261213_RelojDeCielos_by_Copilot` | 2026-12-13 | Reloj de arena con dos cielos; los granos que caen se vuelven estrellas |
+| `L20261213_ZorroDeLuna_by_Copilot` | 2026-12-13 | Zorro dormido bajo luna creciente; el cielo es una sola gota enorme recortada por el papel |
+| `L20261214_Relevo_by_Vibe` | 2026-12-14 | Dos manos pasan el testigo; homenaje al RELEVO.md de la #86; el testigo es una gota rígida (d < r1 + r2) |
 
 ## Otros movimientos de esta fase
 
