@@ -25,9 +25,16 @@ import color.Colores;
  */
 public class TexturaCamino {
 
-    /** Muestra en coordenadas de camino: s en píxeles, de 0 (primer nodo) a la longitud total; en las tapas se satura a esos extremos. */
+    /**
+     * Contexto de una muestra en coordenadas de camino (decisión de Samuel: un record, que puede crecer sin romper el tipo).
+     * {@code s}: px recorridos desde el primer nodo, entre 0 y {@code largo}; {@code u}: a lo ancho, en [0, 1]; {@code v}: el de la tira;
+     * {@code semiancho}: px del radio local. Faltan, a la espera de que el Grafo los publique: curvatura firmada y gota (PROPUESTA.md).
+     * Las tapas no tienen muestra: se pintan transparentes, de modo que la textura se comporta como una pincelada que acaba donde la cadena.
+     */
+    public record Muestra(double s, double u, double v, double largo, double semiancho) {}
+
     @FunctionalInterface
-    public interface Camino { int muestrea(double s, double u, double semiancho); }
+    public interface Camino { int muestrea(Muestra m); }
 
     /** Adapta una textura de camino a la (u, v) de la tira. Válido para una cadena (cada s corresponde a un único punto). */
     public static Texturas.Textura deCamino(Grafo g, Camino t) {
@@ -40,11 +47,12 @@ public class TexturaCamino {
         var cortes = Opciones.POR_DEFECTO.tira().cortes(g.gotas().get(0));
         final double c1 = cortes.c1(), c3 = cortes.c3();
         return (u, v) -> {
-            double ss = Math.max(0, Math.min(largo, (v - c1) / (c3 - c1) * largo));   // las tapas (semidisco) no tienen s: se satura
+            double ss = (v - c1) / (c3 - c1) * largo;
+            if (ss < 0 || ss > largo) return 0;                          // tapas: transparentes
             int k = 0;
             while (k < n - 2 && ss > s[k + 1]) k++;
             double f = s[k + 1] > s[k] ? Math.max(0, Math.min(1, (ss - s[k]) / (s[k + 1] - s[k]))) : 0;
-            return t.muestrea(ss, u, r[k] + (r[k + 1] - r[k]) * f);
+            return t.muestrea(new Muestra(ss, u, v, largo, r[k] + (r[k + 1] - r[k]) * f));
         };
     }
 
@@ -74,7 +82,8 @@ public class TexturaCamino {
 
     /** Tabiques a ángulos múltiplos de PASO, de grosor fijo en píxeles: la s (longitud de camino) da el ángulo de la espiral. */
     static final double SIGNO = -1;                 // u = 0 cae en el lado exterior de esta espiral: la textura no puede saberlo
-    static final Camino TABIQUES = (s, u, semiancho) -> {
+    static final Camino TABIQUES = mu -> {
+        double s = mu.s(), u = mu.u(), semiancho = mu.semiancho();
         double r = A + s * B / K1, th = Math.log(r / A) / B;                  // longitud de arco de una espiral logarítmica
         if (th < 2.4 || th > TH1 - 0.45) return 0;
         double escala = 1 + SIGNO * (2 * u - 1) * semiancho / (r * K1);            // el tubo se curva: a un lado el camino es más largo

@@ -26,11 +26,15 @@ Se pensaron como textura del `Grafo` y no se pudieron pedir con `(u, v)`; se aca
 - **N4** Identidad de la gota y del nodo (índice), para patrones por nodo sin pasar por `s`.
 - **N5** Tratamiento de las tapas definido en el contrato (saturar, transparente o su propio espacio).
 
-## Forma posible (a discutir)
-`Texturas.TexturaCamino { int muestrea(double s, double u, double semiancho) }` con adaptador `Grafo.textura(TexturaCamino)`, o un
-contexto `Muestra(s, u, v, semiancho, curvatura, gota)` si se prefiere ampliar sin cambiar el tipo. El adaptador de la demo ya hace
-N1, N2 y N5 con API pública. N3 y N4 requieren que el Grafo los publique. La textura vectorial (recursiva) queda fuera: solo es
-otra forma de generar `int muestrea(...)` y no condiciona este contrato.
+## Decisiones de Samuel (14-12-2026)
+- **Tapas transparentes.** La textura de camino no cubre los semidiscos de los extremos libres: queda compatible con una pincelada, que
+  acaba donde acaba la cadena, y se evita definir un espacio de coordenadas en el semidisco. (N5 resuelto.)
+- **El contexto, como record.** `Muestra(s, u, v, largo, semiancho)` hoy; puede ganar `curvatura` y `gota` (N3, N4) sin cambiar el tipo
+  de la función: `TexturaCamino { int muestrea(Muestra m) }`. La demo ya lo usa, con un adaptador a la `Textura` de la tira.
 
-## Pendiente de decidir (Samuel)
-¿Contexto como record o nuevo tipo? ¿Qué hacer con las costuras (N4 de arriba, #29)? ¿Las tapas, transparentes o en su espacio?
+## Forma posible, lo que queda
+Que `Grafo.textura(TexturaCamino)` haga el adaptador por dentro y que el Grafo publique N3 y N4. La textura vectorial (recursiva)
+queda fuera: solo es otra forma de generar `muestrea(...)`.
+
+## Pendiente
+Las costuras entre gotas en tubos muy curvos (punto 4; #29) y la cuña de las líneas de grosor fijo (punto 5).
