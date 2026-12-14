@@ -3,6 +3,7 @@ package geometria.composicion;
 import coordenadas.Solape;
 import color.Modelo;
 import color.Relleno;
+import color.RellenoModelo;
 import color.Mezcla;
 import color.Texturas;
 import color.Combinacion;
@@ -277,6 +278,15 @@ public final class Grafo implements Geometria {
         return this;
     }
 
+    /**
+     * Opt-in (por defecto {@code false}): al aportar, los colores de los nodos se interpolan <i>en el modelo de la escena</i> (el que pide
+     * quien compone) y llegan al {@link Aporte} sin cuantizar a 8 bits ni recortar, en lugar de mezclarse con la {@link #mezcla} en ARGB y
+     * convertirse al final. Con esto la {@code mezcla} deja de intervenir al aportar y la interpolación es la del modelo (lineal en
+     * SRGB, LINEAL y OKLAB; K/S en KM). No afecta a {@code Plotter.plot(grafo)} ni a las texturas: un relleno con textura se aporta
+     * por su ARGB como siempre. Cambiarlo no reconstruye nada.
+     */
+    public Grafo interpolacionNativa(boolean si) { estilo.nativa = si; return this; }
+
     /** Mezcla de color (por defecto LCH). Ojo: el arco corto del tono puede dejar un salto con tonos opuestos. */
     public Grafo mezcla(Mezcla m) { estilo.mezcla = Objects.requireNonNull(m, "mezcla"); invalidaColor(); return this; }
 
@@ -451,7 +461,14 @@ public final class Grafo implements Geometria {
         Impacto impacto = impacto(x, y, pr.ops());
         if (impacto == null) return;
         final int k = impacto.arista() == null ? 0 : impacto.arista().id;
-        out.accept(Aporte.de(modelo, pr.rel().get(k).argb(impacto.punto()), impacto.cobertura(), impacto.altura()));
+        final Relleno r = pr.rel().get(k);
+        if (estilo.nativa && r instanceof RellenoModelo rm) {
+            final double[] c = new double[4];
+            rm.aporte(impacto.punto(), modelo, c);
+            out.accept(new Aporte((float) c[0], (float) c[1], (float) c[2], (float) c[3], impacto.cobertura(), impacto.altura()));
+            return;
+        }
+        out.accept(Aporte.de(modelo, r.argb(impacto.punto()), impacto.cobertura(), impacto.altura()));
     }
 
     /** Opciones de cada gota y relleno de cada gota ligado a ellas, para unas opciones de pintado. */

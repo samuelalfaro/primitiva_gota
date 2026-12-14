@@ -57,6 +57,7 @@ final class EstiloGrafo {
     private final Map<Nodo, DatosNodo> nodos = new IdentityHashMap<>();
     private final Map<Arista, Degradado> espinas = new IdentityHashMap<>();
     Mezcla mezcla = Mezcla.LCH;
+    volatile boolean nativa;                   // opt-in: los rellenos interpolan en el modelo de la escena, sin pasar por ARGB
     private Texturas.Textura textura;          // null: color lateral de los nodos
     private Combinacion.Modo modo;             // null con textura: la textura sola (REPLACE)
     private int entorno = 0xFF000000;          // color de entorno de BLEND

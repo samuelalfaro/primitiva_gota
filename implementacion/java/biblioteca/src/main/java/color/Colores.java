@@ -229,6 +229,26 @@ public final class Colores {
         /** Degradado del centro hacia un lado (x = 0 en el centro, 1 en el borde), con el ajuste de la transición. */
         private Degradado haciaLado(int lado, Mezcla m) { return Degradado.entre(centro, lado, m).ajustado(ajuste); }
 
+        /** Como {@link #en(double, Mezcla)}, pero interpolando en el modelo (sin cuantizar): tres componentes y la opacidad en {@code out}. */
+        void en(double u, Modelo mo, double[] out) {
+            double[] c = new double[4], l = new double[4];
+            mo.componentes(centro, c);
+            mo.componentes(u <= 0.5 ? contra : normal, l);
+            entreNativo(c, l, u <= 0.5 ? 1 - 2 * u : 2 * u - 1, ajuste, mo, out);
+        }
+
+        /** Como {@link #enDisco(double, double, Mezcla)} con interpolación nativa. */
+        void enDisco(double l, double a, Modelo mo, double[] out) {
+            double s = Math.min(1, Math.hypot(l, a));
+            double th = Math.atan2(a, l);
+            double[] n = new double[4], c = new double[4], arco = new double[4], cen = new double[4];
+            mo.componentes(normal, n);
+            mo.componentes(contra, c);
+            mo.componentes(centro, cen);
+            entreNativo(n, c, th / Math.PI, ajusteArco, mo, arco);
+            entreNativo(cen, arco, s, ajuste, mo, out);
+        }
+
         int en(double u, Mezcla m) {
             return u <= 0.5 ? haciaLado(contra, m).en(1 - 2 * u) : haciaLado(normal, m).en(2 * u - 1);
         }
@@ -264,7 +284,7 @@ public final class Colores {
         return new CadenaLateral(nodo1, nodo2, ajusteCC, m, 0.25, 0.75);
     }
 
-    private static final class CadenaLateral implements Relleno {
+    private static final class CadenaLateral implements RellenoModelo {
         private final Lateral n1, n2;
         private final double sCC;
         private final Mezcla m;
@@ -292,6 +312,17 @@ public final class Colores {
             double u = clamp01(uv.u());
             return Degradado.entre(n1.en(u, m), n2.en(u, m), m).ajustado(sCC).en(tramoLocal(uv.v(), a1, a3));
         }
+
+        @Override public void aporte(Punto p, Modelo mo, double[] out) {
+            Coordenadas.Uv uv = p.uv();
+            double[] d = Coordenadas.discoTapa(uv, a1, a3);
+            if (d != null) { (d[2] == 0 ? n1 : n2).enDisco(d[0], d[1], mo, out); return; }
+            double u = clamp01(uv.u());
+            double[] a = new double[4], b = new double[4];
+            n1.en(u, mo, a);
+            n2.en(u, mo, b);
+            entreNativo(a, b, tramoLocal(uv.v(), a1, a3), sCC, mo, out);
+        }
     }
 
     // ---------- Cadena con las cinco funciones ----------
@@ -314,7 +345,7 @@ public final class Colores {
         return new CadenaFunciones(f, m, 0.25, 0.75);
     }
 
-    private static final class CadenaFunciones implements Relleno {
+    private static final class CadenaFunciones implements RellenoModelo {
         private final Funciones f;
         private final Mezcla m;
         private final double a1, a3;
@@ -357,6 +388,46 @@ public final class Colores {
             if (espinaLineal) return base;
             return conCorreccion(base, f.espina().en(v), m.mezclar(centro1, centro2, v), 1 - x);
         }
+
+        @Override public void aporte(Punto p, Modelo mo, double[] out) {
+            Coordenadas.Uv uv = p.uv();
+            double[] a = new double[4], b = new double[4];
+            double[] d = Coordenadas.discoTapa(uv, a1, a3);
+            if (d != null) {
+                boolean primera = d[2] == 0;
+                double s = Math.min(1, Math.hypot(d[0], d[1]));
+                double th = Math.atan2(d[1], d[0]);
+                (primera ? f.normal1() : f.normal2()).en(s, mo, a);
+                (primera ? f.contra1() : f.contra2()).en(s, mo, b);
+                mo.mezcla(a, b, th / Math.PI, out);
+                return;
+            }
+            double u = clamp01(uv.u());
+            double v = tramoLocal(uv.v(), a1, a3);
+            boolean haciaContra = u <= 0.5;
+            double x = haciaContra ? 1 - 2 * u : 2 * u - 1;
+            (haciaContra ? f.contra1() : f.normal1()).en(x, mo, a);
+            (haciaContra ? f.contra2() : f.normal2()).en(x, mo, b);
+            mo.mezcla(a, b, v, out);
+            if (espinaLineal) return;
+            double[] e = new double[4], c1 = new double[4], c2 = new double[4];
+            f.espina().en(v, mo, e);
+            f.espina().en(0, mo, c1);
+            f.espina().en(1, mo, c2);
+            mo.mezcla(c1, c2, v, c1);                                        // la espina lineal que habría sin corrección
+            double peso = 1 - x;
+            double alfa = Math.max(0, Math.min(1, out[3] + peso * (e[3] - c1[3])));
+            if (alfa <= 0) { out[0] = out[1] = out[2] = out[3] = 0; return; }
+            for (int i = 0; i < 3; i++)                                     // la corrección se suma con alfa premultiplicado, sin recortar el color
+                out[i] = (out[i] * out[3] + peso * (e[i] * e[3] - c1[i] * c1[3])) / alfa;
+            out[3] = alfa;
+        }
+    }
+
+    /** Mezcla nativa de a a b con la transición de ajuste {@code s} (0.5 = lineal) sobre x en [0, 1]; ver {@link #transicion}. */
+    private static void entreNativo(double[] a, double[] b, double x, double s, Modelo mo, double[] out) {
+        x = clamp01(x);
+        mo.mezcla(a, b, s == 0.5 ? x : transicion(x, s), out);
     }
 
     /** base + peso (e - lineal), en RGB con alfa premultiplicado, recortado. */
