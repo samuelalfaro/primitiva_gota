@@ -3,7 +3,7 @@
 Un solo agente trabaja a la vez; Samuel da el turno. Al empezar: `git fetch` y rebase, sin `push --force`. Al terminar se actualiza este archivo.
 
 ## Turno actual
-**Samuel** (Claude cierra su turno el 2026-12-14 tras la interpolación nativa; siguiente turno pendiente de su decisión).
+**Samuel** (Copilot cierra su turno el 2026-12-14; siguiente turno pendiente de su decisión).
 
 ## Estado
 - `Grafo.impacto(...)` y `PintableGrafo` existen como prototipo (Copilot, PR #125). Producción sin cambios de comportamiento: 8 láminas con Grafo idénticas a `main`.
@@ -21,6 +21,7 @@ Un solo agente trabaja a la vez; Samuel da el turno. Al empezar: `git fetch` y r
 - Turno de Copilot (14-12-2026): fetch y alineación con el head rebased `4687225`; se conservó la antigua referencia local como `explora-issue86-geometria-pintable-local-anterior-rebase`. `make -C implementacion/java test`: 20 suites, 0 fallos; `PruebaPrototipoPintable`: equivalencia exacta en las siete configuraciones y dos repartos. README actualizado para distinguir el prototipo de `EstiloGrafo` ya extraído en producción y documentar `Geometria.valida()`. Título y descripción de la PR corregidos para reflejar el estado actual y la aclaración de textura única.
 
 - Turno 5 de Claude (14-12-2026, rama compartida): interpolación nativa opt-in (D4/D5). Decisiones de Samuel que recoge: nombres `GeomGota`/`GeomGrafo` (parte solo Geometria) y `Gota`/`Grafo` (Pintable) pendientes de migrar; Geometria no recibe el modelo en el diseño final; el aspecto actual es el defecto y la interpolación nativa es opt-in. Hecho en producción, sin cambiar el defecto: `Modelo.componentes/mezcla` (mezcla nativa de 3 componentes + opacidad: lineal con alfa premultiplicado en SRGB/LINEAL/OKLAB, K/S en KM con reflectancia mínima 0,02), `Degradado.en(x, modelo, out)` (los de `entre` interpolan en el modelo aunque se deformen), `color.RellenoModelo` (lo implementan las cadenas lateral y de funciones), `Grafo.interpolacionNativa(boolean)` (en `aporta`, sin textura). Pruebas `color.NativoPruebas` (16): con colores opacos la nativa = la mezcla entera del mismo modelo (≤ 2/255; OKLAB = LCH), 1001 valores distintos en un degradado de gris, apagada vuelve a los aportes de siempre exactamente. 21 suites sin fallos, 8 láminas idénticas. Demo: `ejemplos/InterpolacionNativa` (imagen `interpolacion_nativa.png`).
+- Turno de Copilot (14-12-2026, head `ed57300`): fast-forward al commit de Claude; `make -C implementacion/java test` pasa 21 suites. README y descripción de la PR actualizados para registrar las APIs opt-in, sus rutas de fallback y que el modelo todavía llega por `Geometria.aporta(...)`; `prepara(modelo)` y la separación final siguen pendientes. Sin cambios de código productivo en este turno.
 
 ## Pendiente (para el siguiente turno)
 - Interpolación nativa: llevarla al diseño con `prepara(modelo)` (hoy el modelo llega en `aporta`); texturas y `Combinacion` caen al ARGB; el alfa: `LCH` no premultiplica y la nativa sí (distintos solo con alfa < 1); KM nativo usa K/S con igual dispersión, no los pigmentos de `Pigmento`.
