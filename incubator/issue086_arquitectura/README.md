@@ -1,6 +1,6 @@
 # Prototipo de fronteras: Geometria, Pintable y color
 
-Exploración aislada de la #86. No modifica ni propone aún la API de producción.
+Exploración de la #86. La API pública sigue sin cambios; los commits posteriores extrajeron internamente el estilo de `Grafo` a `EstiloGrafo` y añadieron una validación anticipada de geometrías.
 
 `PrototipoPintable.java` prueba dos formas de modelar la capacidad de pintado:
 
@@ -22,6 +22,10 @@ Las pruebas comparan el pintado externo con el `Grafo` actual para rellenos, tex
 **Caché y rendimiento.** `Grafo` guarda las opciones por gota para (`Opciones`, `Reparto`) y `PintableGrafo` prepara una sola vez el relleno de cada (arista, opciones). `BenchPintable` (escena de 5 nodos a 600×600, mediana de 7 repeticiones alternadas, dos ejecuciones): Grafo actual 1284 y 1315 ms; `PintableGrafo` 1301 y 1312 ms (×1,01 y ×1,00), con imágenes idénticas. No se midió el prototipo sin caché.
 
 Esto confirma un punto de extensión viable, no una separación terminada: el Grafo productivo aún conserva su configuración de aspecto y su método `aporta`. Lo que queda abierto es el contrato público (nombres, ramas/sectores mínimos y estables) y cómo se migraría la API fluida (`grafo.nodo(...).color(...)`). El reparto longitudinal requiere un parámetro de consulta porque afecta a las coordenadas del impacto aunque sea una decisión de aspecto.
+
+**Extracción interna de estilo (turno de Claude, 13-12-2026).** `EstiloGrafo`, de alcance package-private, contiene la configuración de color por nodo y arista, espina, mezcla y textura que antes vivía en `Grafo`; los nodos y aristas delegan en él sin cambiar la API pública. El prototipo `PintableGrafo` aún duplica parte de esta lógica y sirve para probar el seam, no es todavía la implementación pública del estilo.
+
+**Preparación anticipada (turno de Claude, 14-12-2026).** `Geometria.valida()` permite comprobar la geometría y su estilo antes del pintado; `Grupo` lo propaga a sus miembros y `Grafo` fuerza su construcción. `Rejilla` y `RejillaF` llaman a la validación antes de consultar los bounds, de modo que errores de configuración afloran antes del barrido de píxeles.
 
 ## Alcance y límites
 

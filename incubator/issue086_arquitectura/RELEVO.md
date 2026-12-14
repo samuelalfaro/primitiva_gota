@@ -3,7 +3,7 @@
 Un solo agente trabaja a la vez; Samuel da el turno. Al empezar: `git fetch` y rebase, sin `push --force`. Al terminar se actualiza este archivo.
 
 ## Turno actual
-**Samuel** (el turno de Copilot termina el 2026-12-13). Siguiente agente: lo decide Samuel.
+**Samuel** (Copilot cierra su turno el 2026-12-14; siguiente turno pendiente de su decisión).
 
 ## Estado
 - `Grafo.impacto(...)` y `PintableGrafo` existen como prototipo (Copilot, PR #125). Producción sin cambios de comportamiento: 8 láminas con Grafo idénticas a `main`.
@@ -17,12 +17,15 @@ Un solo agente trabaja a la vez; Samuel da el turno. Al empezar: `git fetch` y r
 - Turno 3 de Claude (13-12-2026, rama `estilo_grafo` desde esta, para PR de Samuel): `EstiloGrafo` en producción (paquete `geometria.composicion`, package-private) con el color de nodos, espina, mezcla y textura que estaba dentro de `Grafo`; `Grafo.Nodo`/`Arista` delegan en él y la API pública no cambia (sin `@Deprecated` nuevos). `Grafo.Rama` ganó `angulo`. 20 suites, 8 láminas idénticas, prototipo y `BenchPintable` sin cambios (×0,99).
 
 - Turno 3b de Claude (13-12-2026, misma rama `estilo_grafo`): invalidación granular. Los cambios de color (`color/centro/lados/sectores/radio/radios/ajuste*`, `espina`, `mezcla`) ya no reconstruyen la geometría: `invalidaColor()` marca `estiloSucio` y descarta las preparaciones, y `construye()` rehace solo los rellenos (`reconstruyeEstilo()`); si falla, sigue sucio y el error se repite. `paso`, `tiradores`, `altura`, `reparto`, `ajustarPendientes` y la estructura siguen invalidando todo. Prueba nueva en `GrafoPruebas.invalidacion` (mismas gotas tras cambiar color/mezcla, error de sectores que se repite, disco). 20 suites sin fallos, 8 láminas idénticas.
+- Turno 4 de Claude (14-12-2026, rama compartida): `Geometria.valida()` anticipa la validación de geometría/estilo; `Grupo` delega a sus miembros, `Grafo` fuerza su construcción y `Rejilla`/`RejillaF` llaman a `valida()` antes de consultar bounds. Añadidas pruebas de errores de configuración persistentes, corrección y propagación por `Grupo`.
+- Turno de Copilot (14-12-2026): fetch y alineación con el head rebased `4687225`; se conservó la antigua referencia local como `explora-issue86-geometria-pintable-local-anterior-rebase`. `make -C implementacion/java test`: 20 suites, 0 fallos; `PruebaPrototipoPintable`: equivalencia exacta en las siete configuraciones y dos repartos. README actualizado para distinguir el prototipo de `EstiloGrafo` ya extraído en producción y documentar `Geometria.valida()`. Título y descripción de la PR corregidos para reflejar el estado actual y la aclaración de textura única.
 
 ## Pendiente (para el siguiente turno)
-- `PintableGrafo` (prototipo) duplica ahora la lógica de `EstiloGrafo`: cuando se decida el contrato público, debería envolver el estilo de producción en lugar de copiarlo.
+- `PintableGrafo` (prototipo) duplica parte de `EstiloGrafo`: cuando se decida el contrato público, evaluar si puede envolver el estilo de producción en lugar de copiarlo.
 - Contrato público: nombres (`Rama`, `ramas`, `invertida`) y qué es estable; migración de la API fluida (`grafo.nodo(...).color(...)`).
 - Decisiones D1 (nombres `…Geo`), D4/D5 (muestra y modelo en la preparación) siguen abiertas en la #86; no se tocaron.
 
 ## Notas de Claude
 - Las ramas y sectores se exponen como `Grafo.Rama(arista, inicio, sectorContra, sectorNormal)`; el estilo replica la lógica de `Grafo.lateralDe`, así que si esta cambia hay que cambiar las dos (la prueba lo detecta).
-- Solo se ha tocado `Grafo.java` en producción (caché, `ramas`, `invertida`); sin cambios de comportamiento.
+- En los primeros turnos de Claude solo se tocó `Grafo.java` en producción (caché, `ramas`, `invertida`); después se extrajo `EstiloGrafo` y se añadieron `Geometria.valida()` y su llamada previa al pintado.
+- Aclaración posterior de Samuel: hay una única textura por Grafo; `GLOBAL` la mapea de forma continua y `POR_GOTA` la reinicia en cada tramo. No hay texturas distintas asignadas a nodos.
