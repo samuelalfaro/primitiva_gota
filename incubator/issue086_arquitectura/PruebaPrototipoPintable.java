@@ -217,6 +217,12 @@ public final class PruebaPrototipoPintable {
                     String etiqueta = caso.getKey() + " [" + reparto + ", " + op.solape() + "]";
                     var r = g.bounds();
                     int muestras = 0;
+                    // Preparado una vez por escena y modelo: la interpolación nativa y la de siempre coinciden con producción
+                    record Caso(Modelo modelo, boolean nativa, PrototipoPintable.Preparado prep) {}
+                    List<Caso> preparados = new ArrayList<>();
+                    for (Modelo mo : List.of(Modelo.SRGB, Modelo.OKLAB, Modelo.KM))
+                        for (boolean nat : new boolean[] { false, true })
+                            preparados.add(new Caso(mo, nat, p.nativa(nat).prepara(mo)));
                     for (double x = r.getMinX() - 1; x <= r.getMaxX() + 1; x += 1.5)
                         for (double y = r.getMinY() - 1; y <= r.getMaxY() + 1; y += 1.5) {
                             List<Aporte> actual = new ArrayList<>(), externo = new ArrayList<>();
@@ -224,6 +230,15 @@ public final class PruebaPrototipoPintable {
                             new PrototipoPintable.Escena(Modelo.SRGB, List.of(p)).aporta(x, y, op, externo::add);
                             if (!actual.equals(externo))
                                 throw new AssertionError(etiqueta + " en (" + x + ", " + y + "): " + actual + " != " + externo);
+                            for (Caso c : preparados) {
+                                g.interpolacionNativa(c.nativa());
+                                List<Aporte> prod = new ArrayList<>(), prep = new ArrayList<>();
+                                g.aporta(x, y, op, c.modelo(), prod::add);
+                                c.prep().aporta(x, y, op, prep::add);
+                                if (!prod.equals(prep))
+                                    throw new AssertionError(etiqueta + " " + c.modelo() + (c.nativa() ? " nativo" : "") + " en (" + x + ", " + y + "): " + prod + " != " + prep);
+                            }
+                            g.interpolacionNativa(false);
                             muestras++;
                         }
                     System.out.printf("  sectores OK: %-62s %d muestras%n", etiqueta, muestras);

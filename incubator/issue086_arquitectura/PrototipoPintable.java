@@ -38,10 +38,27 @@ public final class PrototipoPintable {
     /** Un fragmento de color canónico ARGB antes de elegir el modelo de composición. */
     public record Muestra(int argb, double cobertura, double altura) {}
 
+    /** Un pintable ya preparado para el modelo de una escena: aporta directamente en ese modelo. */
+    @FunctionalInterface
+    public interface Preparado {
+        void aporta(double x, double y, Opciones opciones, Consumer<Aporte> salida);
+    }
+
     /** Capacidad de emitir fragmentos pintables; deliberadamente no recibe un modelo de color. */
     public interface Pintable {
         Forma forma();
         void aporta(double x, double y, Opciones opciones, Consumer<Muestra> salida);
+
+        /**
+         * Lo prepara una vez para el modelo de la escena, antes de pintar (D5): la geometría no conoce el modelo y es aquí donde se
+         * convierten los colores. Por defecto, el ARGB canónico convertido en cada fragmento (el aspecto de siempre); un pintable
+         * puede ofrecer interpolación nativa en el modelo.
+         */
+        default Preparado prepara(Modelo modelo) {
+            Objects.requireNonNull(modelo, "modelo");
+            return (x, y, opciones, salida) -> aporta(x, y, opciones,
+                    m -> salida.accept(Aporte.de(modelo, m.argb(), m.cobertura(), m.altura())));
+        }
     }
 
     @FunctionalInterface
@@ -98,6 +115,12 @@ public final class PrototipoPintable {
             elementos = List.copyOf(elementos);
         }
 
+        /** Prepara todos los elementos para el modelo de la escena, una vez. */
+        public Preparado prepara() {
+            List<Preparado> ps = elementos.stream().map(p -> p.prepara(modelo)).toList();
+            return (x, y, opciones, salida) -> { for (Preparado p : ps) p.aporta(x, y, opciones, salida); };
+        }
+
         public void aporta(double x, double y, Opciones opciones, Consumer<Aporte> salida) {
             for (Pintable p : elementos) {
                 p.aporta(x, y, opciones,
@@ -125,6 +148,7 @@ public final class PrototipoPintable {
         private Grafo.Reparto reparto = Grafo.Reparto.GLOBAL;
         private final Map<Object, Relleno> cache = new ConcurrentHashMap<>();
         private final Map<Grafo.Arista, Relleno> lateralesCache = new ConcurrentHashMap<>();
+        private boolean nativa;
 
         private record Clave(Grafo.Arista arista, Opciones opciones) {}
 
@@ -230,6 +254,25 @@ public final class PrototipoPintable {
                 @Override public Rectangle2D bounds() { return grafo.bounds(); }
                 @Override public Shape silueta() { return grafo.silueta(); }
                 @Override public boolean contiene(double x, double y) { return grafo.contiene(x, y); }
+            };
+        }
+
+        /** Opt-in: al prepararse para un modelo, los rellenos que lo permiten interpolan en él (ver {@code Grafo.interpolacionNativa}). */
+        public PintableGrafo nativa(boolean si) { this.nativa = si; return this; }
+
+        @Override public Preparado prepara(Modelo modelo) {
+            if (!nativa) return Pintable.super.prepara(modelo);
+            Objects.requireNonNull(modelo, "modelo");
+            return (x, y, opciones, salida) -> {
+                Grafo.Impacto impacto = grafo.impacto(x, y, opciones, reparto);
+                if (impacto == null) return;
+                Relleno preparado = cache.computeIfAbsent(new Clave(impacto.arista(), impacto.opciones()), k -> prepara(impacto));
+                if (preparado instanceof color.RellenoModelo rm) {
+                    double[] c = new double[4];
+                    rm.aporte(impacto.punto(), modelo, c);
+                    salida.accept(new Aporte((float) c[0], (float) c[1], (float) c[2], (float) c[3], impacto.cobertura(), impacto.altura()));
+                } else
+                    salida.accept(Aporte.de(modelo, preparado.argb(impacto.punto()), impacto.cobertura(), impacto.altura()));
             };
         }
 
