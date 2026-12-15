@@ -56,13 +56,13 @@ public class GrupoPruebas {
     }
 
     /** La misma geometría sin declarar altura única: obliga al grupo a ordenar los aportes en cada punto. */
-    static Geometria sinAlturaUnica(Geometria g) {
-        return new Geometria() {
+    static Pintable sinAlturaUnica(Pintable g) {
+        return new Pintable() {
             @Override public java.awt.geom.Rectangle2D bounds() { return g.bounds(); }
             @Override public java.awt.Shape silueta() { return g.silueta(); }
             @Override public String label() { return g.label(); }
             @Override public double altura() { return g.altura(); }
-            @Override public void aporta(double x, double y, Opciones op, color.Modelo m, java.util.function.Consumer<Aporte> out) { g.aporta(x, y, op, m, out); }
+            @Override public Preparado prepara(color.Modelo m) { return g.prepara(m); }
         };
     }
 
@@ -71,7 +71,7 @@ public class GrupoPruebas {
         return Gota.de(GeomGota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.01, y), r, Perfil.recto()), Colores.dosColores(color, color));
     }
 
-    static List<Geometria> hojas(Geometria g) {
+    static List<Geometria> hojas(Pintable g) {
         List<Geometria> r = new ArrayList<>();
         g.acepta((Geometria h) -> {
             r.add(h);
@@ -79,13 +79,13 @@ public class GrupoPruebas {
         return r;
     }
 
-    static BufferedImage pinta(Geometria g) {
+    static BufferedImage pinta(Pintable g) {
         BufferedImage im = lienzo();
         Plotter.raster(im).plot(g, OP);
         return im;
     }
 
-    static int pixel(Geometria g, int x, int y) { return pinta(g).getRGB(x, y); }
+    static int pixel(Pintable g, int x, int y) { return pinta(g).getRGB(x, y); }
 
     /** Dos cintas que se cruzan: roja de (150,150) a (360,360) y azul de (360,60) a (60,360). */
     static Grafo cinta(boolean roja) {

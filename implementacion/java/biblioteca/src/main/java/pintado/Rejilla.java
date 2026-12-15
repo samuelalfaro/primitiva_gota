@@ -3,7 +3,8 @@ package pintado;
 import color.Modelo;
 import coordenadas.Opciones;
 import geometria.Aporte;
-import geometria.Geometria;
+import geometria.Pintable;
+import geometria.Preparado;
 import utils.Ordena;
 import utils.Zonas;
 import java.awt.geom.Rectangle2D;
@@ -21,7 +22,7 @@ import java.util.stream.IntStream;
  * <p>
  * Las geometrías se <b>aportan</b> (no se pintan); {@link #prensa(BufferedImage)} reparte la imagen en franjas de {@code franja}
  * filas de píxeles y, por cada píxel, muestrea una cuadrícula N×N: en cada muestra pide a todas las geometrías sus
- * {@link Aporte}s (el contrato actual {@code aporta}, pidiendo el modelo de su {@link Filtro}), las ordena por altura (estable: a igual altura, el orden de aporte y de
+ * {@link Aporte}s (las prepara una vez para el modelo de su {@link Filtro}: {@code Pintable.prepara}), las ordena por altura (estable: a igual altura, el orden de aporte y de
  * emisión), las compone src-over y, al final, promedia las N×N muestras (en premultiplicado) y compone el píxel sobre lo que
  * ya hubiera en la imagen.
  * <p>
@@ -48,7 +49,8 @@ public final class Rejilla {
     private final Cobertura cobertura;
     private final Filtro filtro;
     private final Modelo modelo;                                          // el espacio del filtro, que es el que se pide a las geometrías
-    private final List<Geometria> geos = new ArrayList<>();
+    private final List<Pintable> geos = new ArrayList<>();
+    private volatile Preparado[] prep;
     private final List<Opciones> ops = new ArrayList<>();
 
     public Rejilla(int n, int franja, Cobertura cobertura, Filtro filtro) {
@@ -56,9 +58,9 @@ public final class Rejilla {
         this.n = n; this.franja = franja; this.cobertura = cobertura; this.filtro = filtro; this.modelo = filtro == Filtro.SRGB ? Modelo.SRGB : Modelo.LINEAL;
     }
 
-    public Rejilla aporta(Geometria g, Opciones op) { geos.add(g); ops.add(op); return this; }
+    public Rejilla aporta(Pintable g, Opciones op) { geos.add(g); ops.add(op); return this; }
 
-    public Rejilla aporta(Geometria g) { return aporta(g, Opciones.POR_DEFECTO); }
+    public Rejilla aporta(Pintable g) { return aporta(g, Opciones.POR_DEFECTO); }
 
     /** Los datos empaquetados de una imagen INT_ARGB (propia o subimagen); lanza si no lo es. */
     public static int[] datos(BufferedImage dst) {
@@ -115,6 +117,8 @@ public final class Rejilla {
         final int ng = geos.size();
         final Rectangle2D[] cajas = new Rectangle2D[ng];
         for (int k = 0; k < ng; k++) geos.get(k).valida();
+        prep = new Preparado[geos.size()];                                   // el modelo de la rejilla se elige aquí, una vez
+        for (int k = 0; k < prep.length; k++) prep[k] = geos.get(k).prepara(modelo);
         for (int k = 0; k < ng; k++) cajas[k] = geos.get(k).bounds();
         // Solo se recorre lo que alguna geometría toca: el coste depende del tamaño de las geometrías, no del de la imagen.
         final Zonas z = new Zonas(cajas, w, h, n, MARGEN);
@@ -149,10 +153,10 @@ public final class Rejilla {
                 if (!z.toca(k, j)) continue;
                 Rectangle2D b = cajas[k];
                 if (ys < b.getMinY() - MARGEN || ys > b.getMaxY() + MARGEN) continue;
-                final Geometria g = geos.get(k); final Opciones op = ops.get(k);
+                final Preparado g = prep[k]; final Opciones op = ops.get(k);
                 for (int s = z.desde(k); s < z.hasta(k); s++) {
                     final int ss = s - base;
-                    g.aporta((s + 0.5) / n, ys, op, modelo, t -> { double c = cob(t.cobertura()); if (c > 0) f.anade(ss, t, c); });
+                    g.aporta((s + 0.5) / n, ys, op, t -> { double c = cob(t.cobertura()); if (c > 0) f.anade(ss, t, c); });
                 }
             }
             aportes += f.cuenta;

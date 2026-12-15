@@ -4,6 +4,7 @@ import color.Relleno;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import geometria.Geometria;
+import geometria.Pintable;
 import geometria.composicion.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.SinglePixelPackedSampleModel;
@@ -23,10 +24,10 @@ public interface Plotter {
      * Dibuja una geometría: por cada píxel de su {@link Geometria#bounds()} (con un margen de 2 píxeles para el
      * antialiasing) compone, de abajo a arriba y en orden de altura, los aportes que ella entrega.
      */
-    void plot(Geometria g, Opciones op);
+    void plot(Pintable g, Opciones op);
 
     /** Igual, con las opciones por defecto. */
-    default void plot(Geometria g) { plot(g, Opciones.POR_DEFECTO); }
+    default void plot(Pintable g) { plot(g, Opciones.POR_DEFECTO); }
 
     /**
      * Dibuja la gota con el relleno y las opciones dadas: una gota con su relleno es una {@link Gota}, que es una
@@ -58,7 +59,7 @@ public interface Plotter {
             this.dst = dst;
         }
 
-        @Override public void plot(Geometria g, Opciones op) {
+        @Override public void plot(Pintable g, Opciones op) {
             java.util.Objects.requireNonNull(g, "geometria");
             java.util.Objects.requireNonNull(op, "opciones");
             new Rejilla(1, FRANJA, Rejilla.Cobertura.TAL_CUAL, Rejilla.Filtro.SRGB).aporta(g, op).prensa(dst);

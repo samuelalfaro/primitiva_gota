@@ -131,9 +131,9 @@ public class NativoPruebas {
         double[][] puntos = new double[400][];
         for (int i = 0; i < puntos.length; i++) puntos[i] = new double[] { 40 + rnd.nextDouble() * 200, 40 + rnd.nextDouble() * 80 };
         List<Aporte> base = new ArrayList<>(), nat = new ArrayList<>(), nat2 = new ArrayList<>();
-        for (double[] q : puntos) gr.aporta(q[0], q[1], op, Modelo.OKLAB, base::add);
+        for (double[] q : puntos) gr.prepara(Modelo.OKLAB).aporta(q[0], q[1], op, base::add);
         gr.interpolacionNativa(true);
-        for (double[] q : puntos) gr.aporta(q[0], q[1], op, Modelo.OKLAB, nat::add);
+        for (double[] q : puntos) gr.prepara(Modelo.OKLAB).aporta(q[0], q[1], op, nat::add);
         int peorG = 0;
         for (int i = 0; i < Math.min(base.size(), nat.size()); i++) {
             Aporte x = base.get(i), y = nat.get(i);
@@ -146,7 +146,7 @@ public class NativoPruebas {
         }
         comprueba("Grafo opt-in: mismos aportes que el entero en OKLAB con mezcla LCH (<= 3/255)", base.size() == nat.size() && base.size() > 100 && peorG <= 3, "  n " + base.size() + ", peor " + peorG);
         gr.interpolacionNativa(false);
-        for (double[] q : puntos) gr.aporta(q[0], q[1], op, Modelo.OKLAB, nat2::add);
+        for (double[] q : puntos) gr.prepara(Modelo.OKLAB).aporta(q[0], q[1], op, nat2::add);
         comprueba("apagado otra vez, vuelve a los aportes de siempre exactamente", base.equals(nat2), "");
 
         System.out.printf("%n%d pruebas, %d fallos%n", pruebas, fallos);

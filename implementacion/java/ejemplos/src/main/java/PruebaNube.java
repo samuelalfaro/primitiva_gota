@@ -3,7 +3,7 @@ import color.Mezcla;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import geometria.composicion.Gota;
@@ -39,7 +39,7 @@ import pintado.Rejilla;
 public class PruebaNube {
     static final int W = 640, H = 640, FONDO = 0xFFF4F1EA;
 
-    record Hoja(Geometria g, double altura, String tipo) {}
+    record Hoja(Pintable g, double altura, String tipo) {}
 
     static BufferedImage lienzo() {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
@@ -92,63 +92,63 @@ public class PruebaNube {
     }
 
     /** Altura efectiva de cada hoja: se recorre el árbol sumando los desplazamientos de los Grupos. */
-    static void efectivas(Geometria g, double acum, java.util.Map<Geometria, Double> out) {
+    static void efectivas(Pintable g, double acum, java.util.Map<Pintable, Double> out) {
         if (g instanceof Grupo gr) { final double a = acum + gr.altura(); gr.acepta(new geometria.Visitante() {
-            @Override public void hoja(Geometria h) { if (h != gr) out.put(h, a + h.altura()); }
+            @Override public void hoja(geometria.Geometria h) { if (h != gr) out.put((Pintable) h, a + h.altura()); }
         }); }
         else out.put(g, acum + g.altura());
     }
 
-    static void anade(List<Geometria> hojas, Geometria g) { hojas.add(g); }
+    static void anade(List<Pintable> hojas, Pintable g) { hojas.add(g); }
 
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : ".");
         dir.mkdirs();
         Random r = new Random(86);
         // la nube: hojas sueltas de los tres tipos y Grupos (uno anidado), con alturas distintas
-        List<Geometria> raices = new ArrayList<>();
+        List<Pintable> raices = new ArrayList<>();
         List<Hoja> info = new ArrayList<>();
         for (int i = 0; i < 7; i++) { double h = i * 1.9 + r.nextDouble(); Gota p = gota(r, h); raices.add(p); info.add(new Hoja(p, h, "gota")); }
         for (int i = 0; i < 7; i++) { double h = i * 1.9 + 0.95 + r.nextDouble() * 0.5; Grafo g = grafo(r, h); raices.add(g); info.add(new Hoja(g, h, "grafo")); }
         for (int i = 0; i < 4; i++) raices.add(grupo(r, 2 + i * 3.1 + r.nextDouble(), 0, new ArrayList<>(), i == 3));
 
         // hojas con altura efectiva (se recorre cada raíz; un Grupo suma sus desplazamientos)
-        java.util.Map<Geometria, Double> ef = new java.util.IdentityHashMap<>();
-        for (Geometria g : raices) efectivas(g, 0, ef);
-        List<Geometria> hojas = new ArrayList<>(ef.keySet());
+        java.util.Map<Pintable, Double> ef = new java.util.IdentityHashMap<>();
+        for (Pintable g : raices) efectivas(g, 0, ef);
+        List<Pintable> hojas = new ArrayList<>(ef.keySet());
         hojas.sort((a, b) -> Double.compare(ef.get(a), ef.get(b)));
         double minSep = Double.MAX_VALUE;
         for (int i = 1; i < hojas.size(); i++) minSep = Math.min(minSep, ef.get(hojas.get(i)) - ef.get(hojas.get(i - 1)));
         int nGotas = 0, nGrafos = 0;
-        for (Geometria g : hojas) { if (g instanceof Gota) nGotas++; else if (g instanceof Grafo) nGrafos++; }
+        for (Pintable g : hojas) { if (g instanceof Gota) nGotas++; else if (g instanceof Grafo) nGrafos++; }
         System.out.printf("nube: %d hojas (%d gotas, %d grafos), %d raíces (7 gotas + 7 grafos + 4 grupos, uno con otro anidado); alturas efectivas de %.2f a %.2f, separación mínima %.3f%n",
                 hojas.size(), nGotas, nGrafos, raices.size(), ef.get(hojas.get(0)), ef.get(hojas.get(hojas.size() - 1)), minSep);
 
         Opciones op = Opciones.POR_DEFECTO;
         // 1. oráculo: todo en un Grupo raíz, Plotter actual
         BufferedImage orac = lienzo();
-        Grupo raiz = new Grupo(raices.toArray(new Geometria[0]));
+        Grupo raiz = new Grupo(raices.toArray(new Pintable[0]));
         Plotter.raster(orac).plot(raiz, op);
         ImageIO.write(orac, "png", new File(dir, "nube_oraculo.png"));
 
         // 2. Rejilla N=1 con las hojas en varios órdenes
         // las alturas hay que dárselas ya efectivas: se aporta cada raíz tal cual (Grupo y hojas) en órdenes distintos
         for (int p = 0; p < 4; p++) {
-            List<Geometria> ord = new ArrayList<>(raices);
+            List<Pintable> ord = new ArrayList<>(raices);
             Collections.shuffle(ord, new Random(1000 + p));
             BufferedImage im = lienzo();
             Rejilla rj = new Rejilla(1, 32, Rejilla.Cobertura.TAL_CUAL, Rejilla.Filtro.SRGB);
-            for (Geometria g : ord) rj.aporta(g, op);
+            for (Pintable g : ord) rj.aporta(g, op);
             rj.prensa(im);
             int[] d = dif(orac, im);
             System.out.printf("Rejilla N=1, raíces en orden %d: %d px distintos del oráculo (canal hasta %d)%n", p, d[0], d[1]);
         }
         // 3. Plotter actual, una llamada por raíz, en órdenes distintos
         for (int p = 0; p < 4; p++) {
-            List<Geometria> ord = new ArrayList<>(raices);
+            List<Pintable> ord = new ArrayList<>(raices);
             Collections.shuffle(ord, new Random(1000 + p));
             BufferedImage im = lienzo();
-            for (Geometria g : ord) Plotter.raster(im).plot(g, op);
+            for (Pintable g : ord) Plotter.raster(im).plot(g, op);
             int[] d = dif(orac, im);
             System.out.printf("Plotter, una llamada por raíz en orden %d: %d px distintos del oráculo (canal hasta %d)%n", p, d[0], d[1]);
             if (p == 0) ImageIO.write(im, "png", new File(dir, "nube_plotter_orden0.png"));

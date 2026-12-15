@@ -4,7 +4,7 @@ import color.Mezcla;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -70,7 +70,7 @@ public class L20261128_Cintas_by_Grok {
         }
     }
 
-    static Geometria cintaSimple(double x0, double y0, double x1, double y1,
+    static Pintable cintaSimple(double x0, double y0, double x1, double y1,
                                  double cx, double cy,
                                  double r0, double r1, int color, double altura) {
         Point2D.Double a = new Point2D.Double(x0, y0);

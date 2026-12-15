@@ -1,5 +1,5 @@
 // FIXME COPIA DUPLICADA: la lámina vive en arte como L20261121_PezAbisal_by_Vibe; borrar esta copia más adelante.
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
@@ -241,7 +241,7 @@ public class PezAbisal {
         Grupo grupo() {
             java.util.List<Grafo> alReves = new java.util.ArrayList<>(lista);
             java.util.Collections.reverse(alReves);
-            return new Grupo(alReves.toArray(new Geometria[0]));
+            return new Grupo(alReves.toArray(new Pintable[0]));
         }
     }
 }

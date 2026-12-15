@@ -6,7 +6,8 @@ import coordenadas.Opciones;
 import coordenadas.Solape;
 import forma.GeomGota;
 import geometria.Aporte;
-import geometria.Geometria;
+import geometria.Pintable;
+import geometria.Preparado;
 import geometria.composicion.Gota;
 import java.awt.Graphics2D;
 import java.awt.Shape;
@@ -43,15 +44,16 @@ public class TrenzaCapas {
     static final int N_NODOS = 16;
 
     /** Una arista del lazo como geometría: color y cobertura de su gota; altura del cruce según la posición a lo largo de ella. */
-    static final class Cinta implements Geometria {
+    static final class Cinta implements Pintable {
         final GeomGota g; final Gota p; final DoubleUnaryOperator alt;
         Cinta(GeomGota g, Gota p, DoubleUnaryOperator alt) { this.g = g; this.p = p; this.alt = alt; }
         @Override public Rectangle2D bounds() { return p.bounds(); }
         @Override public Shape silueta() { return p.silueta(); }
         @Override public String label() { return null; }
         @Override public double altura() { return 0; }
-        @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
-            p.aporta(x, y, op, modelo, t -> {
+        @Override public Preparado prepara(Modelo modelo) {
+            final Preparado pp = p.prepara(modelo);
+            return (x, y, op, out) -> pp.aporta(x, y, op, t -> {
                 double h = alt.applyAsDouble(g.fraccion(Coordenadas.porRho(g, x, y, Solape.TRAZO).t()));
                 // la regla del Grafo: entre las gotas que contienen el píxel manda primero la que lo tiene en su cuerpo (no en la tapa del nodo)
                 coordenadas.Cortes ck = op.tira().cortes(g);
@@ -63,12 +65,12 @@ public class TrenzaCapas {
     }
 
     /** Un grafo que decide por dentro y emite varias capas, ya ordenadas, todas con la altura de la geometría (0). */
-    static final class GrafoOrdenado implements Geometria {
-        final List<Geometria> cintas; final Rectangle2D caja;
-        GrafoOrdenado(List<Geometria> cintas) {
+    static final class GrafoOrdenado implements Pintable {
+        final List<Pintable> cintas; final Rectangle2D caja;
+        GrafoOrdenado(List<Pintable> cintas) {
             this.cintas = cintas;
             Rectangle2D b = null;
-            for (Geometria c : cintas) { Rectangle2D r = c.bounds(); if (b == null) b = (Rectangle2D) r.clone(); else b.add(r); }
+            for (Pintable c : cintas) { Rectangle2D r = c.bounds(); if (b == null) b = (Rectangle2D) r.clone(); else b.add(r); }
             this.caja = b;
         }
         @Override public Rectangle2D bounds() { return caja; }
@@ -76,19 +78,23 @@ public class TrenzaCapas {
         @Override public String label() { return null; }
         @Override public double altura() { return 0; }
         @Override public boolean alturaUnica() { return true; }      // todo lo que emite lleva la altura de la geometría
-        @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
-            List<Aporte> ts = new ArrayList<>();
-            for (Geometria c : cintas) {
-                Rectangle2D r = c.bounds();
-                if (x >= r.getMinX() - 2 && x <= r.getMaxX() + 2 && y >= r.getMinY() - 2 && y <= r.getMaxY() + 2) c.aporta(x, y, op, modelo, ts::add);
-            }
-            ts.sort(Comparator.comparingDouble(Aporte::altura));       // su regla: cuerpo (+1000) antes que tapa, luego la altura del cruce
-            for (Aporte t : ts) out.accept(new Aporte(t.c0(), t.c1(), t.c2(), t.opacidad(), t.cobertura(), 0));
+        @Override public Preparado prepara(Modelo modelo) {
+            final Preparado[] ps = new Preparado[cintas.size()];
+            for (int i = 0; i < ps.length; i++) ps[i] = cintas.get(i).prepara(modelo);
+            return (x, y, op, out) -> {
+                List<Aporte> ts = new ArrayList<>();
+                for (int i = 0; i < ps.length; i++) {
+                    Rectangle2D r = cintas.get(i).bounds();
+                    if (x >= r.getMinX() - 2 && x <= r.getMaxX() + 2 && y >= r.getMinY() - 2 && y <= r.getMaxY() + 2) ps[i].aporta(x, y, op, ts::add);
+                }
+                ts.sort(Comparator.comparingDouble(Aporte::altura));       // su regla: cuerpo (+1000) antes que tapa, luego la altura del cruce
+                for (Aporte t : ts) out.accept(new Aporte(t.c0(), t.c1(), t.c2(), t.opacidad(), t.cobertura(), 0));
+            };
         }
     }
 
-    static List<Geometria> cintas(List<GeomGota> gotas, TrenzaAleatoria.Datos d, double[] tau, double[] val, double[] ext, int n) {
-        List<Geometria> l = new ArrayList<>();
+    static List<Pintable> cintas(List<GeomGota> gotas, TrenzaAleatoria.Datos d, double[] tau, double[] val, double[] ext, int n) {
+        List<Pintable> l = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             final int ii = i;
             Colores.Lateral a = Colores.Lateral.uniforme(d.color()[i]), b = Colores.Lateral.uniforme(d.color()[(i + 1) % n]);
@@ -109,7 +115,7 @@ public class TrenzaCapas {
         return n;
     }
 
-    static BufferedImage rejilla(int n, Rejilla.Cobertura cb, Geometria g, Opciones op) {
+    static BufferedImage rejilla(int n, Rejilla.Cobertura cb, Pintable g, Opciones op) {
         BufferedImage im = fondo();
         Rejilla r = new Rejilla(n, 32, cb, Rejilla.Filtro.SRGB);
         r.aporta(g, op);
@@ -137,7 +143,7 @@ public class TrenzaCapas {
         double[] tau = new double[K], val = new double[K], ext = new double[K];
         for (int k = 0; k < K; k++) { tau[k] = todas.get(k)[0]; val[k] = (k % 2 == 0) ? 1 : -1; ext[k] = todas.get(k)[2]; }
 
-        Geometria grafo = new GrafoOrdenado(cintas(sinAlt.c().gotas(), d, tau, val, ext, n));
+        Pintable grafo = new GrafoOrdenado(cintas(sinAlt.c().gotas(), d, tau, val, ext, n));
         Opciones op = Opciones.POR_DEFECTO.conSolape(Solape.TRAZO);
 
         long t0 = System.nanoTime();

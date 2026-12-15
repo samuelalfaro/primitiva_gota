@@ -4,7 +4,7 @@ import color.Oklab;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.composicion.Grafo;
 import pintado.Pigmento;
 import pintado.Rejilla;
@@ -71,7 +71,7 @@ public class Acuarela {
     }
 
     /** Mancha de fondo en float: croma que baja y opacidad pequeña, para el lavado. */
-    static Geometria mancha(Random r, double altura, double hue) {
+    static Pintable mancha(Random r, double altura, double hue) {
         double x = 120 + r.nextDouble() * (W - 240), y = 120 + r.nextDouble() * (H - 240), ang = r.nextDouble() * Math.PI, d = 60 + r.nextDouble() * 140;
         GeomGota g = GeomGota.lineal(new Point2D.Double(x, y), 60 + r.nextDouble() * 50, new Point2D.Double(x + d * Math.cos(ang), y + d * Math.sin(ang)), 50 + r.nextDouble() * 50, Perfil.recto());
         double[] ok = Oklab.desdeSrgb(hsb(hue, 0.35, 0.92));

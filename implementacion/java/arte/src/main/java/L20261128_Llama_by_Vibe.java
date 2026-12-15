@@ -3,7 +3,7 @@ import color.Degradado;
 import color.Mezcla;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import geometria.composicion.Gota;
@@ -68,8 +68,8 @@ public class L20261128_Llama_by_Vibe {
         return g.label("serpentina");
     }
 
-    static List<Geometria> escena() {
-        List<Geometria> l = new ArrayList<>();
+    static List<Pintable> escena() {
+        List<Pintable> l = new ArrayList<>();
         // estrellas: las apaga el humo que pasa por delante (la «sustracción»)
         double[][] es = { { 120, 120 }, { 680, 90 }, { 90, 420 }, { 720, 360 }, { 200, 60 }, { 600, 620 }, { 150, 700 }, { 650, 560 } };
         for (double[] e : es) l.add(disco(e[0], e[1], 1.6, 0xB0FFFFFF, 0));
@@ -98,9 +98,9 @@ public class L20261128_Llama_by_Vibe {
         return l;
     }
 
-    static BufferedImage conPlotter(List<Geometria> escena) {
+    static BufferedImage conPlotter(List<Pintable> escena) {
         Grupo raiz = new Grupo();
-        for (Geometria g : escena) raiz.anade(g);
+        for (Pintable g : escena) raiz.anade(g);
         BufferedImage im = lienzo();
         Plotter.raster(im).plot(raiz);
         return im;
@@ -108,9 +108,9 @@ public class L20261128_Llama_by_Vibe {
 
     record Salida(BufferedImage im, Rejilla.Estadisticas e) {}
 
-    static Salida conRejilla(int n, Rejilla.Cobertura cb, List<Geometria> escena) {
+    static Salida conRejilla(int n, Rejilla.Cobertura cb, List<Pintable> escena) {
         Rejilla r = new Rejilla(n, 32, cb, Rejilla.Filtro.SRGB);
-        for (Geometria g : escena) r.aporta(g);
+        for (Pintable g : escena) r.aporta(g);
         BufferedImage im = lienzo();
         return new Salida(im, r.prensa(im));
     }

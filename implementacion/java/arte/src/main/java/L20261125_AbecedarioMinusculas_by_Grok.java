@@ -1,4 +1,4 @@
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
@@ -50,15 +50,15 @@ public class L20261125_AbecedarioMinusculas_by_Grok {
      * Se pasan en el orden en que se escribieron y se agrupan al revés, porque en un único Grafo con Solape.TRAZO quedaba
      * encima la parte escrita antes y en un Grupo queda encima la última.
      */
-    static Geometria grupo(Grafo... partes) {
-        Geometria[] alReves = new Geometria[partes.length];
+    static Pintable grupo(Grafo... partes) {
+        Pintable[] alReves = new Pintable[partes.length];
         for (int i = 0; i < partes.length; i++) alReves[i] = partes[partes.length - 1 - i];
         return new Grupo(alReves);
     }
 
     // ---------- minúsculas ----------
 
-    static Geometria letraA(double ox, double oy) {
+    static Pintable letraA(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.3);
         // bucle + fuste
         var a = n(g, ox + 38, oy + 22, 5.5);
@@ -152,7 +152,7 @@ public class L20261125_AbecedarioMinusculas_by_Grok {
         return g;
     }
 
-    static Geometria letraI(double ox, double oy) {
+    static Pintable letraI(double ox, double oy) {
         Grafo punto = new Grafo().mezcla(RGB).suavizado(0.8);
         n(punto, ox + 28, oy + 12, 4.5);
         Grafo g = new Grafo().mezcla(RGB).suavizado(0.8);
@@ -162,7 +162,7 @@ public class L20261125_AbecedarioMinusculas_by_Grok {
         return grupo(punto, g);
     }
 
-    static Geometria letraJ(double ox, double oy) {
+    static Pintable letraJ(double ox, double oy) {
         Grafo punto = new Grafo().mezcla(RGB).suavizado(1.2);
         n(punto, ox + 38, oy + 12, 4.5);
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.2);
@@ -311,7 +311,7 @@ public class L20261125_AbecedarioMinusculas_by_Grok {
         return g;
     }
 
-    static Geometria letraX(double ox, double oy) {
+    static Pintable letraX(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.0);
         var a = n(g, ox + 14, oy + 28, 5.0);
         var b = n(g, ox + 48, oy + 78, 5.0);
@@ -343,7 +343,7 @@ public class L20261125_AbecedarioMinusculas_by_Grok {
         return g;
     }
 
-    static Geometria letra(char c, double ox, double oy) {
+    static Pintable letra(char c, double ox, double oy) {
         return switch (c) {
             case 'a' -> letraA(ox, oy);
             case 'b' -> letraB(ox, oy);
@@ -391,7 +391,7 @@ public class L20261125_AbecedarioMinusculas_by_Grok {
                 char c = s.charAt(col);
                 double ox = OX0 + col * CW;
                 double oy = OY0 + row * CH;
-                Geometria g = letra(c, ox, oy);
+                Pintable g = letra(c, ox, oy);
                 Plotter.raster(im).plot(g, opt);
             }
         }

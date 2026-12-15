@@ -64,7 +64,7 @@ public final class PruebaPrototipoPintable {
 
         for (double x = 12; x < 42; x += 3) {
             List<Aporte> actual = new ArrayList<>(), externo = new ArrayList<>();
-            grafo.aporta(x, 70, op, Modelo.SRGB, actual::add);
+            grafo.prepara(Modelo.SRGB).aporta(x, 70, op, actual::add);
             new PrototipoPintable.Escena(Modelo.SRGB, List.of(separado))
                     .aporta(x, 70, op, externo::add);
             if (!actual.equals(externo))
@@ -79,7 +79,7 @@ public final class PruebaPrototipoPintable {
                 .arista(arista.geom(), relleno).textura(textura);
         for (double x = 12; x < 42; x += 3) {
             List<Aporte> actual = new ArrayList<>(), externo = new ArrayList<>();
-            grafo.aporta(x, 70, op, Modelo.SRGB, actual::add);
+            grafo.prepara(Modelo.SRGB).aporta(x, 70, op, actual::add);
             new PrototipoPintable.Escena(Modelo.SRGB, List.of(conTextura))
                     .aporta(x, 70, op, externo::add);
             if (!actual.equals(externo))
@@ -104,7 +104,7 @@ public final class PruebaPrototipoPintable {
         for (double x = 4; x <= 48; x += 2) {
             for (double y = 62; y <= 78; y += 2) {
                 List<Aporte> actual = new ArrayList<>(), externo = new ArrayList<>();
-                grafo.aporta(x, y, Opciones.POR_DEFECTO, Modelo.SRGB, actual::add);
+                grafo.prepara(Modelo.SRGB).aporta(x, y, Opciones.POR_DEFECTO, actual::add);
                 new PrototipoPintable.Escena(Modelo.SRGB, List.of(separado))
                         .aporta(x, y, Opciones.POR_DEFECTO, externo::add);
                 if (!actual.equals(externo))
@@ -227,14 +227,14 @@ public final class PruebaPrototipoPintable {
                     for (double x = r.getMinX() - 1; x <= r.getMaxX() + 1; x += 1.5)
                         for (double y = r.getMinY() - 1; y <= r.getMaxY() + 1; y += 1.5) {
                             List<Aporte> actual = new ArrayList<>(), externo = new ArrayList<>();
-                            g.aporta(x, y, op, Modelo.SRGB, actual::add);
+                            g.prepara(Modelo.SRGB).aporta(x, y, op, actual::add);
                             new PrototipoPintable.Escena(Modelo.SRGB, List.of(p)).aporta(x, y, op, externo::add);
                             if (!actual.equals(externo))
                                 throw new AssertionError(etiqueta + " en (" + x + ", " + y + "): " + actual + " != " + externo);
                             for (Caso c : preparados) {
                                 g.interpolacionNativa(c.nativa());
                                 List<Aporte> prod = new ArrayList<>(), prep = new ArrayList<>();
-                                g.aporta(x, y, op, c.modelo(), prod::add);
+                                g.prepara(c.modelo()).aporta(x, y, op, prod::add);
                                 c.prep().aporta(x, y, op, prep::add);
                                 if (!prod.equals(prep))
                                     throw new AssertionError(etiqueta + " " + c.modelo() + (c.nativa() ? " nativo" : "") + " en (" + x + ", " + y + "): " + prod + " != " + prep);
@@ -267,7 +267,7 @@ public final class PruebaPrototipoPintable {
             for (double x = 0; x <= 84; x += 1) {
                 for (double y = 60; y <= 80; y += 1) {
                     List<Aporte> actual = new ArrayList<>(), separado = new ArrayList<>();
-                    referencia.aporta(x, y, Opciones.POR_DEFECTO, Modelo.SRGB, actual::add);
+                    referencia.prepara(Modelo.SRGB).aporta(x, y, Opciones.POR_DEFECTO, actual::add);
                     new PrototipoPintable.Escena(Modelo.SRGB, List.of(externo))
                             .aporta(x, y, Opciones.POR_DEFECTO, separado::add);
                     if (!actual.equals(separado))
@@ -304,7 +304,7 @@ public final class PruebaPrototipoPintable {
 
     private static int color(Grafo grafo, double x, double y) {
         List<Aporte> aportes = new ArrayList<>();
-        grafo.aporta(x, y, Opciones.POR_DEFECTO, Modelo.SRGB, aportes::add);
+        grafo.prepara(Modelo.SRGB).aporta(x, y, Opciones.POR_DEFECTO, aportes::add);
         if (aportes.isEmpty()) return 0;
         Aporte aporte = aportes.get(0);
         return (int) Math.round(aporte.c0() * 255) << 16

@@ -33,7 +33,7 @@ public class PigmentoPruebas {
         GeomGota g = GeomGota.lineal(new Point2D.Double(50, 50), 20, new Point2D.Double(120, 50), 20, Perfil.recto());
         var geo = Pigmento.gota(g, d, d, d, d, 2.5);
         List<Aporte> r = new ArrayList<>();
-        geo.aporta(x, y, Opciones.POR_DEFECTO, m, r::add);
+        geo.prepara(m).aporta(x, y, Opciones.POR_DEFECTO, r::add);
         return r;
     }
 

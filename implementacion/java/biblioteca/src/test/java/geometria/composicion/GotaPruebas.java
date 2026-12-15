@@ -8,7 +8,7 @@ import coordenadas.Opciones;
 import coordenadas.Solape;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import java.awt.Shape;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -18,8 +18,8 @@ import java.util.List;
 import pintado.Plotter;
 
 /**
- * Pruebas de {@link Gota} (una gota con relleno como {@link Geometria}): pintar la geometría con
- * {@code Plotter.plot(Geometria, Opciones)} da exactamente los mismos píxeles que {@code plot(GeomGota, Relleno, Opciones)},
+ * Pruebas de {@link Gota} (una gota con relleno como {@link Pintable}): pintar la geometría con
+ * {@code Plotter.plot(Pintable, Opciones)} da exactamente los mismos píxeles que {@code plot(GeomGota, Relleno, Opciones)},
  * y la silueta, los límites y los metadatos son coherentes con la máscara de la gota.
  */
 public class GotaPruebas {
@@ -114,10 +114,10 @@ public class GotaPruebas {
         int maxPlano = 0, maxTrazo = 0;
         for (int j = 0; j < H; j += 3) for (int i = 0; i < W; i += 3) {
             int[] n = { 0 };
-            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.PLANO), Modelo.SRGB, t -> n[0]++);
+            pl.prepara(Modelo.SRGB).aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.PLANO), t -> n[0]++);
             maxPlano = Math.max(maxPlano, n[0]);
             n[0] = 0;
-            pl.aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.TRAZO), Modelo.SRGB, t -> n[0]++);
+            pl.prepara(Modelo.SRGB).aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO.conSolape(Solape.TRAZO), t -> n[0]++);
             maxTrazo = Math.max(maxTrazo, n[0]);
         }
         comprueba("PLANO entrega como mucho un aporte por píxel", maxPlano <= 1, "máx " + maxPlano);

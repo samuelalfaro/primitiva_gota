@@ -539,6 +539,7 @@ public class GrafoPruebas {
         // Grafo = GeomGrafo (geometría) + estilo: la parte geométrica es la misma, no sabe de color y los cambios de geometría se pintan.
         var gg = c.geom();
         comprueba("geom() da las mismas gotas que el Grafo", gg.gotas().equals(c.gotas()) && gg.nodos().size() == 3 && gg.aristas().size() == 2, "");
+        comprueba("GeomGrafo es una Geometria sin pintar; Grafo es Pintable", gg instanceof geometria.Geometria && !(((Object) gg) instanceof geometria.Pintable) && c instanceof geometria.Pintable, "");
         comprueba("la vista del nodo y el nodo geométrico coinciden", a.geom() == gg.nodos().get(0) && a.x() == 50 && a.radio() == 10, "");
         int[] antesColor = datos(pinta(c));
         var e = c.nodo(50, 150, 10).color(0xFFFFFF00);

@@ -1,4 +1,4 @@
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
@@ -60,8 +60,8 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
      * Grafos. Se pasan en el orden en que se escribieron y se agrupan al revés, porque en un único Grafo con Solape.TRAZO
      * quedaba encima la parte escrita antes y en un Grupo queda encima la última.
      */
-    static Geometria grupo(Grafo... partes) {
-        Geometria[] alReves = new Geometria[partes.length];
+    static Pintable grupo(Grafo... partes) {
+        Pintable[] alReves = new Pintable[partes.length];
         for (int i = 0; i < partes.length; i++) alReves[i] = partes[partes.length - 1 - i];
         return new Grupo(alReves);
     }
@@ -70,7 +70,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
 
     // ---------- letras ----------
 
-    static Geometria letraA(double ox, double oy) {
+    static Pintable letraA(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.2);
         // dos diagonales + travesaño
         var top = n(g, ox + 40, oy + 12, 5.5);
@@ -155,7 +155,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
         return g;
     }
 
-    static Geometria letraH(double ox, double oy) {
+    static Pintable letraH(double ox, double oy) {
         Grafo g = parte(1.0), h = parte(1.0), barra = parte(1.0);
         tallo(g, ox + 18, oy + 12, oy + 95, 6.0);
         tallo(h, ox + 62, oy + 12, oy + 95, 6.0);
@@ -180,7 +180,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
         return g;
     }
 
-    static Geometria letraK(double ox, double oy) {
+    static Pintable letraK(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.1);
         tallo(g, ox + 18, oy + 12, oy + 95, 6.0);
         Grafo h = parte(1.1);
@@ -246,7 +246,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
         return g;
     }
 
-    static Geometria letraQ(double ox, double oy) {
+    static Pintable letraQ(double ox, double oy) {
         Grafo g = letraO(ox, oy);
         // cola
         Grafo h = parte(1.2);
@@ -318,7 +318,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
         return g;
     }
 
-    static Geometria letraX(double ox, double oy) {
+    static Pintable letraX(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.1);
         var a = n(g, ox + 16, oy + 12, 5.5);
         var b = n(g, ox + 64, oy + 95, 5.5);
@@ -356,7 +356,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
         return letraO(ox, oy);
     }
 
-    static Geometria dig1(double ox, double oy) {
+    static Pintable dig1(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(0.9);
         tallo(g, ox + 42, oy + 12, oy + 95, 6.5);
         Grafo h = parte(0.9);
@@ -383,7 +383,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
         return g;
     }
 
-    static Geometria dig4(double ox, double oy) {
+    static Pintable dig4(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.1);
         var a = n(g, ox + 22, oy + 12, 5.5);
         var b = n(g, ox + 18, oy + 62, 6.0);
@@ -396,7 +396,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
         return grupo(g, h);
     }
 
-    static Geometria dig5(double ox, double oy) {
+    static Pintable dig5(double ox, double oy) {
         Grafo g = new Grafo().mezcla(RGB).suavizado(1.3);
         var tL = n(g, ox + 58, oy + 14, 5.0);
         var tR = n(g, ox + 18, oy + 14, 5.5);
@@ -455,7 +455,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
 
     // ---------- lámina ----------
 
-    static Geometria letra(char c, double ox, double oy) {
+    static Pintable letra(char c, double ox, double oy) {
         return switch (c) {
             case 'A' -> letraA(ox, oy);
             case 'B' -> letraB(ox, oy);
@@ -516,7 +516,7 @@ public class L20261125_AbecedarioMayusculas_by_Grok {
                 if (c == ' ') continue;
                 double ox = OX0 + col * CW;
                 double oy = OY0 + row * CH;
-                Geometria g = letra(c, ox, oy);
+                Pintable g = letra(c, ox, oy);
                 Plotter.raster(im).plot(g, opt);
             }
         }

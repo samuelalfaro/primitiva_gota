@@ -4,7 +4,7 @@ import color.Mezcla;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -66,7 +66,7 @@ public class L20261128_Loto_by_Grok {
         }
     }
 
-    static Geometria petalo(double ang, double r0, double r1, double anchoBase, double anchoPunta,
+    static Pintable petalo(double ang, double r0, double r1, double anchoBase, double anchoPunta,
                             int color, double altura, double curva) {
         double ux = Math.cos(ang), uy = Math.sin(ang);
         double nx = -uy, ny = ux;
@@ -95,7 +95,7 @@ public class L20261128_Loto_by_Grok {
                 RGB)).conAltura(altura);
     }
 
-    static Geometria disco(double r, int centro, int borde, double altura) {
+    static Pintable disco(double r, int centro, int borde, double altura) {
         Point2D.Double a = new Point2D.Double(CX, CY);
         Point2D.Double b = new Point2D.Double(CX + 0.4, CY);
         GeomGota g = GeomGota.lineal(a, r, b, r, Perfil.recto());
@@ -103,8 +103,8 @@ public class L20261128_Loto_by_Grok {
                 .conAltura(altura);
     }
 
-    static java.util.List<Geometria> escena() {
-        java.util.List<Geometria> l = new java.util.ArrayList<>();
+    static java.util.List<Pintable> escena() {
+        java.util.List<Pintable> l = new java.util.ArrayList<>();
 
         int nExt = 8;
         for (int i = 0; i < nExt; i++) {
@@ -150,7 +150,7 @@ public class L20261128_Loto_by_Grok {
         fondoAgua(im);
 
         Rejilla rej = new Rejilla(2, 32, Rejilla.Cobertura.ESTRECHADA, Rejilla.Filtro.LINEAL);
-        for (Geometria g : escena()) {
+        for (Pintable g : escena()) {
             rej.aporta(g, Opciones.POR_DEFECTO);
         }
 

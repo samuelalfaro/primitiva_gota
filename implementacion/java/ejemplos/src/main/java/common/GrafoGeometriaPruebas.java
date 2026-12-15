@@ -5,7 +5,7 @@ import coordenadas.Opciones;
 import color.Texturas;
 import color.Combinacion;
 import coordenadas.Solape;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.composicion.Grafo;
 import java.awt.Shape;
 import java.awt.image.BufferedImage;
@@ -16,7 +16,7 @@ import java.util.Random;
 import pintado.Plotter;
 
 /**
- * Pruebas de {@link Grafo} como {@link Geometria}: pintarlo con {@code Plotter.plot(grafo, op)} es estable con la memoria
+ * Pruebas de {@link Grafo} como {@link Pintable}: pintarlo con {@code Plotter.plot(grafo, op)} es estable con la memoria
  * por opciones (todos los solapes y costuras, con suavizado y con alturas por arista) y se invalida al modificar el grafo;
  * su silueta, sus límites y sus metadatos son coherentes con {@code contiene} y {@code sdf}; y la textura es del grafo.
  */

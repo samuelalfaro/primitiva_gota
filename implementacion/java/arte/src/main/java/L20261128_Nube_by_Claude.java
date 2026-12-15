@@ -3,7 +3,7 @@ import color.Mezcla;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import geometria.composicion.Gota;
@@ -33,7 +33,7 @@ public class L20261128_Nube_by_Claude {
 
     static final int W = 640, H = 640, FONDO = 0xFFF4F1EA;
 
-    record Hoja(Geometria g, double altura, String tipo) {}
+    record Hoja(Pintable g, double altura, String tipo) {}
 
     static BufferedImage lienzo() {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
@@ -86,23 +86,23 @@ public class L20261128_Nube_by_Claude {
     }
 
     /** Altura efectiva de cada hoja: se recorre el árbol sumando los desplazamientos de los Grupos. */
-    static void efectivas(Geometria g, double acum, java.util.Map<Geometria, Double> out) {
+    static void efectivas(Pintable g, double acum, java.util.Map<Pintable, Double> out) {
         if (g instanceof Grupo gr) { final double a = acum + gr.altura(); gr.acepta(new geometria.Visitante() {
-            @Override public void hoja(Geometria h) { if (h != gr) out.put(h, a + h.altura()); }
+            @Override public void hoja(geometria.Geometria h) { if (h != gr) out.put((Pintable) h, a + h.altura()); }
         }); }
         else out.put(g, acum + g.altura());
     }
     
     public static void main(String[] args) throws Exception {
         Random r = new Random(86);
-        List<Geometria> raices = new ArrayList<>();
+        List<Pintable> raices = new ArrayList<>();
         for (int i = 0; i < 7; i++) raices.add(gota(r, i * 1.9 + r.nextDouble()));
         for (int i = 0; i < 7; i++) raices.add(grafo(r, i * 1.9 + 0.95 + r.nextDouble() * 0.5));
         for (int i = 0; i < 4; i++) raices.add(grupo(r, 2 + i * 3.1 + r.nextDouble(), 0, new ArrayList<>(), i == 3));
 
         BufferedImage im = lienzo();
         new Rejilla(3, 32, Rejilla.Cobertura.ESTRECHADA, Rejilla.Filtro.SRGB)
-                .aporta(new Grupo(raices.toArray(new Geometria[0])), Opciones.POR_DEFECTO).prensa(im);
+                .aporta(new Grupo(raices.toArray(new Pintable[0])), Opciones.POR_DEFECTO).prensa(im);
         Path png = Exporta.imagen(L20261128_Nube_by_Claude.class, im, args);
         System.out.println("L20261128_Nube_by_Claude -> " + png.toAbsolutePath());
     }

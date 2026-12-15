@@ -11,7 +11,7 @@ import java.awt.image.DataBufferInt;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
-import geometria.Geometria;
+import geometria.Pintable;
 import color.Modelo;
 import pintado.Pigmento;
 import pintado.Rejilla;
@@ -45,7 +45,7 @@ public class L20261129_Amapolas_by_Claude {
         return x -> { x = Math.max(0, Math.min(1, x)); return (int) Math.round(255 * Math.min(1, a0 * BORDE.applyAsDouble(x))) << 24 | rgb; };
     }
 
-    static Geometria mancha(double x1, double y1, double r1, double x2, double y2, double r2, int rgb, double a0, double altura) {
+    static Pintable mancha(double x1, double y1, double r1, double x2, double y2, double r2, int rgb, double a0, double altura) {
         Pigmento.Degradado f = pig(rgb, a0);
         return Pigmento.gota(GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto()), f, f, f, f, altura);
     }

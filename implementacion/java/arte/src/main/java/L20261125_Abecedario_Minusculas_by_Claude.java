@@ -1,4 +1,4 @@
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
@@ -84,8 +84,8 @@ public class L20261125_Abecedario_Minusculas_by_Claude {
         return i;
     }
 
-    static Geometria geometria(List<Grafo> partes) {
-        return partes.size() == 1 ? partes.get(0) : new Grupo(partes.toArray(new Geometria[0]));
+    static Pintable geometria(List<Grafo> partes) {
+        return partes.size() == 1 ? partes.get(0) : new Grupo(partes.toArray(new Pintable[0]));
     }
 
     public static void main(String[] args) throws Exception {

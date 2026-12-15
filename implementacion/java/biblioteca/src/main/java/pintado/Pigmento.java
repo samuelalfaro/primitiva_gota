@@ -9,7 +9,8 @@ import coordenadas.Punto;
 import forma.Camino;
 import forma.GeomGota;
 import geometria.Aporte;
-import geometria.Geometria;
+import geometria.Pintable;
+import geometria.Preparado;
 import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -20,7 +21,7 @@ import java.util.function.Consumer;
 
 /**
  * PROTOTIPO #86: el color de un punto como pigmento: Oklab (L, a, b; sin recortar) y opacidad del material, sin cobertura
- * ni altura. Con {@link #gota} se obtiene una {@link Geometria} que colorea una gota con degradados de pigmentos.
+ * ni altura. Con {@link #gota} se obtiene un {@link Pintable} que colorea una gota con degradados de pigmentos.
  */
 public record Pigmento(double L, double a, double b, double opacidad) {
 
@@ -48,19 +49,19 @@ public record Pigmento(double L, double a, double b, double opacidad) {
     @FunctionalInterface public interface Degradado { Pigmento en(double x); }
 
     /**
-     * Una GeomGota con las cinco funciones en pigmentos (la espina se toma constante: color del centro). Es una {@link Geometria}
+     * Una GeomGota con las cinco funciones en pigmentos (la espina se toma constante: color del centro). Es un {@link Pintable}
      * más: los pigmentos (Oklab) se entregan en el modelo que pide quien compone, y las opciones son las de {@code aporta}.
      */
-    public static Geometria gota(GeomGota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
+    public static Pintable gota(GeomGota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
         return gota(gota, Mezcla.OKLAB, normal1, contra1, normal2, contra2, altura);
     }
 
     /** Como {@link #gota(GeomGota, Degradado, Degradado, Degradado, Degradado, double)}, eligiendo el espacio en que se mezclan los colores. */
-    public static Geometria gota(GeomGota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
+    public static Pintable gota(GeomGota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
         return new GotaPigmento(gota, mezcla, normal1, contra1, normal2, contra2, altura);
     }
 
-    private static final class GotaPigmento implements Geometria {
+    private static final class GotaPigmento implements Pintable {
         private final GeomGota gota;
         private final Mezcla mezcla;
         private final Degradado normal1, contra1, normal2, contra2;
@@ -81,14 +82,16 @@ public record Pigmento(double L, double a, double b, double opacidad) {
     @Override public boolean alturaUnica() { return true; }
         @Override public List<? extends Camino> caminos() { return List.of(gota); }
 
-        @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
-            final double[] ac = cortes.computeIfAbsent(op, o -> { var c = o.tira().cortes(gota); return new double[] { c.c1(), c.c3() }; });
-            final double[] m = new double[3];
-            op.solape().capas(gota, Coordenadas.de(gota, op), x, y, capa -> {
-                Pigmento c = color(capa.punto(), ac[0], ac[1]);
-                modelo.desde(Modelo.OKLAB, c.L, c.a, c.b, m);
-                out.accept(new Aporte((float) m[0], (float) m[1], (float) m[2], (float) c.opacidad, capa.cobertura(), altura));
-            });
+        @Override public Preparado prepara(Modelo modelo) {
+            return (x, y, op, out) -> {
+                final double[] ac = cortes.computeIfAbsent(op, o -> { var c = o.tira().cortes(gota); return new double[] { c.c1(), c.c3() }; });
+                final double[] m = new double[3];
+                op.solape().capas(gota, Coordenadas.de(gota, op), x, y, capa -> {
+                    Pigmento c = color(capa.punto(), ac[0], ac[1]);
+                    modelo.desde(Modelo.OKLAB, c.L, c.a, c.b, m);
+                    out.accept(new Aporte((float) m[0], (float) m[1], (float) m[2], (float) c.opacidad, capa.cobertura(), altura));
+                });
+            };
         }
 
         private Pigmento color(Punto p, double a1, double a3) {

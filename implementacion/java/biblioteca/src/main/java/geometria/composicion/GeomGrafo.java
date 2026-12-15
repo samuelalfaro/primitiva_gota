@@ -2,6 +2,7 @@ package geometria.composicion;
 
 import color.Relleno;
 import coordenadas.Solape;
+import geometria.Geometria;
 import coordenadas.Opciones;
 import coordenadas.Cortes;
 import coordenadas.Tira;
@@ -63,7 +64,7 @@ import java.util.function.DoubleUnaryOperator;
  *       entre ramas. Las puntas son la media de los colores de los lados: no hay color de extremo.</li>
  * </ul>
  */
-public final class GeomGrafo {
+public final class GeomGrafo implements Geometria {
 
     /** Resultado geométrico de consultar el píxel ganador, sin incluir su color; inicio y fin siguen el sentido de la gota. */
     public record Impacto(GeomGota gota, Arista arista, Nodo inicio, Nodo fin, Punto punto,
@@ -285,6 +286,9 @@ public final class GeomGrafo {
     }
 
     public String label() { return label; }
+
+    /** Los caminos de sus gotas, en orden. */
+    @Override public List<GeomGota> caminos() { return gotas(); }
 
     /** Metadato de depuración. */
     public GeomGrafo label(String label) { this.label = label; return this; }

@@ -1,5 +1,5 @@
 // FIXME COPIA DUPLICADA: la lámina vive en arte como L20261125_Abecedario_by_Vibe; borrar esta copia más adelante.
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import forma.GeomGota;
@@ -274,7 +274,7 @@ public class Abecedario {
     }
 
     /** Un glifo con varias partes sin unir (la «i», la «j»…) es un Grupo de Grafos conexos; con una sola parte, el Grafo. */
-    static Geometria construye(Glifo g, double dx, double dy) {
+    static Pintable construye(Glifo g, double dx, double dy) {
         int m = g.nodos().length;
         int[] raiz = new int[m];
         for (int i = 0; i < m; i++) raiz[i] = i;
@@ -292,9 +292,9 @@ public class Abecedario {
                             new GeomGota.Vec((na.x() - nb.x()) / 3, (na.y() - nb.y()) / 3));
             }
         }
-        java.util.List<Geometria> gs = new java.util.ArrayList<>();
+        java.util.List<Pintable> gs = new java.util.ArrayList<>();
         for (Grafo c : partes.values()) gs.add(c.relajar().alisar());
-        return gs.size() == 1 ? gs.get(0) : new Grupo(gs.toArray(new Geometria[0]));
+        return gs.size() == 1 ? gs.get(0) : new Grupo(gs.toArray(new Pintable[0]));
     }
 
     private static int busca(int[] raiz, int i) {

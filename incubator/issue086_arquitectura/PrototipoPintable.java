@@ -410,17 +410,16 @@ public final class PrototipoPintable {
     }
 
     /** Puente temporal para que un Pintable use el Plotter raster actual sin que su estilo reciba el modelo. */
-    public static Geometria paraPlotter(Pintable pintable) {
+    public static geometria.Pintable paraPlotter(Pintable pintable) {
         Objects.requireNonNull(pintable, "pintable");
         Forma forma = pintable.forma();
-        return new Geometria() {
+        return new geometria.Pintable() {
             @Override public Rectangle2D bounds() { return forma.bounds(); }
             @Override public Shape silueta() { return forma.silueta(); }
             @Override public String label() { return null; }
             @Override public double altura() { return 0; }
-            @Override public void aporta(double x, double y, Opciones opciones, Modelo modelo,
-                                         Consumer<Aporte> salida) {
-                pintable.aporta(x, y, opciones, m ->
+            @Override public geometria.Preparado prepara(Modelo modelo) {
+                return (x, y, opciones, salida) -> pintable.aporta(x, y, opciones, m ->
                         salida.accept(Aporte.de(modelo, m.argb(), m.cobertura(), m.altura())));
             }
         };

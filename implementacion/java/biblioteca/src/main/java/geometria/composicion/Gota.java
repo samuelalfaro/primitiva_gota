@@ -6,7 +6,8 @@ import coordenadas.Contorno;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import forma.GeomGota;
-import geometria.Geometria;
+import geometria.Pintable;
+import geometria.Preparado;
 import geometria.Aporte;
 import java.awt.Shape;
 import java.awt.geom.Path2D;
@@ -21,7 +22,7 @@ import java.util.List;
  * Los aportes de cada píxel salen de las capas que da el solape de las opciones ({@code PLANO}: una; {@code TRAZO}: una por
  * pasada del camino), con el color que el relleno da a su punto.
  */
-public final class Gota implements Geometria {
+public final class Gota implements Pintable {
     private final GeomGota gota;
     private final Relleno relleno;
     private final double altura;
@@ -58,9 +59,11 @@ public final class Gota implements Geometria {
     @Override public double altura() { return altura; }
     @Override public boolean alturaUnica() { return true; }
 
-    @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
-        final Relleno rel = rellenos.computeIfAbsent(op, o -> relleno.para(gota, o));
-        op.solape().capas(gota, Coordenadas.de(gota, op), x, y,
-                capa -> out.accept(Aporte.de(modelo, rel.argb(capa.punto()), capa.cobertura(), altura)));
+    @Override public Preparado prepara(Modelo modelo) {
+        return (x, y, op, out) -> {
+            final Relleno rel = rellenos.computeIfAbsent(op, o -> relleno.para(gota, o));
+            op.solape().capas(gota, Coordenadas.de(gota, op), x, y,
+                    capa -> out.accept(Aporte.de(modelo, rel.argb(capa.punto()), capa.cobertura(), altura)));
+        };
     }
 }

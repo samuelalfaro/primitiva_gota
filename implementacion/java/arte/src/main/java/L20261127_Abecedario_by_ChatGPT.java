@@ -1,5 +1,5 @@
 import color.Mezcla;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
@@ -111,11 +111,11 @@ public class L20261127_Abecedario_by_ChatGPT {
     }
 
     /** Cada trazo es una polilínea de nodos propios, sin unir a los demás: un Grafo conexo por trazo y el glifo es su Grupo. */
-    static Geometria glifo(char c, int ox, int oy) {
+    static Pintable glifo(char c, int ox, int oy) {
         List<Trazo> trazos = dibujo(c);
         int cuenta = trazos.stream().mapToInt(q -> q.xy.length / 2).sum();
         int i = 0;
-        List<Geometria> partes = new java.util.ArrayList<>();
+        List<Pintable> partes = new java.util.ArrayList<>();
         for (Trazo trazo : trazos) {
             Grafo forma = new Grafo().mezcla(Mezcla.RGB).suavizado(1.35);
             int n = trazo.xy.length / 2;
@@ -128,7 +128,7 @@ public class L20261127_Abecedario_by_ChatGPT {
             for (int k = 0; k + 1 < n; k++) forma.arista(nodos[k], nodos[k + 1]);
             partes.add(forma.relajar().alisar());
         }
-        return partes.size() == 1 ? partes.get(0) : new Grupo(partes.toArray(new Geometria[0]));
+        return partes.size() == 1 ? partes.get(0) : new Grupo(partes.toArray(new Pintable[0]));
     }
 
     public static void main(String[] args) throws Exception {

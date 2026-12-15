@@ -38,7 +38,7 @@ public class GrafoConcurrenciaPruebas {
         StringBuilder sb = new StringBuilder(bb.toString());
         for (int i = 0; i < 12; i++) {
             int[] n = { 0 };
-            g.aporta(40 + 25 * i, 100 + (i % 3) * 20, Opciones.POR_DEFECTO, Modelo.SRGB, t -> n[0]++);
+            g.prepara(Modelo.SRGB).aporta(40 + 25 * i, 100 + (i % 3) * 20, Opciones.POR_DEFECTO, t -> n[0]++);
             sb.append(' ').append(n[0]);
         }
         return sb.toString();

@@ -4,7 +4,7 @@ import color.Relleno;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -38,11 +38,11 @@ import java.util.zip.CRC32;
  */
 public class RendimientoEscenas {
 
-    record Escena(String nombre, int w, int h, List<Geometria> geos) {}
+    record Escena(String nombre, int w, int h, List<Pintable> geos) {}
 
     static final Opciones OP = Opciones.POR_DEFECTO;
 
-    static Geometria gota(double x1, double y1, double r1, double x2, double y2, double r2, int argb, double altura) {
+    static Pintable gota(double x1, double y1, double r1, double x2, double y2, double r2, int argb, double altura) {
         GeomGota g = GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
         return Gota.de(g, Relleno.solido(argb)).conAltura(altura);
     }
@@ -53,7 +53,7 @@ public class RendimientoEscenas {
         final List<Escena> r = new ArrayList<>();
         Random rnd = new Random(1);
 
-        List<Geometria> v = new ArrayList<>();
+        List<Pintable> v = new ArrayList<>();
         for (int i = 0; i < 2000; i++) {
             double x = 20 + rnd.nextDouble() * 760, y = 20 + rnd.nextDouble() * 760, a = rnd.nextDouble() * 6.28, l = 6 + rnd.nextDouble() * 20;
             v.add(gota(x, y, 3 + rnd.nextDouble() * 6, x + l * Math.cos(a), y + l * Math.sin(a), 3 + rnd.nextDouble() * 6, color(rnd, 255), i));
@@ -96,33 +96,33 @@ public class RendimientoEscenas {
         return r;
     }
 
-    interface Motor { String nombre(); String pinta(BufferedImage im, List<Geometria> geos); }
+    interface Motor { String nombre(); String pinta(BufferedImage im, List<Pintable> geos); }
 
     static final List<Motor> MOTORES = List.of(
         new Motor() {
             public String nombre() { return "Plotter"; }
-            public String pinta(BufferedImage im, List<Geometria> geos) { Plotter p = Plotter.raster(im); for (Geometria g : geos) p.plot(g, OP); return ""; }
+            public String pinta(BufferedImage im, List<Pintable> geos) { Plotter p = Plotter.raster(im); for (Pintable g : geos) p.plot(g, OP); return ""; }
         },
         new Motor() {
             public String nombre() { return "Rejilla1"; }
-            public String pinta(BufferedImage im, List<Geometria> geos) {
+            public String pinta(BufferedImage im, List<Pintable> geos) {
                 Rejilla rj = new Rejilla(1, 32, Rejilla.Cobertura.TAL_CUAL, Rejilla.Filtro.SRGB);
-                for (Geometria g : geos) rj.aporta(g, OP);
+                for (Pintable g : geos) rj.aporta(g, OP);
                 return "prof " + rj.prensa(im).maxProfundidad();
             }
         },
         new Motor() {
             public String nombre() { return "RejillaF1"; }
-            public String pinta(BufferedImage im, List<Geometria> geos) {
+            public String pinta(BufferedImage im, List<Pintable> geos) {
                 RejillaF rj = new RejillaF(1, 32, Rejilla.Cobertura.TAL_CUAL, color.Modelo.SRGB);
-                for (Geometria g : geos) rj.aporta(g, OP);
+                for (Pintable g : geos) rj.aporta(g, OP);
                 return "prof " + rj.prensa(im).maxProfundidad();
             }
         },
         new Motor() {
             public String nombre() { return "Rejilla1/geo"; }
-            public String pinta(BufferedImage im, List<Geometria> geos) {
-                for (Geometria g : geos) new Rejilla(1, 32, Rejilla.Cobertura.TAL_CUAL, Rejilla.Filtro.SRGB).aporta(g, OP).prensa(im);
+            public String pinta(BufferedImage im, List<Pintable> geos) {
+                for (Pintable g : geos) new Rejilla(1, 32, Rejilla.Cobertura.TAL_CUAL, Rejilla.Filtro.SRGB).aporta(g, OP).prensa(im);
                 return "";
             }
         });
@@ -154,7 +154,7 @@ public class RendimientoEscenas {
         System.out.printf("%-28s %-14s %9s  %-8s %s%n", "escena", "motor", "ms", "crc32", "");
         for (Escena e : escenas()) {
             if (!e.nombre().contains(filtroEscena)) continue;
-            for (Geometria g : e.geos()) g.bounds();                       // construcción perezosa fuera del cronómetro
+            for (Pintable g : e.geos()) g.bounds();                       // construcción perezosa fuera del cronómetro
             for (Motor m : MOTORES) {
                 if (!m.nombre().contains(filtroMotor)) continue;
                 long[] t = new long[reps];

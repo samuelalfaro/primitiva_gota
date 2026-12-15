@@ -4,7 +4,7 @@ import color.Mezcla;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import forma.Perfil;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import geometria.composicion.Gota;
@@ -61,8 +61,8 @@ public class L20261128_Nube_by_Vibe {
     }
 
     /** La nube: tres gotas grandes, la serpiente y un grupo de dos gotas peque&ntilde;as; las alturas vienen en el array. */
-    static List<Geometria> nube(double[] a) {
-        List<Geometria> l = new ArrayList<>();
+    static List<Pintable> nube(double[] a) {
+        List<Pintable> l = new ArrayList<>();
         l.add(disco(300, 330, 150, ROJO, a[0]));
         l.add(disco(500, 330, 150, VERDE, a[1]));
         l.add(disco(400, 500, 150, AZUL, a[2]));
@@ -71,13 +71,13 @@ public class L20261128_Nube_by_Vibe {
         return l;
     }
 
-    static Grupo raiz(List<Geometria> escena) {
+    static Grupo raiz(List<Pintable> escena) {
         Grupo g = new Grupo();
-        for (Geometria x : escena) g.anade(x);
+        for (Pintable x : escena) g.anade(x);
         return g;
     }
 
-    static BufferedImage conPlotter(List<Geometria> escena) {
+    static BufferedImage conPlotter(List<Pintable> escena) {
         BufferedImage im = lienzo();
         Plotter.raster(im).plot(raiz(escena));
         return im;
@@ -85,9 +85,9 @@ public class L20261128_Nube_by_Vibe {
 
     record Salida(BufferedImage im, Rejilla.Estadisticas e) {}
 
-    static Salida conRejilla(int n, Rejilla.Cobertura cb, List<Geometria> escena) {
+    static Salida conRejilla(int n, Rejilla.Cobertura cb, List<Pintable> escena) {
         Rejilla r = new Rejilla(n, 32, cb, Rejilla.Filtro.SRGB);
-        for (Geometria g : escena) r.aporta(g);
+        for (Pintable g : escena) r.aporta(g);
         BufferedImage im = lienzo();
         return new Salida(im, r.prensa(im));
     }
@@ -104,11 +104,11 @@ public class L20261128_Nube_by_Vibe {
     }
 
     /** Mapa de profundidad de la nube: n&uacute;mero de capas con cobertura &gt; 0 por p&iacute;xel, por consulta directa. */
-    static void profundidad(List<Geometria> escena, File dir) throws Exception {
+    static void profundidad(List<Pintable> escena, File dir) throws Exception {
         int[] cuenta = new int[W * H], hist = new int[8];
         for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
             int[] k = new int[1];
-            raiz(escena).aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO, color.Modelo.SRGB, t -> { if (t.cobertura() > 0.001) k[0]++; });
+            raiz(escena).prepara(color.Modelo.SRGB).aporta(i + 0.5, j + 0.5, Opciones.POR_DEFECTO, t -> { if (t.cobertura() > 0.001) k[0]++; });
             cuenta[j * W + i] = k[0];
             hist[Math.min(k[0], 7)]++;
         }
@@ -156,9 +156,9 @@ public class L20261128_Nube_by_Vibe {
         Exporta.imagen(L20261128_Nube_by_Vibe.class, d.im(), dir.toPath(), "D_permutada");
 
         double[] cero = { 0, 0, 0, 0, 0 };
-        List<Geometria> e1s = nube(cero);
+        List<Pintable> e1s = nube(cero);
         Salida e1 = conRejilla(1, Rejilla.Cobertura.TAL_CUAL, e1s);
-        List<Geometria> e2s = nube(cero);
+        List<Pintable> e2s = nube(cero);
         Collections.reverse(e2s);
         Salida e2 = conRejilla(1, Rejilla.Cobertura.TAL_CUAL, e2s);
         BufferedImage aE = conPlotter(e1s);

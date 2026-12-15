@@ -4,7 +4,8 @@ import color.Modelo;
 import color.Oklab;
 import coordenadas.Opciones;
 import geometria.Aporte;
-import geometria.Geometria;
+import geometria.Pintable;
+import geometria.Preparado;
 import utils.Ordena;
 import utils.Zonas;
 import java.awt.geom.Rectangle2D;
@@ -28,16 +29,17 @@ public final class RejillaF {
     private final int n, franja;
     private final Rejilla.Cobertura cobertura;
     private final Modelo modelo;
-    private final List<Geometria> geos = new ArrayList<>();
+    private final List<Pintable> geos = new ArrayList<>();
+    private volatile Preparado[] prep;
     private final List<Opciones> ops = new ArrayList<>();
 
     public RejillaF(int n, int franja, Rejilla.Cobertura cobertura, Modelo modelo) {
         this.n = n; this.franja = franja; this.cobertura = cobertura; this.modelo = modelo;
     }
 
-    public RejillaF aporta(Geometria g, Opciones op) { geos.add(g); ops.add(op); return this; }
+    public RejillaF aporta(Pintable g, Opciones op) { geos.add(g); ops.add(op); return this; }
 
-    public RejillaF aporta(Geometria g) { return aporta(g, Opciones.POR_DEFECTO); }
+    public RejillaF aporta(Pintable g) { return aporta(g, Opciones.POR_DEFECTO); }
 
     private double cob(double c) {
         return switch (cobertura) {
@@ -66,6 +68,8 @@ public final class RejillaF {
         final int w = dst.getWidth(), h = dst.getHeight();
         final Rectangle2D[] cajas = new Rectangle2D[geos.size()];
         for (int k = 0; k < cajas.length; k++) geos.get(k).valida();
+        prep = new Preparado[geos.size()];                                   // el modelo de la rejilla se elige aquí, una vez
+        for (int k = 0; k < prep.length; k++) prep[k] = geos.get(k).prepara(modelo);
         for (int k = 0; k < cajas.length; k++) cajas[k] = geos.get(k).bounds();
         final int[] datos = Rejilla.datos(dst);
         final int[] pos = Rejilla.disposicion(dst);
@@ -98,10 +102,10 @@ public final class RejillaF {
                 if (!z.toca(k, j)) continue;
                 Rectangle2D b = cajas[k];
                 if (ys < b.getMinY() - 2 || ys > b.getMaxY() + 2) continue;
-                final Geometria g = geos.get(k); final Opciones op = ops.get(k);
+                final Preparado g = prep[k]; final Opciones op = ops.get(k);
                 for (int s = z.desde(k); s < z.hasta(k); s++) {
                     final int ss = s - base;
-                    g.aporta((s + 0.5) / n, ys, op, modelo, ap -> {
+                    g.aporta((s + 0.5) / n, ys, op, ap -> {
                         double c = cob(ap.cobertura());
                         if (c <= 0) return;
                         f.anade(ss, ap.c0(), ap.c1(), ap.c2(), ap.opacidad(), c, ap.altura());

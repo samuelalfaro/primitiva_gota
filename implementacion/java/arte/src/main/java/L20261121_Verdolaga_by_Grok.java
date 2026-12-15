@@ -1,5 +1,5 @@
 import pintado.Plotter;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import coordenadas.Solape;
@@ -220,7 +220,7 @@ public class L20261121_Verdolaga_by_Grok {
         Grupo grupo() {
             java.util.List<Grafo> alReves = new java.util.ArrayList<>(lista);
             java.util.Collections.reverse(alReves);
-            return new Grupo(alReves.toArray(new Geometria[0]));
+            return new Grupo(alReves.toArray(new Pintable[0]));
         }
     }
 }

@@ -13,7 +13,7 @@ package color;
  * Los valores no se recortan: fuera de gamut viajan hasta el volcado final ({@link #aSrgb}). La opacidad y la cobertura
  * no dependen del modelo.
  * <p>
- * Quien compone pide el modelo ({@code Geometria.aporta(x, y, op, modelo, out)}) y quien emite convierte una sola vez.
+ * Quien compone pide el modelo ({@code Pintable.prepara(modelo)}) y quien emite convierte una sola vez.
  */
 public enum Modelo {
     SRGB, LINEAL, OKLAB, KM;

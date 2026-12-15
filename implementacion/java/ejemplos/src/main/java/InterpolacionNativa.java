@@ -1,6 +1,6 @@
 import color.Mezcla;
 import color.Modelo;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import java.awt.Color;

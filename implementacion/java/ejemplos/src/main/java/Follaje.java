@@ -1,6 +1,6 @@
 import pintado.Plotter;
 import geometria.Grupo;
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.composicion.Grafo;
 import coordenadas.Solape;
 import coordenadas.Opciones;
@@ -170,7 +170,7 @@ public final class Follaje {
         return c;
     }
 
-    static BufferedImage pinta(Geometria g) {
+    static BufferedImage pinta(Pintable g) {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), FONDO);
         Plotter.raster(im).plot(g, Opciones.POR_DEFECTO.conSolape(Solape.TRAZO));
@@ -191,7 +191,7 @@ public final class Follaje {
             var cam = camara(m, yaw + 180 * fila, pitch, 900);
             List<HojaPos> hojas = follaje(m, p.niveles, cam, porPunta, 0.35, new Random(p.semilla));
             for (int col = 0; col < 2; col++) {
-                Geometria geo;
+                Pintable geo;
                 if (col == 0) {
                     geo = tronco(m, cam.nodo());
                 } else {

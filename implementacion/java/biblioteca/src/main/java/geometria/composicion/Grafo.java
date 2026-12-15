@@ -13,6 +13,8 @@ import coordenadas.Opciones;
 import forma.GeomGota;
 import geometria.Aporte;
 import geometria.Geometria;
+import geometria.Pintable;
+import geometria.Preparado;
 import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -41,7 +43,7 @@ import java.util.function.DoubleUnaryOperator;
  *   <li><b>Unión</b>: el color lo da la gota con menor ρ (PLANO).</li>
  * </ul>
  */
-public final class Grafo implements Geometria {
+public final class Grafo implements Pintable {
 
     // ---------- Vistas ----------
 
@@ -328,23 +330,26 @@ public final class Grafo implements Geometria {
     private List<Relleno> rellenosPintado() { return estilo.pintado(rellenos); }
 
     /**
-     * Un aporte por píxel: la gota que manda, con el color lateral de los nodos y la cobertura de la unión. Es lo que pinta
-     * {@code Plotter.plot(grafo, op)}, con la {@link #textura(Texturas.Textura) textura} si la hay.
+     * Lo prepara para el modelo de quien compone: un aporte por píxel, la gota que manda, con el color lateral de los nodos y la
+     * cobertura de la unión. Es lo que pinta {@code Plotter.plot(grafo, op)}, con la {@link #textura(Texturas.Textura) textura} si
+     * la hay. Con {@link #interpolacionNativa(boolean)} los colores se interpolan en el modelo; si no, se convierte el ARGB.
      */
-    @Override public void aporta(double x, double y, Opciones op, Modelo modelo, Consumer<Aporte> out) {
-        construye();
-        final Prep pr = preps.computeIfAbsent(op, o -> prepara(rellenosPintado(), o));
-        GeomGrafo.Impacto impacto = geom.impacto(x, y, pr.ops());
-        if (impacto == null) return;
-        final int k = impacto.arista() == null ? 0 : impacto.arista().id();
-        final Relleno r = pr.rel().get(k);
-        if (estilo.nativa && r instanceof RellenoModelo rm) {
-            final double[] c = new double[4];
-            rm.aporte(impacto.punto(), modelo, c);
-            out.accept(new Aporte((float) c[0], (float) c[1], (float) c[2], (float) c[3], impacto.cobertura(), impacto.altura()));
-            return;
-        }
-        out.accept(Aporte.de(modelo, r.argb(impacto.punto()), impacto.cobertura(), impacto.altura()));
+    @Override public Preparado prepara(Modelo modelo) {
+        return (x, y, op, out) -> {
+            construye();
+            final Prep pr = preps.computeIfAbsent(op, o -> prepara(rellenosPintado(), o));
+            GeomGrafo.Impacto impacto = geom.impacto(x, y, pr.ops());
+            if (impacto == null) return;
+            final int k = impacto.arista() == null ? 0 : impacto.arista().id();
+            final Relleno r = pr.rel().get(k);
+            if (estilo.nativa && r instanceof RellenoModelo rm) {
+                final double[] c = new double[4];
+                rm.aporte(impacto.punto(), modelo, c);
+                out.accept(new Aporte((float) c[0], (float) c[1], (float) c[2], (float) c[3], impacto.cobertura(), impacto.altura()));
+                return;
+            }
+            out.accept(Aporte.de(modelo, r.argb(impacto.punto()), impacto.cobertura(), impacto.altura()));
+        };
     }
 
     /** Opciones de cada gota y relleno de cada gota ligado a ellas, para unas opciones de pintado. */

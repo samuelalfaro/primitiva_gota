@@ -1,4 +1,4 @@
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import geometria.composicion.Gota;
@@ -104,15 +104,15 @@ public class L20261125_Abecedario_Mayusculas_by_Claude {
      * simple, sin grafo, pintada de negro y agrupada con el óvalo en un {@link Grupo}. Así el grupo une una geometría de
      * grafo y una de gota suelta.
      */
-    static Geometria geometria(Letra l, List<Grafo> partes, double ox, double oy, double k) {
-        List<Geometria> hijos = new ArrayList<>(partes);
+    static Pintable geometria(Letra l, List<Grafo> partes, double ox, double oy, double k) {
+        List<Pintable> hijos = new ArrayList<>(partes);
         if (l.c() == '0') {
             GeomGota barra = GeomGota.lineal(new Point2D.Double(ox + 14 * k, oy + 82 * k), 4.5 * k,
                                      new Point2D.Double(ox + 42 * k, oy + 18 * k), 4.5 * k, Perfil.recto());
             hijos.add(Gota.de(barra, Colores.dosColores(NEGRO, NEGRO)));
-            return new Grupo(hijos.toArray(new Geometria[0])).label("cero");
+            return new Grupo(hijos.toArray(new Pintable[0])).label("cero");
         }
-        return hijos.size() == 1 ? hijos.get(0) : new Grupo(hijos.toArray(new Geometria[0]));
+        return hijos.size() == 1 ? hijos.get(0) : new Grupo(hijos.toArray(new Pintable[0]));
     }
 
     public static void main(String[] args) throws Exception {

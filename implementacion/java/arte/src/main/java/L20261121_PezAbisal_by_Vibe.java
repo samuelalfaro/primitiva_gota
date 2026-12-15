@@ -1,4 +1,4 @@
-import geometria.Geometria;
+import geometria.Pintable;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
@@ -240,7 +240,7 @@ public class L20261121_PezAbisal_by_Vibe {
         Grupo grupo() {
             java.util.List<Grafo> alReves = new java.util.ArrayList<>(lista);
             java.util.Collections.reverse(alReves);
-            return new Grupo(alReves.toArray(new Geometria[0]));
+            return new Grupo(alReves.toArray(new Pintable[0]));
         }
     }
 }
