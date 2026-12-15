@@ -1,8 +1,8 @@
 import espectral.Paleta;
 import espectral.Pigmentos;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -33,7 +33,7 @@ public class L20261201_Bambu2_by_Claude {
 
     /** Pincelada: carga w1 en el extremo 1 y w2 en el 2 (azul, amarillo, rojo); espesor(v) por la espina; con cerdas, rayas en los radios
      *  que cambian espesor y carga (más azul donde la raya es profunda). */
-    static void pincel(RejillaE rj, Gota g, double[] w1, double[] w2, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
+    static void pincel(RejillaE rj, GeomGota g, double[] w1, double[] w2, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
         double e0 = ley.applyAsDouble(0), e1 = ley.applyAsDouble(1);
         AporteE.Degradado r1 = radial(w1, e0, cerdas, semilla), r2 = radial(w2, e1, cerdas, semilla + 1);
         double[] ra = P[0].r();
@@ -55,8 +55,8 @@ public class L20261201_Bambu2_by_Claude {
 
     static DoubleUnaryOperator agota(double a, double b) { return v -> b + (a - b) * Math.pow(1 - v, 1.4); }
 
-    static Gota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
-        return Gota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
+    static GeomGota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
+        return GeomGota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
     }
 
     /** Punto de la cúbica de un tallo (las asas son vectores desde cada centro hacia su punto de control). */
@@ -70,7 +70,7 @@ public class L20261201_Bambu2_by_Claude {
     static void hoja(RejillaE rj, Random r, double x, double y, double ang, double largo, double ancho, double e, double alt) {
         double dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, b = (r.nextDouble() - 0.5) * 0.45 * largo;
         Point2D p1 = new Point2D.Double(x, y), p2 = new Point2D.Double(x + dx * largo, y + dy * largo + largo * 0.12);
-        Gota g = curva(p1, ancho, p2, 0.5, new Vec(dx * largo * 0.4 + nx * b, dy * largo * 0.4 + ny * b), new Vec(-dx * largo * 0.35 + nx * b * 0.4, -dy * largo * 0.35 + ny * b * 0.4));
+        GeomGota g = curva(p1, ancho, p2, 0.5, new Vec(dx * largo * 0.4 + nx * b, dy * largo * 0.4 + ny * b), new Vec(-dx * largo * 0.35 + nx * b * 0.4, -dy * largo * 0.35 + ny * b * 0.4));
         double q = r.nextDouble(), az = 0.22 + 0.18 * r.nextDouble();
         double[] w1 = q < 0.88 ? carga(az, 0.02) : carga(0.04, 0.2), w2 = q < 0.88 ? carga(az * 0.6, 0.02) : carga(0.02, 0.3);
         pincel(rj, g, w1, w2, agota(e * (0.8 + 0.4 * r.nextDouble()), 0.01), false, 0, alt);

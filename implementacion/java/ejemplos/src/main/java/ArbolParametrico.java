@@ -10,7 +10,7 @@ import javax.imageio.ImageIO;
 /**
  * Árbol paramétrico construido con la API de Grafo.
  *
- * El generador decide la estructura vegetal; Gota y Grafo
+ * El generador decide la estructura vegetal; GeomGota y Grafo
  * se ocupan de representar las ramas.
  *
  * Las bifurcaciones comparten el nodo de nacimiento. No se intenta

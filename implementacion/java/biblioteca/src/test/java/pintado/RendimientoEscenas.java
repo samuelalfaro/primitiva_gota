@@ -2,10 +2,10 @@ package pintado;
 
 import color.Relleno;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -43,8 +43,8 @@ public class RendimientoEscenas {
     static final Opciones OP = Opciones.POR_DEFECTO;
 
     static Geometria gota(double x1, double y1, double r1, double x2, double y2, double r2, int argb, double altura) {
-        Gota g = Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
-        return Pintada.de(g, Relleno.solido(argb)).conAltura(altura);
+        GeomGota g = GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
+        return Gota.de(g, Relleno.solido(argb)).conAltura(altura);
     }
 
     static int color(Random rnd, int alfa) { return alfa << 24 | rnd.nextInt(0x1000000); }

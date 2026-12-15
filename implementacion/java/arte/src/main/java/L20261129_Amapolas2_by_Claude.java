@@ -1,7 +1,7 @@
 import color.Degradado;
 import color.Oklab;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.composicion.Grafo;
 import java.awt.Color;
@@ -49,7 +49,7 @@ public class L20261129_Amapolas2_by_Claude {
 
     static Geometria mancha(double x1, double y1, double r1, double x2, double y2, double r2, int rgb, double a0, double altura) {
         Pigmento.Degradado f = pig(rgb, a0);
-        return Pigmento.gota(Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto()), f, f, f, f, altura);
+        return Pigmento.gota(GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto()), f, f, f, f, altura);
     }
 
     /** Cadena de nodos (x, y, radio, tono); el degradado a lo largo sale de los tonos de los nodos. */
@@ -69,7 +69,7 @@ public class L20261129_Amapolas2_by_Claude {
         Pigmento.Degradado fb = pig(base, a0);
         Pigmento.Degradado fp = pig(punta, a0 * 0.9);
         double ca = Math.cos(ang), sa = Math.sin(ang);
-        Gota g = Gota.lineal(new Point2D.Double(cx + ini * ca, cy + ini * sa), r1, new Point2D.Double(cx + (ini + largo) * ca, cy + (ini + largo) * sa), r2, Perfil.recto());
+        GeomGota g = GeomGota.lineal(new Point2D.Double(cx + ini * ca, cy + ini * sa), r1, new Point2D.Double(cx + (ini + largo) * ca, cy + (ini + largo) * sa), r2, Perfil.recto());
         rj.aporta(Pigmento.gota(g, fb, fb, fp, fp, altura));
         // nervio: trazo fino y oscuro a lo largo del eje
         rj.aporta(mancha(cx + (ini + 4) * ca, cy + (ini + 4) * sa, 1.6, cx + (ini + largo * 0.8) * ca, cy + (ini + largo * 0.8) * sa, 1.0, hsb(tono - 0.02, 0.9, 0.5), 0.35, altura + 0.05));

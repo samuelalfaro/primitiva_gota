@@ -38,21 +38,21 @@ public class SuiteMatriz_02_Siluetas {
     static final int MARGEN_X = 70, MARGEN_Y = 30;
 
     /** Vectores de control (relativos a cada centro) de cada forma, en unidades del dibujo; y hacia arriba. */
-    static Gota.Vec[] controles(String forma, double d) {
+    static GeomGota.Vec[] controles(String forma, double d) {
         return switch (forma) {
-            case "suave" -> new Gota.Vec[] { new Gota.Vec(d / 3, d / 2), new Gota.Vec(-d / 3, d / 2) };
-            case "S"     -> new Gota.Vec[] { new Gota.Vec(d / 3, d / 2), new Gota.Vec(-d / 3, -d / 2) };
-            case "ჲ"     -> new Gota.Vec[] { new Gota.Vec(1.5 * d, 1.2 * d), new Gota.Vec(-1.5 * d, 1.2 * d) };
+            case "suave" -> new GeomGota.Vec[] { new GeomGota.Vec(d / 3, d / 2), new GeomGota.Vec(-d / 3, d / 2) };
+            case "S"     -> new GeomGota.Vec[] { new GeomGota.Vec(d / 3, d / 2), new GeomGota.Vec(-d / 3, -d / 2) };
+            case "ჲ"     -> new GeomGota.Vec[] { new GeomGota.Vec(1.5 * d, 1.2 * d), new GeomGota.Vec(-1.5 * d, 1.2 * d) };
             default      -> null;
         };
     }
 
-    static Gota gota(String forma, double d, double r1, double r2, double ox, double oy) {
+    static GeomGota gota(String forma, double d, double r1, double r2, double ox, double oy) {
         Point2D c1 = new Point2D.Double(ox, oy), c2 = new Point2D.Double(ox + d * ESCALA, oy);
-        Gota.Vec[] v = controles(forma, d);
-        if (v == null) return Gota.lineal(c1, r1 * ESCALA, c2, r2 * ESCALA, Perfil.recto());
-        return Gota.curva(c1, r1 * ESCALA, new Gota.Vec(v[0].x() * ESCALA, -v[0].y() * ESCALA),
-                          c2, r2 * ESCALA, new Gota.Vec(v[1].x() * ESCALA, -v[1].y() * ESCALA), Perfil.recto());
+        GeomGota.Vec[] v = controles(forma, d);
+        if (v == null) return GeomGota.lineal(c1, r1 * ESCALA, c2, r2 * ESCALA, Perfil.recto());
+        return GeomGota.curva(c1, r1 * ESCALA, new GeomGota.Vec(v[0].x() * ESCALA, -v[0].y() * ESCALA),
+                          c2, r2 * ESCALA, new GeomGota.Vec(v[1].x() * ESCALA, -v[1].y() * ESCALA), Perfil.recto());
     }
 
     /** Área de la silueta curva, contando píxeles en una ventana de 500 x 500. */
@@ -66,7 +66,7 @@ public class SuiteMatriz_02_Siluetas {
     static void radioNulo() {
         double S = ESCALA, d = 5;   // d > |r1 - r2|: fuera del caso de círculos contenidos
         for (String forma : FORMAS) {
-            Gota.Vec[] v = controles(forma, d);
+            GeomGota.Vec[] v = controles(forma, d);
             for (int extremo = 0; extremo < 2; extremo++) {
                 double r1 = extremo == 0 ? 0 : 4, r2 = extremo == 0 ? 4 : 0, e1 = extremo == 0 ? 1e-3 : 4, e2 = extremo == 0 ? 4 : 1e-3;
                 String nombre = String.format("radio nulo = epsilon (%s, r1=%.0f, r2=%.0f)", forma, r1, r2);
@@ -124,7 +124,7 @@ public class SuiteMatriz_02_Siluetas {
         }
     }
 
-    static SiluetaCurva silueta(Gota.Vec[] v, double d, double r1, double r2) {
+    static SiluetaCurva silueta(GeomGota.Vec[] v, double d, double r1, double r2) {
         double S = ESCALA, dd = d * S, ox = 120, oy = 250;
         Point2D h1 = v == null ? new Point2D.Double(ox + dd / 3, oy) : new Point2D.Double(ox + v[0].x() * S, oy - v[0].y() * S);
         Point2D h2 = v == null ? new Point2D.Double(ox + 2 * dd / 3, oy) : new Point2D.Double(ox + dd + v[1].x() * S, oy - v[1].y() * S);
@@ -135,7 +135,7 @@ public class SuiteMatriz_02_Siluetas {
     // ---------- Resalte: dónde la envolvente está casi degenerada ----------
 
     /** Máximo de |r'(t)| / |c'(t)| a lo largo del camino: con 1 o más, un círculo cae dentro de sus vecinos y la envolvente se degenera. */
-    static double ratioMax(Gota g) {
+    static double ratioMax(GeomGota g) {
         double m = 0;
         for (int i = 0; i <= 1000; i++) {
             double t = i / 1000.0, c = Math.hypot(g.dcx(t), g.dcy(t)), r = Math.abs(g.drad(t));
@@ -155,7 +155,7 @@ public class SuiteMatriz_02_Siluetas {
      * La celda del resalte: la silueta en gris oscuro y un borde de 3 px coloreado con el ratio local del círculo que lo forma
      * (verde si la gota es rígida). Devuelve el máximo ratio de la gota, o -1 si es rígida.
      */
-    static double resalte(Gota g, BufferedImage celda) {
+    static double resalte(GeomGota g, BufferedImage celda) {
         boolean[][] dentro = new boolean[CH][CW];
         for (int y = 0; y < CH; y++) for (int x = 0; x < CW; x++) dentro[y][x] = g.mascara().contiene(x + .5, y + .5);
         boolean rigida = g.silueta() != null;
@@ -206,7 +206,7 @@ public class SuiteMatriz_02_Siluetas {
                     BufferedImage celda = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
                     String nombre = String.format("%s d=%.0f r1=%.1f r2=%.1f", forma, d, r1, r2);
                     try {
-                        Gota g = gota(forma, d, r1, r2, 90, CH * 0.62);
+                        GeomGota g = gota(forma, d, r1, r2, 90, CH * 0.62);
                         Plotter.raster(celda).plot(g, Relleno.solido(negro));
                         int opacos = 0;
                         for (int y = 0; y < CH; y++) for (int x = 0; x < CW; x++) if ((celda.getRGB(x, y) >>> 24) != 0) opacos++;

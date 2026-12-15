@@ -11,7 +11,7 @@ import java.awt.geom.Rectangle2D;
  * Un punto p pertenece a la envolvente si existe t con |p - c(t)|^2 - r(t)^2 <= 0. Ese polinomio (grado 6) se evalúa en base
  * de Bernstein en {@link Silueta.Envolvente}; la minimización de |p - c(t)| - r(t) está en {@link Camino} y las coordenadas en {@link coordenadas.Coordenadas}.
  */
-public final class Gota implements Camino {
+public final class GeomGota implements Camino {
 
     /** Vector relativo (tirador respecto a su centro). */
     public record Vec(double x, double y) {}
@@ -39,17 +39,17 @@ public final class Gota implements Camino {
 
     // ---------- Fábricas ----------
 
-    public static Gota lineal(Point2D c1, double r1, Point2D c2, double r2, Perfil perfil) {
+    public static GeomGota lineal(Point2D c1, double r1, Point2D c2, double r2, Perfil perfil) {
         Vec v1 = new Vec((c2.getX() - c1.getX()) / 3, (c2.getY() - c1.getY()) / 3);
         Vec v2 = new Vec((c1.getX() - c2.getX()) / 3, (c1.getY() - c2.getY()) / 3);
-        return new Gota(c1, r1, v1, c2, r2, v2, perfil);
+        return new GeomGota(c1, r1, v1, c2, r2, v2, perfil);
     }
 
-    public static Gota curva(Point2D c1, double r1, Vec v1, Point2D c2, double r2, Vec v2, Perfil perfil) {
-        return new Gota(c1, r1, v1, c2, r2, v2, perfil);
+    public static GeomGota curva(Point2D c1, double r1, Vec v1, Point2D c2, double r2, Vec v2, Perfil perfil) {
+        return new GeomGota(c1, r1, v1, c2, r2, v2, perfil);
     }
 
-    private Gota(Point2D c1, double ra, Vec v1, Point2D c2, double rb, Vec v2, Perfil perfil) {
+    private GeomGota(Point2D c1, double ra, Vec v1, Point2D c2, double rb, Vec v2, Perfil perfil) {
         java.util.Objects.requireNonNull(perfil, "perfil");
         for (double v : new double[] { c1.getX(), c1.getY(), c2.getX(), c2.getY(), ra, rb,
                                        v1.x(), v1.y(), v2.x(), v2.y() })

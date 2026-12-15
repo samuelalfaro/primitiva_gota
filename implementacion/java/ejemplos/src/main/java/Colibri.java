@@ -4,7 +4,7 @@ import pintado.Plotter;
 import color.Mezcla;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -22,7 +22,7 @@ public class Colibri {
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     /** Cadena de nodos por los puntos dados (x, y, r); el primero y el último con un solo color. */
@@ -98,7 +98,7 @@ public class Colibri {
         Grafo k = new Grafo();
         var a = k.nodo(x0, y0, r0).centro(c).sectores(c);
         var b = k.nodo(x1, y1, r1).centro(c).sectores(c);
-        k.arista(a, b).tiradores(new Gota.Vec(vx, vy), null);
+        k.arista(a, b).tiradores(new GeomGota.Vec(vx, vy), null);
         return k;
     }
 
@@ -122,7 +122,7 @@ public class Colibri {
         Grafo flor = new Grafo();
         var fb = flor.nodo(98, 300, 7).centro(0xFFFFB74D).sectores(0xFFE65100);
         var fo = flor.nodo(138, 218, 40).centro(0xFFFFEE58).sectores(0xFFD32F2F);
-        flor.arista(fb, fo).tiradores(new Gota.Vec(10, -40), new Gota.Vec(-22, 18));
+        flor.arista(fb, fo).tiradores(new GeomGota.Vec(10, -40), new GeomGota.Vec(-22, 18));
         Plotter.raster(im).plot(flor);
         disco(im, 150, 205, 14, 0xFF7A1F10, 0xFFB5341D);                      // la boca de la flor
         // pájaro: ala trasera, cola, cuerpo, ala delantera

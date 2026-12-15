@@ -10,7 +10,7 @@ import coordenadas.Cortes;
 import coordenadas.Tira;
 import coordenadas.Coordenadas;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -41,7 +41,7 @@ public class CasosDegenerados {
     static final int FONDO = 0xFFF4F1EA, TEXTO = 0xFF3A3A3A;
     static final Costura[] MODOS = Costura.values();
 
-    record Caso(String titulo, String descripcion, Supplier<Gota> gota) {}
+    record Caso(String titulo, String descripcion, Supplier<GeomGota> gota) {}
 
     // ---------- Los casos (celda de 240 x 240; centro en (120, 120); 36 px por unidad) ----------
 
@@ -50,23 +50,23 @@ public class CasosDegenerados {
         Perfil recto = Perfil.recto();
         List<Caso> c = new ArrayList<>();
         c.add(new Caso("Referencia", "Radios iguales r = 40, d = 108.\nUna gota normal.",
-                () -> Gota.lineal(p(66, 120), 40, p(174, 120), 40, recto)));
+                () -> GeomGota.lineal(p(66, 120), 40, p(174, 120), 40, recto)));
         c.add(new Caso("Tangente interior (documento)", "C1 = (3,0) r1 = 2; C2 = (4,0) r2 = 1.\nTangentes por dentro en x = 5.",
-                () -> Gota.lineal(p(120, 120), 2 * u, p(120 + u, 120), 1 * u, recto)));
+                () -> GeomGota.lineal(p(120, 120), 2 * u, p(120 + u, 120), 1 * u, recto)));
         c.add(new Caso("Tapa contenida", "r1 = 2, r2 = 0,5, d = 0,5:\nla segunda queda dentro de la primera.",
-                () -> Gota.lineal(p(120, 120), 2 * u, p(120 + 0.5 * u, 120), 0.5 * u, recto)));
+                () -> GeomGota.lineal(p(120, 120), 2 * u, p(120 + 0.5 * u, 120), 0.5 * u, recto)));
         c.add(new Caso("Centros iguales, radios 2 y 1", "El mismo centro y el camino de longitud 0:\nla tapa mayor debería quedarse el círculo.",
-                () -> Gota.lineal(p(120, 120), 2 * u, p(120, 120), 1 * u, recto)));
+                () -> GeomGota.lineal(p(120, 120), 2 * u, p(120, 120), 1 * u, recto)));
         c.add(new Caso("Círculos idénticos", "Mismo centro y mismo radio:\nse ve un círculo, pero hay dos tapas.",
-                () -> Gota.lineal(p(120, 120), 60, p(120, 120), 60, recto)));
+                () -> GeomGota.lineal(p(120, 120), 60, p(120, 120), 60, recto)));
         c.add(new Caso("Centros iguales, perfil que engorda", "r1 = r2 = 48 y rm = 72:\nel círculo intermedio manda en el contorno.",
-                () -> Gota.lineal(p(120, 120), 48, p(120, 120), 48, Perfil.radioMedio(72))));
+                () -> GeomGota.lineal(p(120, 120), 48, p(120, 120), 48, Perfil.radioMedio(72))));
         c.add(new Caso("Ida y vuelta (centros iguales)", "Mismo centro con tiradores:\nla orientación sale de la Bézier.",
-                () -> Gota.curva(p(70, 120), 48, new Gota.Vec(110, 0), p(70, 120), 24, new Gota.Vec(110, 0), recto)));
+                () -> GeomGota.curva(p(70, 120), 48, new GeomGota.Vec(110, 0), p(70, 120), 24, new GeomGota.Vec(110, 0), recto)));
         c.add(new Caso("Casi coincidentes, radios iguales", "r = 60, d = 4 px (0,1 unidades).\nDebería parecerse al idéntico.",
-                () -> Gota.lineal(p(118, 120), 60, p(122, 120), 60, recto)));
+                () -> GeomGota.lineal(p(118, 120), 60, p(122, 120), 60, recto)));
         c.add(new Caso("Casi coincidentes, radios 2 y 1", "d = 4 px: k enorme.\nDebería parecerse a centros iguales.",
-                () -> Gota.lineal(p(118, 120), 2 * u, p(122, 120), 1 * u, recto)));
+                () -> GeomGota.lineal(p(118, 120), 2 * u, p(122, 120), 1 * u, recto)));
         return c;
     }
 
@@ -146,7 +146,7 @@ public class CasosDegenerados {
                 texto(g, filas[caso] + "\n" + modo, 14, mt + fila * h + h / 2 - 8);
                 for (int k = 0; k < ds.length; k++) {
                     double d = ds[k], r1 = caso == 0 ? 48 : 60, r2 = caso == 0 ? 48 : 36;
-                    Caso c = new Caso("", "", () -> Gota.lineal(p(100 - d / 2, 100), r1, p(100 + d / 2, 100), r2, Perfil.recto()));
+                    Caso c = new Caso("", "", () -> GeomGota.lineal(p(100 - d / 2, 100), r1, p(100 + d / 2, 100), r2, Perfil.recto()));
                     g.drawImage(celda(c, w, h, new Opciones(modo, Solape.PLANO, Tira.POR_DEFECTO), relleno), ml + k * w, mt + fila * h, null);
                 }
                 fila++;
@@ -159,7 +159,7 @@ public class CasosDegenerados {
     // ---------- Informe numérico ----------
 
     /** Recuento sobre los píxeles de la gota; no corrige ni interpreta nada. */
-    static String analiza(Gota g, Opciones op) {
+    static String analiza(GeomGota g, Opciones op) {
         Cortes k = op.tira().cortes(g);
         double[] t0 = g.tangente(0), t1 = g.tangente(1);
         double cx0 = g.cx(0), cy0 = g.cy(0), cx1 = g.cx(1), cy1 = g.cy(1);

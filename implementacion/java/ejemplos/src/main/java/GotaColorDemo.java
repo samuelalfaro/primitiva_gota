@@ -3,7 +3,7 @@ import color.Relleno;
 import color.Mezcla;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -72,9 +72,9 @@ public class GotaColorDemo {
         BufferedImage img = new BufferedImage(1200, 600, BufferedImage.TYPE_INT_ARGB);
         Arrays.fill(((DataBufferInt) img.getRaster().getDataBuffer()).getData(), 0xFFFFFFFF);
         for (int col = 0; col < 4; col++) {
-            Plotter.raster(img).plot(Gota.lineal(p(col, 0, 70, 150), 60, p(col, 0, 235, 150), 25, Perfil.central(1.4)), rellenos[col]);
-            Plotter.raster(img).plot(Gota.curva(p(col, 1, 60, 240), 35, new Gota.Vec(0, -200),
-                       p(col, 1, 240, 240), 15, new Gota.Vec(0, -200), Perfil.central(1.0)), rellenos[col]);
+            Plotter.raster(img).plot(GeomGota.lineal(p(col, 0, 70, 150), 60, p(col, 0, 235, 150), 25, Perfil.central(1.4)), rellenos[col]);
+            Plotter.raster(img).plot(GeomGota.curva(p(col, 1, 60, 240), 35, new GeomGota.Vec(0, -200),
+                       p(col, 1, 240, 240), 15, new GeomGota.Vec(0, -200), Perfil.central(1.0)), rellenos[col]);
         }
         ImageIO.write(img, "png", new File("gota_tonos.png"));
         System.out.println(ok ? "OK" : "HAY FALLOS");

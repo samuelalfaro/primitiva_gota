@@ -4,7 +4,7 @@ import espectral.Pigmentos;
 import espectral.RejillaE;
 import pintado.Rejilla;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.Font;
@@ -37,11 +37,11 @@ public class ParametrosKM {
         return x -> new AporteE.ColorE(r, s, tinte, espesor);
     }
 
-    static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
-        return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
+    static GeomGota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
+        return GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
     }
 
-    static void trazo(RejillaE rj, Gota g, AporteE.Degradado a, AporteE.Degradado b, double altura) {
+    static void trazo(RejillaE rj, GeomGota g, AporteE.Degradado a, AporteE.Degradado b, double altura) {
         rj.aporta(AporteE.gota(g, a, a, b, b, altura, Opciones.POR_DEFECTO));
     }
 

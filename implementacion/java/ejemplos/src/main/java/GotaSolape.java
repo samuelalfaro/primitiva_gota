@@ -4,7 +4,7 @@ import color.Relleno;
 import color.Colores;
 import coordenadas.Opciones;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -25,14 +25,14 @@ public class GotaSolape {
         return new Point2D.Double(col * 300 + x, fila * 300 + y);
     }
 
-    static Gota crea(int caso, int col, int fila) {
+    static GeomGota crea(int caso, int col, int fila) {
         return switch (caso) {
-            case 0 -> Gota.curva(p(col, fila, 80, 230), 40, new Gota.Vec(180, -230),
-                                 p(col, fila, 220, 230), 30, new Gota.Vec(-180, -230), Perfil.central(1.0));
-            case 1 -> Gota.curva(p(col, fila, 80, 230), 14, new Gota.Vec(180, -230),
-                                 p(col, fila, 220, 230), 10, new Gota.Vec(-180, -230), Perfil.central(1.0));
-            case 2 -> Gota.lineal(p(col, fila, 120, 150), 70, p(col, fila, 160, 150), 15, Perfil.central(1.0));
-            default -> Gota.lineal(p(col, fila, 60, 150), 50, p(col, fila, 240, 150), 20, Perfil.central(1.8));
+            case 0 -> GeomGota.curva(p(col, fila, 80, 230), 40, new GeomGota.Vec(180, -230),
+                                 p(col, fila, 220, 230), 30, new GeomGota.Vec(-180, -230), Perfil.central(1.0));
+            case 1 -> GeomGota.curva(p(col, fila, 80, 230), 14, new GeomGota.Vec(180, -230),
+                                 p(col, fila, 220, 230), 10, new GeomGota.Vec(-180, -230), Perfil.central(1.0));
+            case 2 -> GeomGota.lineal(p(col, fila, 120, 150), 70, p(col, fila, 160, 150), 15, Perfil.central(1.0));
+            default -> GeomGota.lineal(p(col, fila, 60, 150), 50, p(col, fila, 240, 150), 20, Perfil.central(1.8));
         };
     }
 
@@ -54,7 +54,7 @@ public class GotaSolape {
         for (int c = 0; c < 4; c++) {
             BufferedImage a = new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB);
             BufferedImage b = new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB);
-            Gota g = crea(c, 0, 0);
+            GeomGota g = crea(c, 0, 0);
             long t0 = System.nanoTime();
             Plotter.raster(a).plot(g, rel);
             double msPlano = (System.nanoTime() - t0) / 1e6;

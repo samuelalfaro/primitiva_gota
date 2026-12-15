@@ -1,7 +1,7 @@
 import espectral.Pigmentos;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -38,7 +38,7 @@ public class L20261201_Arce_by_Claude {
     }
 
     /** Pincelada: pigmento pa en el extremo 1 y pb en el 2; espesor(v) por la espina; con cerdas, rayas en los radios. */
-    static void pincel(RejillaE rj, Gota g, int pa, int pb, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
+    static void pincel(RejillaE rj, GeomGota g, int pa, int pb, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
         double[] ra = Pigmentos.espectro(pa), rb = Pigmentos.espectro(pb);
         double e0 = ley.applyAsDouble(0), e1 = ley.applyAsDouble(1);
         AporteE.Degradado r1 = cerdas ? Espesor.cerdas(ra, e0, semilla) : Espesor.radial(ra, e0);
@@ -59,15 +59,15 @@ public class L20261201_Arce_by_Claude {
         };
     }
 
-    static Gota rama(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
-        return Gota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
+    static GeomGota rama(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
+        return GeomGota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
     }
 
     /** Una hoja: de la base a la punta, que se afina y se vuelve transparente. */
     static void hoja(RejillaE rj, Random r, double x, double y, double ang, double largo, double alt) {
         double dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, b = (r.nextDouble() - 0.5) * 0.5 * largo;
         Point2D p1 = new Point2D.Double(x, y), p2 = new Point2D.Double(x + dx * largo, y + dy * largo);
-        Gota g = rama(p1, 3.8 + r.nextDouble() * 1.4, p2, 0.7, new Vec(dx * largo * 0.4 + nx * b, dy * largo * 0.4 + ny * b), new Vec(-dx * largo * 0.3 + nx * b * 0.5, -dy * largo * 0.3 + ny * b * 0.5));
+        GeomGota g = rama(p1, 3.8 + r.nextDouble() * 1.4, p2, 0.7, new Vec(dx * largo * 0.4 + nx * b, dy * largo * 0.4 + ny * b), new Vec(-dx * largo * 0.3 + nx * b * 0.5, -dy * largo * 0.3 + ny * b * 0.5));
         double q = r.nextDouble();
         int pa = q < 0.6 ? AMARILLO : q < 0.85 ? ROJO : AMARILLO, pb = q < 0.6 ? ROJO : q < 0.85 ? AZUL : AMARILLO;
         double e = 0.16 + 0.2 * r.nextDouble();
@@ -91,9 +91,9 @@ public class L20261201_Arce_by_Claude {
         }
 
         // tronco: una pasada cubriente con cerdas y otra más seca encima, desplazada
-        Gota tronco = Gota.curva(T1, 36, TV1, T2, 14, TV2, Perfil.radioMedio(24));
+        GeomGota tronco = GeomGota.curva(T1, 36, TV1, T2, 14, TV2, Perfil.radioMedio(24));
         pincel(rj, tronco, ROJO, AZUL, agota(0.34, 0.2), true, 11, 3.0);
-        Gota tronco2 = Gota.curva(new Point2D.Double(T1.x + 8, T1.y), 22, TV1, new Point2D.Double(T2.x + 3, T2.y), 8, TV2, Perfil.radioMedio(14));
+        GeomGota tronco2 = GeomGota.curva(new Point2D.Double(T1.x + 8, T1.y), 22, TV1, new Point2D.Double(T2.x + 3, T2.y), 8, TV2, Perfil.radioMedio(14));
         pincel(rj, tronco2, AZUL, ROJO, seca(0.3, 0.12, 21), true, 31, 3.1);
 
         // ramas principales saliendo del tronco, y ramitas al final de cada una; las hojas cuelgan de las puntas

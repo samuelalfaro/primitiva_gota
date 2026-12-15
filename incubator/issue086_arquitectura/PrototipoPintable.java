@@ -10,7 +10,7 @@ import color.Texturas;
 import coordenadas.Contorno;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Aporte;
 import geometria.Geometria;
 import geometria.composicion.Grafo;
@@ -80,11 +80,11 @@ public final class PrototipoPintable {
 
     /** Opción B: un mismo objeto ofrece consultas geométricas y la capacidad pintable. */
     public static final class GotaConRelleno implements Forma, Pintable {
-        private final Gota gota;
+        private final GeomGota gota;
         private final Relleno relleno;
         private final double altura;
 
-        public GotaConRelleno(Gota gota, Relleno relleno, double altura) {
+        public GotaConRelleno(GeomGota gota, Relleno relleno, double altura) {
             this.gota = Objects.requireNonNull(gota, "gota");
             this.relleno = Objects.requireNonNull(relleno, "relleno");
             this.altura = altura;
@@ -390,7 +390,7 @@ public final class PrototipoPintable {
 
     }
 
-    public static Forma forma(Gota gota) {
+    public static Forma forma(GeomGota gota) {
         Objects.requireNonNull(gota, "gota");
         return new Forma() {
             @Override public Rectangle2D bounds() { return gota.bounds(); }
@@ -404,7 +404,7 @@ public final class PrototipoPintable {
         };
     }
 
-    public static Envolvente envuelve(Gota gota, Relleno relleno, double altura) {
+    public static Envolvente envuelve(GeomGota gota, Relleno relleno, double altura) {
         return new Envolvente(forma(gota),
                 (x, y, opciones, salida) -> emite(gota, relleno, altura, x, y, opciones, salida));
     }
@@ -426,7 +426,7 @@ public final class PrototipoPintable {
         };
     }
 
-    private static void emite(Gota gota, Relleno relleno, double altura, double x, double y,
+    private static void emite(GeomGota gota, Relleno relleno, double altura, double x, double y,
                               Opciones opciones, Consumer<Muestra> salida) {
         Relleno preparado = relleno.para(gota, opciones);
         opciones.solape().capas(gota, Coordenadas.de(gota, opciones), x, y,

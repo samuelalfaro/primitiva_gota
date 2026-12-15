@@ -2,7 +2,7 @@ package pintado;
 
 import color.Modelo;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Aporte;
 import java.awt.geom.Point2D;
@@ -21,7 +21,7 @@ public class PigmentoPruebas {
 
     /** Pinta {@code g} desplazada (dx, dy) con el motor dado; el desplazamiento permite pintar en una subimagen con las mismas coordenadas. */
     static void pinta(String motor, java.awt.image.BufferedImage dst, pintado.Pigmento.Degradado d, double dx, double dy) {
-        var desplazada = Pigmento.gota(Gota.lineal(new Point2D.Double(50 + dx, 50 + dy), 20, new Point2D.Double(120 + dx, 50 + dy), 20, Perfil.recto()), d, d, d, d, 0);
+        var desplazada = Pigmento.gota(GeomGota.lineal(new Point2D.Double(50 + dx, 50 + dy), 20, new Point2D.Double(120 + dx, 50 + dy), 20, Perfil.recto()), d, d, d, d, 0);
         switch (motor) {
             case "Plotter" -> Plotter.raster(dst).plot(desplazada, Opciones.POR_DEFECTO);
             case "Rejilla" -> new Rejilla(1, 64, Rejilla.Cobertura.TAL_CUAL, Rejilla.Filtro.SRGB).aporta(desplazada, Opciones.POR_DEFECTO).prensa(dst);
@@ -30,7 +30,7 @@ public class PigmentoPruebas {
     }
 
     static List<Aporte> en(pintado.Pigmento.Degradado d, double x, double y, Modelo m) {
-        Gota g = Gota.lineal(new Point2D.Double(50, 50), 20, new Point2D.Double(120, 50), 20, Perfil.recto());
+        GeomGota g = GeomGota.lineal(new Point2D.Double(50, 50), 20, new Point2D.Double(120, 50), 20, Perfil.recto());
         var geo = Pigmento.gota(g, d, d, d, d, 2.5);
         List<Aporte> r = new ArrayList<>();
         geo.aporta(x, y, Opciones.POR_DEFECTO, m, r::add);
@@ -56,7 +56,7 @@ public class PigmentoPruebas {
 
         // la mezcla de dos pigmentos a lo largo de la gota: en el borde de las tapas entra el contra
         final Pigmento q = new Pigmento(0.3, -0.05, 0.1, 1.0);
-        var geo = Pigmento.gota(Gota.lineal(new Point2D.Double(50, 50), 20, new Point2D.Double(120, 50), 20, Perfil.recto()), x -> p, x -> q, x -> p, x -> q, 0);
+        var geo = Pigmento.gota(GeomGota.lineal(new Point2D.Double(50, 50), 20, new Point2D.Double(120, 50), 20, Perfil.recto()), x -> p, x -> q, x -> p, x -> q, 0);
         comprueba("una Geometria completa: bounds, silueta y caminos", geo.bounds().getWidth() > 70 && geo.silueta() != null && geo.caminos().size() == 1, "");
         comprueba("la altura de la geometría es la dada", geo.altura() == 0, "");
 

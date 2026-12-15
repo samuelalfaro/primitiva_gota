@@ -4,7 +4,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -80,7 +80,7 @@ public class L20261121_Caballito_by_Claude {
         return c;
     }
 
-    /** Gota de base ancha y punta fina que se desvanece hacia el borde (aleta, espina, cresta). */
+    /** GeomGota de base ancha y punta fina que se desvanece hacia el borde (aleta, espina, cresta). */
     static Grafo rayo(double x0, double y0, double r0, double x1, double y1, double r1,
                             double vx, double vy, int base, int punta, double desvanece) {
         Grafo c = new Grafo().mezcla(RGB);
@@ -88,19 +88,19 @@ public class L20261121_Caballito_by_Claude {
         Degradado fp = x -> mezcla(punta, conAlfa(punta, 0), Math.pow(x, 1.5) * desvanece);
         var a = c.nodo(x0, y0, r0).centro(base).radio(fb);
         var b = c.nodo(x1, y1, r1).centro(punta).radio(fp);
-        c.arista(a, b).tiradores(new Gota.Vec(vx, vy), null);
+        c.arista(a, b).tiradores(new GeomGota.Vec(vx, vy), null);
         return c;
     }
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     static void fondo(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF0B2A3D);
         Point2D.Double a = new Point2D.Double(W * 0.5, 300), b = new Point2D.Double(W * 0.5 + 0.5, 300);
-        Plotter.raster(im).plot(Gota.lineal(a, 800, b, 800, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 800, b, 800, Perfil.recto()),
             Colores.cuatroColores(0xFF1E6A80, 0xFF1E6A80, 0xFF08202F, 0xFF08202F, Mezcla.RGB));
     }
 

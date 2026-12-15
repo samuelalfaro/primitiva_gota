@@ -6,7 +6,7 @@ import color.Colores;
 import coordenadas.Opciones;
 import coordenadas.Costura;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -51,7 +51,7 @@ public class CosturasDemo {
 
     static final int FONDO = 0xFFF4F1EA, TEXTO = 0xFF3A3A3A;
 
-    record Caso(String titulo, String descripcion, Gota gota) {}
+    record Caso(String titulo, String descripcion, GeomGota gota) {}
 
     // ---------- Las gotas ----------
 
@@ -61,13 +61,13 @@ public class CosturasDemo {
         double u = 40, r = 2 * u, d = 5 * u;
         return new Caso[] {
             new Caso("Radios iguales", "r = 2, d = 5. Las costillas son perpendiculares\ny los tres modos coinciden.",
-                     Gota.lineal(p(110, 150), r, p(110 + d, 150), r, recto)),
+                     GeomGota.lineal(p(110, 150), r, p(110 + d, 150), r, recto)),
             new Caso("Radios iguales, Bézier deformada", "Con la curva, las líneas se abren en abanico\npor el lado exterior.",
-                     Gota.curva(p(110, 185), r, new Gota.Vec(66, -50), p(110 + d, 185), r, new Gota.Vec(-66, -50), recto)),
+                     GeomGota.curva(p(110, 185), r, new GeomGota.Vec(66, -50), p(110 + d, 185), r, new GeomGota.Vec(-66, -50), recto)),
             new Caso("Radios distintos", "r1 = 1, r2 = 3, d = 5. Aparecen las cuñas:\nlos modos se reparten distinto el cuerpo y las tapas.",
-                     Gota.lineal(p(70, 150), u, p(70 + d, 150), 3 * u, recto)),
+                     GeomGota.lineal(p(70, 150), u, p(70 + d, 150), 3 * u, recto)),
             new Caso("Radios distintos, Bézier deformada", "Las mismas cuñas con la Bézier deformada.",
-                     Gota.curva(p(70, 190), u, new Gota.Vec(66, -45), p(70 + d, 190), 3 * u, new Gota.Vec(-66, -45), recto)),
+                     GeomGota.curva(p(70, 190), u, new GeomGota.Vec(66, -45), p(70 + d, 190), 3 * u, new GeomGota.Vec(-66, -45), recto)),
         };
     }
 

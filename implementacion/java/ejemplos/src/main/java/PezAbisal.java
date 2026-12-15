@@ -9,7 +9,7 @@ import color.Degradado;
 import color.Colores;
 import coordenadas.Opciones;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;
@@ -222,7 +222,7 @@ public class PezAbisal {
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         java.awt.geom.Point2D.Double a = new java.awt.geom.Point2D.Double(x, y);
         java.awt.geom.Point2D.Double b = new java.awt.geom.Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()),
             Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 

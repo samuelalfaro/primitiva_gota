@@ -3,7 +3,7 @@ import geometria.composicion.Grafo;
 import coordenadas.Solape;
 import color.Mezcla;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
@@ -159,7 +159,7 @@ public class TrenzaAleatoria {
         int n = g.size();
         double e = 1e-5, s = 0, kmax = 1e-9;            // e pequeño: con 1e-3 las puntas dan saltos falsos de hasta el 15 %
         for (int i = 0; i < n; i++) {
-            Gota p = g.get(i), q = g.get((i + 1) % n);
+            GeomGota p = g.get(i), q = g.get((i + 1) % n);
             double kp = curv(p.centro(1 - 2 * e), p.centro(1 - e), p.centro(1)), kq = curv(q.centro(0), q.centro(e), q.centro(2 * e));
             s = Math.max(s, Math.abs(kp - kq)); kmax = Math.max(kmax, Math.max(Math.abs(kp), Math.abs(kq)));
         }

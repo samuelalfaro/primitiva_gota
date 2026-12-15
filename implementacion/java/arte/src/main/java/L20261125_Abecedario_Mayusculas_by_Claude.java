@@ -1,8 +1,8 @@
 import geometria.Geometria;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
-import geometria.composicion.Pintada;
-import forma.Gota;
+import geometria.composicion.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import color.Colores;
 import java.awt.geom.Point2D;
@@ -107,9 +107,9 @@ public class L20261125_Abecedario_Mayusculas_by_Claude {
     static Geometria geometria(Letra l, List<Grafo> partes, double ox, double oy, double k) {
         List<Geometria> hijos = new ArrayList<>(partes);
         if (l.c() == '0') {
-            Gota barra = Gota.lineal(new Point2D.Double(ox + 14 * k, oy + 82 * k), 4.5 * k,
+            GeomGota barra = GeomGota.lineal(new Point2D.Double(ox + 14 * k, oy + 82 * k), 4.5 * k,
                                      new Point2D.Double(ox + 42 * k, oy + 18 * k), 4.5 * k, Perfil.recto());
-            hijos.add(Pintada.de(barra, Colores.dosColores(NEGRO, NEGRO)));
+            hijos.add(Gota.de(barra, Colores.dosColores(NEGRO, NEGRO)));
             return new Grupo(hijos.toArray(new Geometria[0])).label("cero");
         }
         return hijos.size() == 1 ? hijos.get(0) : new Grupo(hijos.toArray(new Geometria[0]));

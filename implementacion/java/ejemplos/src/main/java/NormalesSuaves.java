@@ -1,6 +1,6 @@
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.Font;
@@ -57,7 +57,7 @@ public class NormalesSuaves {
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : "."); dir.mkdirs();
         Opciones op = Opciones.POR_DEFECTO;
-        Gota gota = Gota.lineal(new Point2D.Double(X1, Y0), R1, new Point2D.Double(X2, Y0), R2, Perfil.recto());
+        GeomGota gota = GeomGota.lineal(new Point2D.Double(X1, Y0), R1, new Point2D.Double(X2, Y0), R2, Perfil.recto());
         boolean[][] dentro = new boolean[PH][PW];
         for (int y = 0; y < PH; y++) for (int x = 0; x < PW; x++) {
             boolean[] in = { false };

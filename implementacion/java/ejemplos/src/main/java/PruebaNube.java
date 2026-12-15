@@ -1,12 +1,12 @@
 import color.Colores;
 import color.Mezcla;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import pintado.Plotter;
 import java.awt.Color;
 import java.awt.geom.Point2D;
@@ -53,11 +53,11 @@ public class PruebaNube {
         return a << 24 | rgb;
     }
 
-    static Pintada gota(Random r, double alt) {
+    static Gota gota(Random r, double alt) {
         double x = 90 + r.nextDouble() * (W - 180), y = 90 + r.nextDouble() * (H - 180), ang = r.nextDouble() * Math.PI, d = 30 + r.nextDouble() * 120;
         double r1 = 20 + r.nextDouble() * 40, r2 = 15 + r.nextDouble() * 40;
         int c = color(r);
-        return Pintada.de(Gota.lineal(new Point2D.Double(x, y), r1, new Point2D.Double(x + d * Math.cos(ang), y + d * Math.sin(ang)), r2, Perfil.recto()),
+        return Gota.de(GeomGota.lineal(new Point2D.Double(x, y), r1, new Point2D.Double(x + d * Math.cos(ang), y + d * Math.sin(ang)), r2, Perfil.recto()),
                 Colores.cuatroColores(c, c, c, c, Mezcla.RGB)).conAltura(alt);
     }
 
@@ -83,7 +83,7 @@ public class PruebaNube {
                 double d2 = 3 + r.nextDouble() * 2;
                 gr.anade(grupo(r, d2, h, hojas, false));
                 // las hojas del anidado ya se han registrado con su desplazamiento propio; falta sumar el de este grupo (abajo)
-            } else if (r.nextBoolean()) { Pintada p = gota(r, h); gr.anade(p); hojas.add(new Hoja(p, h, "gota en Grupo")); }
+            } else if (r.nextBoolean()) { Gota p = gota(r, h); gr.anade(p); hojas.add(new Hoja(p, h, "gota en Grupo")); }
             else { Grafo g = grafo(r, h); gr.anade(g); hojas.add(new Hoja(g, h, "grafo en Grupo")); }
         }
         gr.altura(desplaza);
@@ -108,7 +108,7 @@ public class PruebaNube {
         // la nube: hojas sueltas de los tres tipos y Grupos (uno anidado), con alturas distintas
         List<Geometria> raices = new ArrayList<>();
         List<Hoja> info = new ArrayList<>();
-        for (int i = 0; i < 7; i++) { double h = i * 1.9 + r.nextDouble(); Pintada p = gota(r, h); raices.add(p); info.add(new Hoja(p, h, "gota")); }
+        for (int i = 0; i < 7; i++) { double h = i * 1.9 + r.nextDouble(); Gota p = gota(r, h); raices.add(p); info.add(new Hoja(p, h, "gota")); }
         for (int i = 0; i < 7; i++) { double h = i * 1.9 + 0.95 + r.nextDouble() * 0.5; Grafo g = grafo(r, h); raices.add(g); info.add(new Hoja(g, h, "grafo")); }
         for (int i = 0; i < 4; i++) raices.add(grupo(r, 2 + i * 3.1 + r.nextDouble(), 0, new ArrayList<>(), i == 3));
 
@@ -120,7 +120,7 @@ public class PruebaNube {
         double minSep = Double.MAX_VALUE;
         for (int i = 1; i < hojas.size(); i++) minSep = Math.min(minSep, ef.get(hojas.get(i)) - ef.get(hojas.get(i - 1)));
         int nGotas = 0, nGrafos = 0;
-        for (Geometria g : hojas) { if (g instanceof Pintada) nGotas++; else if (g instanceof Grafo) nGrafos++; }
+        for (Geometria g : hojas) { if (g instanceof Gota) nGotas++; else if (g instanceof Grafo) nGrafos++; }
         System.out.printf("nube: %d hojas (%d gotas, %d grafos), %d raíces (7 gotas + 7 grafos + 4 grupos, uno con otro anidado); alturas efectivas de %.2f a %.2f, separación mínima %.3f%n",
                 hojas.size(), nGotas, nGrafos, raices.size(), ef.get(hojas.get(0)), ef.get(hojas.get(hojas.size() - 1)), minSep);
 

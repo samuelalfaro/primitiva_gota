@@ -3,7 +3,7 @@ package color;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import coordenadas.Punto;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Aporte;
 import geometria.composicion.Grafo;
@@ -98,7 +98,7 @@ public class NativoPruebas {
         comprueba("nativo no cuantiza: 1001 valores distintos en un gris (el ARGB tiene 256)", distintos.size() == 1001, "  " + distintos.size());
 
         // Rellenos: la cadena lateral y la de funciones, en cuerpo y tapas
-        Gota g = Gota.lineal(p(40, 60), 22, p(200, 130), 14, Perfil.recto());
+        GeomGota g = GeomGota.lineal(p(40, 60), 22, p(200, 130), 14, Perfil.recto());
         Opciones op = Opciones.POR_DEFECTO;
         List<Relleno> rs = new ArrayList<>();
         Colores.Lateral l1 = new Colores.Lateral(0xFFD02030, 0xFFF0F0E0, 0xFF2040C0, 0.4, 0.3), l2 = new Colores.Lateral(0xFF30A050, 0xFFFFE070, 0xFF802090, 0.5, 0.6);

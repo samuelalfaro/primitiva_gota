@@ -30,7 +30,7 @@ public class Todas {
          ,"utils.ZonasPruebas"
          ,"geometria.composicion.GrafoPruebas"
          ,"coordenadas.ContornoPruebas"
-         ,"geometria.composicion.PintadaPruebas"
+         ,"geometria.composicion.GotaPruebas"
          //FIXME ,"geometria.composicion.GrafoGeometriaPruebas"
          ,"geometria.composicion.GrafoConcurrenciaPruebas"
          ,"geometria.GrupoPruebas"

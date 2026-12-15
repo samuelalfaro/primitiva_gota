@@ -2,7 +2,7 @@ package espectral;
 
 import coordenadas.Punto;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Rectangle2D;
 import java.util.function.Consumer;
 
@@ -39,13 +39,13 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
         void aporta(double x, double y, Consumer<AporteE> out);
     }
 
-    /** Una Gota con las cinco funciones y la espina «lineal» (sin corrección), como {@link pintado.Pigmento#gota}. */
-    public static GeometriaE gota(Gota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura, Opciones op) {
+    /** Una GeomGota con las cinco funciones y la espina «lineal» (sin corrección), como {@link pintado.Pigmento#gota}. */
+    public static GeometriaE gota(GeomGota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura, Opciones op) {
         return gota(gota, normal1, contra1, null, normal2, contra2, altura, op);
     }
 
     /**
-     * Una Gota con las cinco funciones, en el orden de {@code Colores.Funciones}. La espina (función de v ∈ [0, 1] entre los dos
+     * Una GeomGota con las cinco funciones, en el orden de {@code Colores.Funciones}. La espina (función de v ∈ [0, 1] entre los dos
      * centros; {@code null} = lineal) entra como en {@code Colores.CadenaFunciones}: cada mitad del cuerpo es un parche de Coons con
      * el borde exterior deducido lineal, que se reduce a la mezcla de los dos radios a lo largo de v más la corrección
      * {@code (1 − x) · (espina(v) − mezcla lineal de los centros)}. La corrección se aplica al espesor, a la dispersión S y al color
@@ -54,7 +54,7 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
      * en todo v, el color no se toca (solo el espesor). Los colores de los centros mandan: normal(0), contra(0) y el extremo de la espina deben coincidir (se valida,
      * {@link IllegalArgumentException}); con eso la espina es continua con las tapas y la corrección es cero en los centros.
      */
-    public static GeometriaE gota(Gota gota, Degradado normal1, Degradado contra1, Degradado espina, Degradado normal2, Degradado contra2, double altura, Opciones op) {
+    public static GeometriaE gota(GeomGota gota, Degradado normal1, Degradado contra1, Degradado espina, Degradado normal2, Degradado contra2, double altura, Opciones op) {
         final var cortes = op.tira().cortes(gota);
         final double a1 = cortes.c1(), a3 = cortes.c3();
         final ColorE ce1 = espina == null ? null : espina.en(0), ce2 = espina == null ? null : espina.en(1);
@@ -118,7 +118,7 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
      * deben valer lo mismo ahí; fuera del centro normal y contra pueden diferir y se interpolan. Si no, la tapa tendría un salto en el
      * centro y la espina no sería continua con las tapas.
      */
-    private static void centro(String donde, Gota g, ColorE n, ColorE c, ColorE e) {
+    private static void centro(String donde, GeomGota g, ColorE n, ColorE c, ColorE e) {
         if (!validarCentros) return;
         String d = difiere(n, c);
         if (d != null) throw new IllegalArgumentException("los colores de los centros deben coincidir (" + donde + "): normal(0) y contra(0) difieren en " + d);

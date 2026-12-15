@@ -5,7 +5,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -32,7 +32,7 @@ public class Sol2_by_Claude {
     static void fondo(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF2B2F6B);
         Point2D.Double a = new Point2D.Double(CX, CY), b = new Point2D.Double(CX + 0.5, CY);
-        Plotter.raster(im).plot(Gota.lineal(a, 620, b, 620, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 620, b, 620, Perfil.recto()),
             Colores.cuatroColores(0xFFFFB86B, 0xFFFFB86B, 0xFF2B2F6B, 0xFF2B2F6B, Mezcla.RGB));
     }
 
@@ -51,12 +51,12 @@ public class Sol2_by_Claude {
 
     static void disco(BufferedImage im, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(CX, CY), b = new Point2D.Double(CX + 0.5, CY);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     static java.util.List<geometria.Geometria> escena() {
         java.util.List<geometria.Geometria> l = new java.util.ArrayList<>();
-        l.add(geometria.composicion.Pintada.de(Gota.lineal(new Point2D.Double(CX, CY), 620, new Point2D.Double(CX + 0.5, CY), 620, Perfil.recto()),
+        l.add(geometria.composicion.Gota.de(GeomGota.lineal(new Point2D.Double(CX, CY), 620, new Point2D.Double(CX + 0.5, CY), 620, Perfil.recto()),
             Colores.cuatroColores(0xFFFFB86B, 0xFFFFB86B, 0xFF2B2F6B, 0xFF2B2F6B, Mezcla.RGB)));
         for (int i = 0; i < 12; i++) {
             boolean largo = i % 2 == 0;
@@ -68,7 +68,7 @@ public class Sol2_by_Claude {
     }
 
     static geometria.Geometria discoG(double r, int centro, int borde) {
-        return geometria.composicion.Pintada.de(Gota.lineal(new Point2D.Double(CX, CY), r, new Point2D.Double(CX + 0.5, CY), r, Perfil.recto()),
+        return geometria.composicion.Gota.de(GeomGota.lineal(new Point2D.Double(CX, CY), r, new Point2D.Double(CX + 0.5, CY), r, Perfil.recto()),
             Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 

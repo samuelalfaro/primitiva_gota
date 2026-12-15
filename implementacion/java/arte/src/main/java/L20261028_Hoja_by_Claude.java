@@ -1,6 +1,6 @@
 import pintado.Plotter;
 import geometria.composicion.Grafo;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -41,7 +41,7 @@ public class L20261028_Hoja_by_Claude {
      * eje (curvadas hacia la punta). El largo sigue al ancho de la hoja (radio del limbo). rv0 y rv1 son los radios del nervio.
      */
     static Grafo venas(Grafo limbo, double rv0, double rv1) {
-        List<Gota> gs = limbo.gotas();
+        List<GeomGota> gs = limbo.gotas();
         Grafo c = new Grafo().suavizado(1.5);
         int vena = 0xFFEFF7C2;
         int n = 9;
@@ -49,7 +49,7 @@ public class L20261028_Hoja_by_Claude {
         double[] rad = new double[n], tx = new double[n], ty = new double[n];
         for (int i = 0; i < n; i++) {
             double s = 0.04 + 0.90 * i / (n - 1);
-            Gota g = s < 0.5 ? gs.get(0) : gs.get(1);
+            GeomGota g = s < 0.5 ? gs.get(0) : gs.get(1);
             double t = s < 0.5 ? s / 0.5 : (s - 0.5) / 0.5;
             pt[i] = g.centro(t);
             rad[i] = g.radio(t);
@@ -69,7 +69,7 @@ public class L20261028_Hoja_by_Claude {
                 double[] u0 = dir(tx[i], ty[i], ini, lado), u1 = dir(tx[i], ty[i], fin, lado), um = dir(tx[i], ty[i], med, lado);
                 var f = c.nodo(pt[i].getX() + um[0] * largo, pt[i].getY() + um[1] * largo, rv1 * 0.7).color(vena);
                 double d = largo / 3;
-                c.arista(m[i], f).tiradores(new Gota.Vec(u0[0] * d, u0[1] * d), new Gota.Vec(-u1[0] * d, -u1[1] * d));
+                c.arista(m[i], f).tiradores(new GeomGota.Vec(u0[0] * d, u0[1] * d), new GeomGota.Vec(-u1[0] * d, -u1[1] * d));
             }
         return c;
     }

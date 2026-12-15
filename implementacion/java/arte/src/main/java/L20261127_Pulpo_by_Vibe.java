@@ -3,7 +3,7 @@ import color.Degradado;
 import color.Mezcla;
 import color.Relleno;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import pintado.Plotter;
 import java.awt.geom.Point2D;
@@ -72,9 +72,9 @@ public class L20261127_Pulpo_by_Vibe {
         return g.alisar();
     }
 
-    /** Gota rigida casi circular (centros muy cerca): sirve de disco redondo. */
-    static Gota disco(double x, double y, double r) {
-        return Gota.lineal(new Point2D.Double(x - r * 0.15, y), r, new Point2D.Double(x + r * 0.15, y), r,
+    /** GeomGota rigida casi circular (centros muy cerca): sirve de disco redondo. */
+    static GeomGota disco(double x, double y, double r) {
+        return GeomGota.lineal(new Point2D.Double(x - r * 0.15, y), r, new Point2D.Double(x + r * 0.15, y), r,
                 Perfil.lineal());
     }
 

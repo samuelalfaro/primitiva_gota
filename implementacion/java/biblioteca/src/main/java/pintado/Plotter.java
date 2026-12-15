@@ -2,9 +2,9 @@ package pintado;
 
 import color.Relleno;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Geometria;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.image.BufferedImage;
 import java.awt.image.SinglePixelPackedSampleModel;
 
@@ -12,7 +12,7 @@ import java.awt.image.SinglePixelPackedSampleModel;
  * Dibuja una gota en algún sitio: {@code plotter.plot(gota, relleno, opciones)}. Cada plotter es una forma distinta de hacerlo:
  * {@link #raster(BufferedImage)} la rasteriza en una imagen con antialiasing y composición alfa; el modo alambre y la exportación
  * a SVG serían otros plotters. La gota solo guarda sus parámetros: la máscara está en {@code Silueta}, las coordenadas en
- * {@code Coordenadas} y el color en {@link Relleno}; el plotter los ensambla (una gota con su relleno es una {@link Pintada}, es decir, una geometría).
+ * {@code Coordenadas} y el color en {@link Relleno}; el plotter los ensambla (una gota con su relleno es una {@link Gota}, es decir, una geometría).
  *
  * <p>{@link PlotterAlambre} y {@link PlotterSvg} siguen la convención (prefijo {@code Plotter} y verbo {@code plot}) sin
  * implementar esta interfaz: no usan relleno ni opciones de costura. Se generalizará cuando se vean las necesidades de todos.
@@ -29,13 +29,13 @@ public interface Plotter {
     default void plot(Geometria g) { plot(g, Opciones.POR_DEFECTO); }
 
     /**
-     * Dibuja la gota con el relleno y las opciones dadas: una gota con su relleno es una {@link Pintada}, que es una
+     * Dibuja la gota con el relleno y las opciones dadas: una gota con su relleno es una {@link Gota}, que es una
      * geometría más. No hay un segundo camino de pintado.
      */
-    default void plot(Gota g, Relleno relleno, Opciones op) { plot(Pintada.de(g, relleno), op); }
+    default void plot(GeomGota g, Relleno relleno, Opciones op) { plot(Gota.de(g, relleno), op); }
 
     /** Dibuja la gota con las opciones por defecto. */
-    default void plot(Gota g, Relleno relleno) { plot(g, relleno, Opciones.POR_DEFECTO); }
+    default void plot(GeomGota g, Relleno relleno) { plot(g, relleno, Opciones.POR_DEFECTO); }
 
     /** Un plotter que rasteriza en {@code dst} (TYPE_INT_ARGB). */
     static Plotter raster(BufferedImage dst) { return new Raster(dst); }

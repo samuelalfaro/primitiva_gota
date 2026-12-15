@@ -1,5 +1,5 @@
 import color.Relleno;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import pintado.Exporta;
 import pintado.Plotter;
@@ -108,7 +108,7 @@ public class L20261210_Luciernagas_by_Claude {
         pts.sort(java.util.Comparator.comparingDouble(Punto::lum));
         for (Punto q : pts) {
             double dx = Math.cos(q.ang()) * q.largo() / 2, dy = Math.sin(q.ang()) * q.largo() / 2;
-            p.plot(Gota.lineal(new Point2D.Double(q.x() - dx, q.y() - dy), q.r(), new Point2D.Double(q.x() + dx, q.y() + dy), q.r(), Perfil.recto()), Relleno.solido(q.argb()));
+            p.plot(GeomGota.lineal(new Point2D.Double(q.x() - dx, q.y() - dy), q.r(), new Point2D.Double(q.x() + dx, q.y() + dy), q.r(), Perfil.recto()), Relleno.solido(q.argb()));
         }
         return im;
     }

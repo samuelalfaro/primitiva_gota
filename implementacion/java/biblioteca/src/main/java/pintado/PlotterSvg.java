@@ -1,7 +1,7 @@
 package pintado;
 
 import forma.Camino;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Geometria;
 import geometria.Grupo;
 import geometria.Visitante;
@@ -65,12 +65,12 @@ public final class PlotterSvg implements AutoCloseable {
     }
 
     /** Añade la gota con los ajustes de este plotter. */
-    public void plot(Gota gota) {
+    public void plot(GeomGota gota) {
         plot(gota, ajustes);
     }
 
     /** Añade la gota con los ajustes indicados (no cambian los del plotter). */
-    public void plot(Gota gota, Trazos.Ajustes aj) {
+    public void plot(GeomGota gota, Trazos.Ajustes aj) {
         Objects.requireNonNull(gota, "gota");
         Objects.requireNonNull(aj, "ajustes");
         if (cerrado) throw new IllegalStateException("el plotter está cerrado");

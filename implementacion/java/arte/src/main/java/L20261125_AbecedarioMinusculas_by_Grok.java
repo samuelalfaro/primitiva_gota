@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import pintado.Exporta;
 
 /**
- * Abecedario minúsculas a–z construido solo con la primitiva Gota
+ * Abecedario minúsculas a–z construido solo con la primitiva GeomGota
  * (cadenas de nodos de radio variable). Negro puro sobre blanco.
  * Espacio canónico ~70×100 (x-height ~58). Máximo ~10-12 nodos por letra.
  * Primera versión (esquema visual → código). Escribe su PNG (con {@code Exporta}).

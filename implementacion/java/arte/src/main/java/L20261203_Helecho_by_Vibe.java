@@ -1,7 +1,7 @@
 import espectral.Paleta;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import espectral.AporteE;
 import java.awt.geom.Point2D;
@@ -48,10 +48,10 @@ public class L20261203_Helecho_by_Vibe {
         }, Carga.Concentracion.VOLUMEN, x -> ec * (1 - 0.65 * x * x) * (1 - x * (1 - Espesor.v1(k, 22 * x)) * 0.95));
     }
 
-    static Gota curva(Point2D c1, double r1, Vec v1, Point2D c2, double r2, Vec v2) { return Gota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto()); }
+    static GeomGota curva(Point2D c1, double r1, Vec v1, Point2D c2, double r2, Vec v2) { return GeomGota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto()); }
 
-    static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
-        return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
+    static GeomGota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
+        return GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
     }
 
     static Point2D.Double bez(Point2D c1, Vec v1, Point2D c2, Vec v2, double t) {
@@ -68,7 +68,7 @@ public class L20261203_Helecho_by_Vibe {
     }
 
     /** Pincelada simple, sin espina: el color va de w1 a w2 por la mezcla de los radios. */
-    static void pincel(RejillaE rj, Gota g, double[] w1, double[] w2, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
+    static void pincel(RejillaE rj, GeomGota g, double[] w1, double[] w2, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
         AporteE.Degradado r1 = radial(w1, ley.applyAsDouble(0), cerdas, semilla), r2 = radial(w2, ley.applyAsDouble(1), cerdas, semilla + 1);
         rj.aporta(AporteE.gota(g, r1, r1, r2, r2, altura, Opciones.POR_DEFECTO));
     }
@@ -81,7 +81,7 @@ public class L20261203_Helecho_by_Vibe {
     static void pinna(RejillaE rj, Random r, double x, double y, double ang, double largo, double esc, double[] w1, double[] w2, double e, double alt) {
         double dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, dobla = (r.nextDouble() - 0.5) * 0.5;
         Point2D.Double p1 = new Point2D.Double(x, y), p2 = new Point2D.Double(x + dx * largo, y + dy * largo + largo * 0.16);
-        Gota g = curva(p1, 2.4 * esc, new Vec(dx * largo * 0.45 + nx * dobla * largo * 0.2, dy * largo * 0.45 + ny * dobla * largo * 0.2), p2, 0.5, new Vec(-dx * largo * 0.28, -dy * largo * 0.28));
+        GeomGota g = curva(p1, 2.4 * esc, new Vec(dx * largo * 0.45 + nx * dobla * largo * 0.2, dy * largo * 0.45 + ny * dobla * largo * 0.2), p2, 0.5, new Vec(-dx * largo * 0.28, -dy * largo * 0.28));
         AporteE.Degradado n1 = carga(w1, xx -> e * (1 - 0.65 * xx * xx)), n2 = carga(w2, xx -> e * 0.55 * (1 - 0.65 * xx * xx));
         DoubleFunction<double[]> eje = v -> {
             double m = 0.62 * Math.pow(Math.sin(Math.PI * v), 1.6);

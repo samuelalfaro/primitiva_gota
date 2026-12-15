@@ -2,7 +2,7 @@ package color;
 
 import pintado.Plotter;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -82,14 +82,14 @@ public class TexturaReferencia {
         comprueba("referencia: parámetros no válidos se rechazan", lanza, "");
     }
 
-    static Gota recta(double cx, double cy, double r) {
-        return Gota.lineal(p(cx, cy), r, p(cx, cy + 2 * r), r, Perfil.recto());
+    static GeomGota recta(double cx, double cy, double r) {
+        return GeomGota.lineal(p(cx, cy), r, p(cx, cy + 2 * r), r, Perfil.recto());
     }
 
     static void identidad() {
         Texturas.Textura tex = Texturas.referencia();
         double r = 40, cx = 100, cy = 100;
-        Gota g = recta(cx, cy, r);
+        GeomGota g = recta(cx, cy, r);
         BufferedImage disco = new BufferedImage(220, 300, BufferedImage.TYPE_INT_ARGB);
         BufferedImage tira = new BufferedImage(220, 300, BufferedImage.TYPE_INT_ARGB);
         Plotter.raster(disco).plot(g, Texturas.discoCapsula(tex));
@@ -144,10 +144,10 @@ public class TexturaReferencia {
                     px |= (int) Math.round(((FONDO >> s) & 255) * (1 - a) + ((c >> s) & 255) * a) << s;
                 o[(20 + j) * (W * 5) + 75 + i] = px;
             }
-        Gota recta = recta(150, 70, 50);                         // 2r = 100: la cápsula exacta
-        Gota curva = Gota.curva(p(70, 70), 30, new Gota.Vec(120, 0), p(220, 250), 55, new Gota.Vec(0, -110), Perfil.recto());
+        GeomGota recta = recta(150, 70, 50);                         // 2r = 100: la cápsula exacta
+        GeomGota curva = GeomGota.curva(p(70, 70), 30, new GeomGota.Vec(120, 0), p(220, 250), 55, new GeomGota.Vec(0, -110), Perfil.recto());
         Relleno[] rel = { Texturas.tira(tex), Texturas.discoCapsula(tex) };
-        Gota[] gs = { recta, curva };
+        GeomGota[] gs = { recta, curva };
         for (int k = 0; k < 4; k++) {
             BufferedImage panel = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
             java.util.Arrays.fill(datos(panel), FONDO);

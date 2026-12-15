@@ -4,7 +4,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -56,7 +56,7 @@ public class L20261120_Betta_by_Claude {
     static void fondo(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF07142B);
         Point2D.Double a = new Point2D.Double(W * 0.55, 150), b = new Point2D.Double(W * 0.55 + 0.5, 150);
-        Plotter.raster(im).plot(Gota.lineal(a, 900, b, 900, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 900, b, 900, Perfil.recto()),
             Colores.cuatroColores(0xFF1F4E79, 0xFF1F4E79, 0xFF07142B, 0xFF07142B, Mezcla.RGB));
     }
 
@@ -84,7 +84,7 @@ public class L20261120_Betta_by_Claude {
         Grafo c = new Grafo().mezcla(Mezcla.RGB);
         var a = nodo(c, x0, y0, r0, base, radioAleta(base, desvanece));
         var b = nodo(c, x1, y1, r1, punta, radioAleta(punta, desvanece));
-        c.arista(a, b).tiradores(new Gota.Vec(vx, vy), null);
+        c.arista(a, b).tiradores(new GeomGota.Vec(vx, vy), null);
         return c;
     }
 
@@ -95,7 +95,7 @@ public class L20261120_Betta_by_Claude {
     }
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     static BufferedImage dibuja() {

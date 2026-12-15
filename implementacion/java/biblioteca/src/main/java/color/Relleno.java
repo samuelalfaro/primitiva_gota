@@ -3,10 +3,10 @@ package color;
 import coordenadas.Opciones;
 import coordenadas.Coordenadas;
 import coordenadas.Punto;
-import forma.Gota;
+import forma.GeomGota;
 
 /**
- * Cómo se colorea un píxel de una {@link Gota}: recibe el {@link Punto} y devuelve un color ARGB. El punto calcula su
+ * Cómo se colorea un píxel de una {@link GeomGota}: recibe el {@link Punto} y devuelve un color ARGB. El punto calcula su
  * muestra y sus coordenadas de textura solo si el relleno las pide. Las fábricas están en {@link Colores} (por color)
  * y {@link Texturas} (por textura); {@link Combinacion} combina dos rellenos.
  */
@@ -29,10 +29,10 @@ public interface Relleno {
      * Versión del relleno ya enlazada con la gota que lo va a pintar y con las opciones de pintado; render() la llama
      * antes de barrer. Los rellenos que dependen de la tira (cadena axial, textura) toman de las opciones sus cortes.
      */
-    default Relleno para(Gota g, Opciones op) { return this; }
+    default Relleno para(GeomGota g, Opciones op) { return this; }
 
     /** Igual, con las opciones por defecto. */
-    default Relleno para(Gota g) { return para(g, Opciones.POR_DEFECTO); }
+    default Relleno para(GeomGota g) { return para(g, Opciones.POR_DEFECTO); }
 
     static Relleno solido(int color) { return p -> color; }
 }

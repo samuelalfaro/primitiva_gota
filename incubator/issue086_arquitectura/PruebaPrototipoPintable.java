@@ -8,7 +8,7 @@ import color.Mezcla;
 import color.Texturas;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Aporte;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
@@ -22,7 +22,7 @@ public final class PruebaPrototipoPintable {
     private PruebaPrototipoPintable() {}
 
     public static void main(String[] args) {
-        Gota gota = Gota.lineal(new Point2D.Double(10, 20), 8,
+        GeomGota gota = GeomGota.lineal(new Point2D.Double(10, 20), 8,
                 new Point2D.Double(42, 20), 8, forma.Perfil.recto());
         Relleno relleno = Relleno.solido(0xCC336699);
         var envuelta = PrototipoPintable.envuelve(gota, relleno, 2);

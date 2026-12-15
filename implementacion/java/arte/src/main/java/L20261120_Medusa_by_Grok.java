@@ -6,7 +6,7 @@ import color.Degradado;
 import color.Colores;
 import coordenadas.Opciones;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -37,7 +37,7 @@ public class L20261120_Medusa_by_Grok {
         }
         // halo bajo la campana
         Point2D.Double a = new Point2D.Double(W * 0.5, 230), b = new Point2D.Double(W * 0.5 + 0.4, 230);
-        Plotter.raster(im).plot(Gota.lineal(a, 260, b, 260, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 260, b, 260, Perfil.recto()),
             Colores.cuatroColores(0xFF0C2E52, 0xFF0C2E52, 0x00071830, 0x00071830, Mezcla.RGB));
     }
 
@@ -70,7 +70,7 @@ public class L20261120_Medusa_by_Grok {
     static void campana(BufferedImage im) {
         double cx = W * 0.5, cy = 200;
         // más ancha abajo → silueta de campana
-        Gota g = Gota.lineal(
+        GeomGota g = GeomGota.lineal(
             new Point2D.Double(cx, cy - 36), 68,
             new Point2D.Double(cx, cy + 48), 108,
             Perfil.recto());
@@ -81,7 +81,7 @@ public class L20261120_Medusa_by_Grok {
 
         // brillo especular arriba
         Point2D.Double a = new Point2D.Double(cx - 18, cy - 42), b = new Point2D.Double(cx - 17.5, cy - 42);
-        Plotter.raster(im).plot(Gota.lineal(a, 28, b, 20, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 28, b, 20, Perfil.recto()),
             Colores.cuatroColores(0xA0FFFFFF, 0xA0FFFFFF, 0x00FFFFFF, 0x00FFFFFF, Mezcla.RGB));
     }
 

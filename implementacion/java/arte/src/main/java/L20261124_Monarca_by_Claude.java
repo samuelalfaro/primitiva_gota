@@ -4,7 +4,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -36,7 +36,7 @@ public class L20261124_Monarca_by_Claude {
         return x -> mezcla(mezcla(centro, AMBAR, 0.6 * x), 0xFF9C3F0C, 0.45 * x * x * x);
     }
 
-    /** Gota del tórax (x0, y0) al borde (x1, y1), con radios r0 y r1 y color de centro c. */
+    /** GeomGota del tórax (x0, y0) al borde (x1, y1), con radios r0 y r1 y color de centro c. */
     static Grafo rayo(double x0, double y0, double r0, double x1, double y1, double r1, int c, Degradado fr, int cBorde) {
         Grafo g = new Grafo().mezcla(RGB);
         var a = g.nodo(x0, y0, r0).centro(c).radio(fr);
@@ -77,7 +77,7 @@ public class L20261124_Monarca_by_Claude {
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     static void motas(BufferedImage im, int lado, double a0, double a1, double largo, int n, double r) {
@@ -92,7 +92,7 @@ public class L20261124_Monarca_by_Claude {
     static void fondo(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF2F5D3A);
         Point2D.Double a = new Point2D.Double(W * 0.5, 320), b = new Point2D.Double(W * 0.5 + 0.5, 320);
-        Plotter.raster(im).plot(Gota.lineal(a, 620, b, 620, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 620, b, 620, Perfil.recto()),
             Colores.cuatroColores(0xFFBFD8A0, 0xFFBFD8A0, 0xFF1C3A28, 0xFF1C3A28, Mezcla.RGB));
     }
 
@@ -125,7 +125,7 @@ public class L20261124_Monarca_by_Claude {
             Grafo an = new Grafo().mezcla(RGB);
             var a = an.nodo(CX + lado * 5, CY - 60, 2.2).centro(NEGRO).radio(x -> NEGRO);
             var b = an.nodo(CX + lado * 70, CY - 170, 4.2).centro(NEGRO).radio(x -> NEGRO);
-            an.arista(a, b).tiradores(new Gota.Vec(lado * 12, -60), new Gota.Vec(lado * 40, -20));
+            an.arista(a, b).tiradores(new GeomGota.Vec(lado * 12, -60), new GeomGota.Vec(lado * 40, -20));
             Plotter.raster(im).plot(an);
         }
         return im;

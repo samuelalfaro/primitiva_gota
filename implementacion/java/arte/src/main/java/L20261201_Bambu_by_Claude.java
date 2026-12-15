@@ -1,7 +1,7 @@
 import espectral.Pigmentos;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -28,7 +28,7 @@ public class L20261201_Bambu_by_Claude {
     static final int AZUL = Pigmentos.AZUL, AMARILLO = Pigmentos.AMARILLO, ROJO = Pigmentos.ROJO;
 
     /** Pincelada: pigmento pa en el extremo 1 y pb en el 2; espesor(v) por la espina; con cerdas, rayas a lo largo en los radios. */
-    static void pincel(RejillaE rj, Gota g, int pa, int pb, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
+    static void pincel(RejillaE rj, GeomGota g, int pa, int pb, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
         double[] ra = Pigmentos.espectro(pa), rb = Pigmentos.espectro(pb);
         double e0 = ley.applyAsDouble(0), e1 = ley.applyAsDouble(1);
         AporteE.Degradado r1 = cerdas ? Espesor.cerdas(ra, e0, semilla) : Espesor.radial(ra, e0);
@@ -39,8 +39,8 @@ public class L20261201_Bambu_by_Claude {
 
     static DoubleUnaryOperator agota(double a, double b) { return v -> b + (a - b) * Math.pow(1 - v, 1.4); }
 
-    static Gota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
-        return Gota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
+    static GeomGota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
+        return GeomGota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
     }
 
     /** Punto de la cúbica de un tallo (las asas son vectores desde cada centro hacia su punto de control). */
@@ -54,7 +54,7 @@ public class L20261201_Bambu_by_Claude {
     static void hoja(RejillaE rj, Random r, double x, double y, double ang, double largo, double ancho, double e, double alt) {
         double dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, b = (r.nextDouble() - 0.5) * 0.45 * largo;
         Point2D p1 = new Point2D.Double(x, y), p2 = new Point2D.Double(x + dx * largo, y + dy * largo + largo * 0.12);
-        Gota g = curva(p1, ancho, p2, 0.5, new Vec(dx * largo * 0.4 + nx * b, dy * largo * 0.4 + ny * b), new Vec(-dx * largo * 0.35 + nx * b * 0.4, -dy * largo * 0.35 + ny * b * 0.4));
+        GeomGota g = curva(p1, ancho, p2, 0.5, new Vec(dx * largo * 0.4 + nx * b, dy * largo * 0.4 + ny * b), new Vec(-dx * largo * 0.35 + nx * b * 0.4, -dy * largo * 0.35 + ny * b * 0.4));
         double q = r.nextDouble();
         int pa = q < 0.88 ? AZUL : AMARILLO, pb = q < 0.88 ? AMARILLO : ROJO;
         pincel(rj, g, pa, pb, agota(e * (0.8 + 0.4 * r.nextDouble()), 0.01), false, 0, alt);

@@ -2,7 +2,7 @@ import pintado.Plotter;
 import color.Mezcla;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -23,7 +23,7 @@ public class FuncionesGota {
     static BufferedImage panel(Colores.Funciones f) {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(((java.awt.image.DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFFF4F1EA);
-        Gota g = Gota.lineal(new Point2D.Double(150, 140), 100, new Point2D.Double(560, 140), 62, Perfil.recto());
+        GeomGota g = GeomGota.lineal(new Point2D.Double(150, 140), 100, new Point2D.Double(560, 140), 62, Perfil.recto());
         Plotter.raster(im).plot(g, Colores.cadenaLateral(f, M));
         return im;
     }

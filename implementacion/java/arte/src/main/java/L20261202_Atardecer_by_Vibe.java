@@ -4,8 +4,8 @@ import espectral.Carga;
 import espectral.Espesor;
 import espectral.Paleta;
 import espectral.RejillaE;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -41,7 +41,7 @@ public class L20261202_Atardecer_by_Vibe {
     static DoubleUnaryOperator agota(double a, double b) { return v -> b + (a - b) * Math.pow(1 - v, 1.4); }
 
     /** Pincelada: carga w1 en el extremo 1 y w2 en el 2, espesor(v) por la espina; con cerdas, la raya lleva más azul. */
-    static void pincel(RejillaE rj, Gota g, double[] w1, double[] w2, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
+    static void pincel(RejillaE rj, GeomGota g, double[] w1, double[] w2, DoubleUnaryOperator ley, boolean cerdas, long semilla, double altura) {
         AporteE.Degradado r1 = radial(w1, ley.applyAsDouble(0), cerdas, semilla), r2 = radial(w2, ley.applyAsDouble(1), cerdas, semilla + 1);
         final AporteE.ColorE c10 = r1.en(0), c20 = r2.en(0);
         AporteE.Degradado espina = v -> { var m = AporteE.ColorE.mezcla(c10, c20, v); return new AporteE.ColorE(m.r(), m.s(), m.tinte(), ley.applyAsDouble(v)); };
@@ -58,8 +58,8 @@ public class L20261202_Atardecer_by_Vibe {
         }, Carga.Concentracion.VOLUMEN, x -> ec * (1 - 0.65 * x * x) * (1 - x * (1 - Espesor.v1(k, 22 * x)) * 0.95));
     }
 
-    static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
-        return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
+    static GeomGota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
+        return GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
     }
 
     public static void main(String[] args) throws Exception {
@@ -112,8 +112,8 @@ public class L20261202_Atardecer_by_Vibe {
         double bx = 440, by = 512;
         pincel(rj, recta(bx - 42, by, 6.5, bx + 38, by - 4, 5), new double[] { 0.24, 0.02, 0.38 }, new double[] { 0.2, 0.02, 0.34 }, agota(0.2, 0.14), false, 0, 4.4);
         pincel(rj, recta(bx + 2, by - 2, 1.6, bx + 6, by - 64, 1), new double[] { 0.2, 0.02, 0.3 }, new double[] { 0.16, 0.02, 0.26 }, v -> 0.12, false, 0, 4.5);
-        pincel(rj, Gota.curva(new Point2D.Double(bx + 4, by - 62), 2, new Vec(26, 18), new Point2D.Double(bx + 2, by - 8), 4, new Vec(30, -6), Perfil.recto()), new double[] { 0, 0.32, 0.05 }, new double[] { 0, 0.28, 0.04 }, pulso(0.05, 0.8), false, 0, 4.6);
-        pincel(rj, Gota.curva(new Point2D.Double(bx - 2, by - 58), 2, new Vec(-24, 16), new Point2D.Double(bx + 2, by - 10), 3, new Vec(-28, -4), Perfil.recto()), new double[] { 0, 0.26, 0.06 }, new double[] { 0, 0.22, 0.05 }, pulso(0.045, 0.8), false, 0, 4.55);
+        pincel(rj, GeomGota.curva(new Point2D.Double(bx + 4, by - 62), 2, new Vec(26, 18), new Point2D.Double(bx + 2, by - 8), 4, new Vec(30, -6), Perfil.recto()), new double[] { 0, 0.32, 0.05 }, new double[] { 0, 0.28, 0.04 }, pulso(0.05, 0.8), false, 0, 4.6);
+        pincel(rj, GeomGota.curva(new Point2D.Double(bx - 2, by - 58), 2, new Vec(-24, 16), new Point2D.Double(bx + 2, by - 10), 3, new Vec(-28, -4), Perfil.recto()), new double[] { 0, 0.26, 0.06 }, new double[] { 0, 0.22, 0.05 }, pulso(0.045, 0.8), false, 0, 4.55);
         for (int i = 0; i < 5; i++) {
             double x = bx - 30 + i * 16, y2 = by + 14 + r.nextDouble() * 6, largo = 12 + r.nextDouble() * 14;
             pincel(rj, recta(x, y2, 3, x + largo, y2 + 1, 2), new double[] { 0.3, 0.04, 0.2 }, new double[] { 0.26, 0.04, 0.18 }, pulso(0.05, 1), false, 0, 4.5);
@@ -121,7 +121,7 @@ public class L20261202_Atardecer_by_Vibe {
         // aves: trazos finos de pardo claro en lo alto
         for (int i = 0; i < 5; i++) {
             double x = 120 + r.nextDouble() * 600, y = 90 + r.nextDouble() * 130, l = 9 + r.nextDouble() * 7;
-            pincel(rj, Gota.curva(new Point2D.Double(x, y), 1.6, new Vec(l * 0.5, -l * 0.3), new Point2D.Double(x + l, y - l * 0.2), 0.7, new Vec(-l * 0.3, -l * 0.3), Perfil.recto()), new double[] { 0.28, 0.06, 0.22 }, new double[] { 0.2, 0.05, 0.18 }, pulso(0.09, 0.9), false, 0, 0.9 + r.nextDouble() * 0.3);
+            pincel(rj, GeomGota.curva(new Point2D.Double(x, y), 1.6, new Vec(l * 0.5, -l * 0.3), new Point2D.Double(x + l, y - l * 0.2), 0.7, new Vec(-l * 0.3, -l * 0.3), Perfil.recto()), new double[] { 0.28, 0.06, 0.22 }, new double[] { 0.2, 0.05, 0.18 }, pulso(0.09, 0.9), false, 0, 0.9 + r.nextDouble() * 0.3);
         }
 
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);

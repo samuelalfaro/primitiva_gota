@@ -1,12 +1,12 @@
 import color.Colores;
 import color.Degradado;
 import color.Mezcla;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -20,7 +20,7 @@ import pintado.Rejilla;
 import pintado.Exporta;
 
 /**
- * Estudio #86: una llama con humo, con los ingredientes de la nube (Gota, Grafo y Grupo) y la pila ordenada de aportes de
+ * Estudio #86: una llama con humo, con los ingredientes de la nube (GeomGota, Grafo y Grupo) y la pila ordenada de aportes de
  * la Rejilla, que es lo que las tarjetas de los tiempos de OpenGL no daban: reordenar los aportes p&iacute;xel a p&iacute;xel.
  * El &laquo;add&raquo; de las explosiones se simula apilando capas claras semitransparentes (el n&uacute;cleo se acumula
  * hacia el blanco); el humo &laquo;multiplica&raquo; con capas oscuras que apagan lo de debajo; y la serpentina de humo es
@@ -41,8 +41,8 @@ public class L20261128_Llama_by_Vibe {
         return im;
     }
 
-    static Pintada disco(double x, double y, double r, int c, double altura) {
-        return Pintada.de(Gota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.5, y), r, Perfil.recto()),
+    static Gota disco(double x, double y, double r, int c, double altura) {
+        return Gota.de(GeomGota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.5, y), r, Perfil.recto()),
             Colores.cuatroColores(c, c, c, c, RGB)).conAltura(altura);
     }
 
@@ -62,7 +62,7 @@ public class L20261128_Llama_by_Vibe {
         double[] alt = { 20, 17, 14, 11, 8 };
         Grupo g = new Grupo();
         for (int i = 0; i + 1 < ws.length; i++)
-            g.anade(Pintada.de(Gota.lineal(new Point2D.Double(ws[i][0], ws[i][1]), ws[i][2],
+            g.anade(Gota.de(GeomGota.lineal(new Point2D.Double(ws[i][0], ws[i][1]), ws[i][2],
                     new Point2D.Double(ws[i + 1][0], ws[i + 1][1]), ws[i + 1][2], Perfil.recto()),
                 Colores.cuatroColores(HUMO, HUMO, HUMO, HUMO, RGB)).conAltura(alt[i]));
         return g.label("serpentina");

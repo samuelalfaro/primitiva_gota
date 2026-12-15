@@ -4,7 +4,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -35,13 +35,13 @@ public class L20261124_Manta_by_Claude {
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     static void fondo(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF04182B);
         Point2D.Double a = new Point2D.Double(W * 0.5, 280), b = new Point2D.Double(W * 0.5 + 0.5, 280);
-        Plotter.raster(im).plot(Gota.lineal(a, 760, b, 760, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 760, b, 760, Perfil.recto()),
             Colores.cuatroColores(0xFF1F7A99, 0xFF1F7A99, 0xFF031020, 0xFF031020, Mezcla.RGB));
     }
 
@@ -81,7 +81,7 @@ public class L20261124_Manta_by_Claude {
             Grafo g = new Grafo().mezcla(RGB);
             var a = g.nodo(CX + lado * 26, 205, 12).centro(LOMO_CLARO).radio(volumen(LOMO_CLARO));
             var b = g.nodo(CX + lado * 40, 150, 6).centro(LOMO_CLARO).radio(volumen(LOMO_CLARO));
-            g.arista(a, b).tiradores(new Gota.Vec(lado * 5, -40), new Gota.Vec(lado * 15, -25));
+            g.arista(a, b).tiradores(new GeomGota.Vec(lado * 5, -40), new GeomGota.Vec(lado * 15, -25));
             Plotter.raster(im).plot(g);
         }
         // ojos y manchas dorsales

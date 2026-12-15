@@ -48,7 +48,7 @@ public class SuiteMatriz_05_Acercamiento {
     static final Trazos.Ajustes AJUSTES = SuiteMatriz_01_Alambre.AJUSTES;
 
     /** Área de la silueta en unidades al cuadrado, contando píxeles de la máscara. */
-    static double area(Gota g) {
+    static double area(GeomGota g) {
         long n = 0;
         for (int y = 0; y < CH; y++)
             for (int x = 0; x < CW; x++)
@@ -78,7 +78,7 @@ public class SuiteMatriz_05_Acercamiento {
                 boolean rigida = false, salto = false;
                 double area = 0, dif = 0;
                 try {
-                    Gota g = SuiteMatriz_01_Alambre.gota("recta", d, r1, r2, 90, CH * 0.5);
+                    GeomGota g = SuiteMatriz_01_Alambre.gota("recta", d, r1, r2, 90, CH * 0.5);
                     PlotterAlambre.sobre(celda, AJUSTES).plot(g);
                     int opacos = 0;
                     for (int y = 0; y < CH; y++)

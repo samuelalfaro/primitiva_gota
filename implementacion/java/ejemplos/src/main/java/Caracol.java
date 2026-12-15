@@ -5,7 +5,7 @@ import color.Mezcla;
 import color.Texturas;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;
@@ -21,9 +21,9 @@ public class Caracol {
         var lomo = c.nodo(262, 392, 21).centro(0xFFF3DDB8).lados(0xFFB98B5E, 0xFFE8C9A0).ajusteLateral(0.35);
         var cuello = c.nodo(376, 372, 25).centro(0xFFF3DDB8).lados(0xFFB98B5E, 0xFFE8C9A0).ajusteLateral(0.35);
         var cabeza = c.nodo(452, 330, 27).centro(0xFFF7E6C8).sectores(0xFFC99B6B);
-        c.arista(cola, lomo).tiradores(new Gota.Vec(40, 0), null);
+        c.arista(cola, lomo).tiradores(new GeomGota.Vec(40, 0), null);
         c.arista(lomo, cuello);
-        c.arista(cuello, cabeza).tiradores(new Gota.Vec(30, -2), new Gota.Vec(-4, 34));
+        c.arista(cuello, cabeza).tiradores(new GeomGota.Vec(30, -2), new GeomGota.Vec(-4, 34));
         return c;
     }
 
@@ -31,7 +31,7 @@ public class Caracol {
         Grafo c = new Grafo();
         var a = c.nodo(x0, y0, 5).color(0xFFD9AE80);
         var b = c.nodo(x1, y1, 8).centro(0xFFF1D7B0).sectores(0xFF8D5B3A);
-        c.arista(a, b).tiradores(new Gota.Vec(vx, vy), null);
+        c.arista(a, b).tiradores(new GeomGota.Vec(vx, vy), null);
         return c;
     }
 
@@ -65,7 +65,7 @@ public class Caracol {
     /** Un sol difuso: un disco de la primitiva con degradado del centro al borde. */
     static void sol(BufferedImage im, double x, double y) {
         java.awt.geom.Point2D.Double a = new java.awt.geom.Point2D.Double(x, y), b = new java.awt.geom.Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, 46, b, 46, Perfil.recto()), Colores.cuatroColores(0xFFFFF3B0, 0xFFFFF3B0, 0xFFFFCF5A, 0xFFFFCF5A, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, 46, b, 46, Perfil.recto()), Colores.cuatroColores(0xFFFFF3B0, 0xFFFFF3B0, 0xFFFFCF5A, 0xFFFFCF5A, Mezcla.RGB));
     }
 
     static BufferedImage dibuja() {
@@ -84,7 +84,7 @@ public class Caracol {
         // ojos
         for (double[] o : new double[][] { { 484, 236 }, { 432, 232 } }) {
             java.awt.geom.Point2D.Double a = new java.awt.geom.Point2D.Double(o[0] + 1, o[1] - 1), b = new java.awt.geom.Point2D.Double(o[0] + 1.5, o[1] - 1);
-            Plotter.raster(im).plot(Gota.lineal(a, 3, b, 3, Perfil.recto()), Colores.cuatroColores(0xFF444444, 0xFF444444, 0xFF111111, 0xFF111111, Mezcla.RGB));
+            Plotter.raster(im).plot(GeomGota.lineal(a, 3, b, 3, Perfil.recto()), Colores.cuatroColores(0xFF444444, 0xFF444444, 0xFF111111, 0xFF111111, Mezcla.RGB));
         }
         return im.getSubimage(0, RECORTE, W, ALTO);
     }

@@ -2,10 +2,10 @@ import color.Colores;
 import color.Degradado;
 import color.Mezcla;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -15,7 +15,7 @@ import pintado.Exporta;
 
 /**
  * Loto (Grok) — estudio #86 / Rejilla.
- * Vista cenital de un loto: muchos pétalos independientes (cada uno una Pintada con su altura)
+ * Vista cenital de un loto: muchos pétalos independientes (cada uno una Gota con su altura)
  * se aportan a la Rejilla. El orden por altura y el sobremuestreo dan solapes suaves y
  * contornos limpios entre pétalos que se cruzan.
  * Fondo de agua oscura + un disco central. Escribe su PNG (con {@code Exporta}).
@@ -79,15 +79,15 @@ public class L20261128_Loto_by_Grok {
                 CY + uy * r1 + ny * curva);
 
         double len = r1 - r0;
-        Gota.Vec v1 = new Gota.Vec(
+        GeomGota.Vec v1 = new GeomGota.Vec(
                 ux * len * 0.48 + nx * curva * 0.6,
                 uy * len * 0.48 + ny * curva * 0.6);
-        Gota.Vec v2 = new Gota.Vec(
+        GeomGota.Vec v2 = new GeomGota.Vec(
                 -ux * len * 0.38 + nx * curva * 0.3,
                 -uy * len * 0.38 + ny * curva * 0.3);
 
-        Gota g = Gota.curva(a, anchoBase, v1, b, anchoPunta, v2, Perfil.recto());
-        return Pintada.de(g, Colores.cadenaLateral(
+        GeomGota g = GeomGota.curva(a, anchoBase, v1, b, anchoPunta, v2, Perfil.recto());
+        return Gota.de(g, Colores.cadenaLateral(
                 new Colores.Funciones(
                         radioPetalo(color), radioPetalo(color),
                         Degradado.constante(color),
@@ -98,8 +98,8 @@ public class L20261128_Loto_by_Grok {
     static Geometria disco(double r, int centro, int borde, double altura) {
         Point2D.Double a = new Point2D.Double(CX, CY);
         Point2D.Double b = new Point2D.Double(CX + 0.4, CY);
-        Gota g = Gota.lineal(a, r, b, r, Perfil.recto());
-        return Pintada.de(g, Colores.cuatroColores(centro, centro, borde, borde, RGB))
+        GeomGota g = GeomGota.lineal(a, r, b, r, Perfil.recto());
+        return Gota.de(g, Colores.cuatroColores(centro, centro, borde, borde, RGB))
                 .conAltura(altura);
     }
 

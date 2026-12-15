@@ -1,7 +1,7 @@
 package espectral;
 
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.geom.Point2D;
 
@@ -18,8 +18,8 @@ public final class Paleta {
     public static final Carga.Pigmento[] P = { AZ, AM, RO };
     public static final double ESP = 2;
 
-    public static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
-        return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
+    public static GeomGota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
+        return GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
     }
 
     public static AporteE.Degradado k(double a, double m, double r, Carga.Concentracion c) {

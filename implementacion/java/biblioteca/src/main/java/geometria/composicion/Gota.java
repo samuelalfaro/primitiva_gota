@@ -5,7 +5,7 @@ import color.Relleno;
 import coordenadas.Contorno;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Geometria;
 import geometria.Aporte;
 import java.awt.Shape;
@@ -17,33 +17,33 @@ import java.util.function.Consumer;
 import java.util.List;
 
 /**
- * Una {@link Gota} con su {@link Relleno}: la gota sola solo guarda parámetros y no se puede pintar, esta sí.
+ * Una {@link GeomGota} con su {@link Relleno}: la gota sola solo guarda parámetros y no se puede pintar, esta sí.
  * Los aportes de cada píxel salen de las capas que da el solape de las opciones ({@code PLANO}: una; {@code TRAZO}: una por
  * pasada del camino), con el color que el relleno da a su punto.
  */
-public final class Pintada implements Geometria {
-    private final Gota gota;
+public final class Gota implements Geometria {
+    private final GeomGota gota;
     private final Relleno relleno;
     private final double altura;
     private final String label;
     private final ConcurrentMap<Opciones, Relleno> rellenos = new ConcurrentHashMap<>();   // el relleno depende de las opciones
 
-    private Pintada(Gota gota, Relleno relleno, double altura, String label) {
+    private Gota(GeomGota gota, Relleno relleno, double altura, String label) {
         this.gota = java.util.Objects.requireNonNull(gota, "gota");
         this.relleno = java.util.Objects.requireNonNull(relleno, "relleno");
         this.altura = altura;
         this.label = label;
     }
 
-    public static Pintada de(Gota gota, Relleno relleno) { return new Pintada(gota, relleno, 0, null); }
+    public static Gota de(GeomGota gota, Relleno relleno) { return new Gota(gota, relleno, 0, null); }
 
-    public Pintada conAltura(double altura) { return new Pintada(gota, relleno, altura, label); }
+    public Gota conAltura(double altura) { return new Gota(gota, relleno, altura, label); }
 
-    public Pintada conLabel(String label) { return new Pintada(gota, relleno, altura, label); }
+    public Gota conLabel(String label) { return new Gota(gota, relleno, altura, label); }
 
-    public Gota gota() { return gota; }
+    public GeomGota gota() { return gota; }
 
-    @Override public List<Gota> caminos() { return List.of(gota); }
+    @Override public List<GeomGota> caminos() { return List.of(gota); }
 
     @Override public Rectangle2D bounds() { return gota.bounds(); }
 

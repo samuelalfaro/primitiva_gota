@@ -4,11 +4,11 @@ import coordenadas.Opciones;
 import coordenadas.Cortes;
 import coordenadas.Coordenadas;
 import coordenadas.Punto;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.image.BufferedImage;
 import java.util.Objects;
 
-/** Texturas para los rellenos de Gota: muestreo en coordenadas normalizadas (u, v) con (0,0) arriba a la izquierda. */
+/** Texturas para los rellenos de GeomGota: muestreo en coordenadas normalizadas (u, v) con (0,0) arriba a la izquierda. */
 public final class Texturas {
 
     private Texturas() {}
@@ -168,7 +168,7 @@ public final class Texturas {
             this.desde = desde; this.hasta = hasta;
         }
 
-        @Override public Relleno para(Gota g, Opciones op) {
+        @Override public Relleno para(GeomGota g, Opciones op) {
             Cortes k = op.tira().cortes(g);
             double[] d = { 0, k.c1(), k.c3(), 1 };
             if (hasta == null) return new TiraRelleno(tex, u0, v0, u1, v1, d, d);
@@ -334,13 +334,13 @@ public final class Texturas {
         private final Disco d1, d2;
         private final Orientacion orientacion;
         private final Giro giro;
-        private final Gota gota;
+        private final GeomGota gota;
         private final double s1, s2, th1, th2;   // escala (en unidades del ancho) y ángulo (grados) de cada extremo
         private final double al;                  // aspecto ancho/alto de la textura
 
         private final boolean porLongitud;        // el avance entre los dos discos va por la longitud de arco, no por t
 
-        DiscoRelleno(Textura tex, Disco d1, Disco d2, Orientacion o, Giro giro, Gota gota, boolean porLongitud) {
+        DiscoRelleno(Textura tex, Disco d1, Disco d2, Orientacion o, Giro giro, GeomGota gota, boolean porLongitud) {
             this.tex = tex; this.d1 = d1; this.d2 = d2; this.orientacion = o; this.giro = giro; this.gota = gota; this.porLongitud = porLongitud;
             al = tex.aspecto();
             if (!(al > 0) || !Double.isFinite(al)) throw new IllegalArgumentException("aspecto de la textura no válido");
@@ -354,7 +354,7 @@ public final class Texturas {
             th2 = Math.toDegrees(Math.atan2(dv2, du2));
         }
 
-        @Override public Relleno para(Gota g, Opciones op) { return new DiscoRelleno(tex, d1, d2, orientacion, giro, g, op.tira().cortes(g).porLongitud()); }
+        @Override public Relleno para(GeomGota g, Opciones op) { return new DiscoRelleno(tex, d1, d2, orientacion, giro, g, op.tira().cortes(g).porLongitud()); }
 
         @Override public int argb(Punto p) {
             Coordenadas.Muestra m = p.muestra();

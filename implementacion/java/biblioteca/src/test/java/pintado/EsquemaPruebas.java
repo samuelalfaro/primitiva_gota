@@ -5,7 +5,7 @@ import common.Fuentes;
 import color.Relleno;
 import forma.Perfil;
 import forma.Camino;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -63,15 +63,15 @@ public class EsquemaPruebas {
 
     /** Qué roles salen en cada caso: el esquema, el camino recto o ignorado (flechas) y el camino curvo (tiradores y semiejes). */
     static void estructura() {
-        Gota rigida = SuiteMatriz_01_Alambre.gota("suave", 3, 2, 2, 90, 150);      // trayectoria <= r1 + r2: el camino se ignora
-        Gota recta = SuiteMatriz_01_Alambre.gota("recta", 5, 1, 1, 90, 150);       // recta con trayectoria > r1 + r2
-        Gota curva = SuiteMatriz_01_Alambre.gota("suave", 5, 1, 1, 90, 150);       // curva con trayectoria > r1 + r2
+        GeomGota rigida = SuiteMatriz_01_Alambre.gota("suave", 3, 2, 2, 90, 150);      // trayectoria <= r1 + r2: el camino se ignora
+        GeomGota recta = SuiteMatriz_01_Alambre.gota("recta", 5, 1, 1, 90, 150);       // recta con trayectoria > r1 + r2
+        GeomGota curva = SuiteMatriz_01_Alambre.gota("suave", 5, 1, 1, 90, 150);       // curva con trayectoria > r1 + r2
         Trazos.Ajustes aj = Trazos.Ajustes.POR_DEFECTO.conRadios(true).conEtiquetas(Fuentes.hay());
         comprueba("rigida: se ignora el camino", Trazos.rectoOIgnorado(rigida), "");
         comprueba("recta: sin curva", Trazos.rectoOIgnorado(recta), "");
         comprueba("curva: hay curva", !Trazos.rectoOIgnorado(curva), "");
         for (var c : new Object[][] { { "rígida", rigida }, { "recta", recta } }) {
-            var ts = Trazos.trazos((Gota) c[1], aj);
+            var ts = Trazos.trazos((GeomGota) c[1], aj);
             comprueba(c[0] + ": sin tiradores", cuenta(ts, Trazos.Rol.TIRADOR) == 0 && cuenta(ts, Trazos.Rol.PUNTO) == 0, "");
             comprueba(c[0] + ": sin semiejes", cuenta(ts, Trazos.Rol.SEMIEJE) == 0, "");
             comprueba(c[0] + ": una flecha por centro", cuenta(ts, Trazos.Rol.FLECHA) == 2, cuenta(ts, Trazos.Rol.FLECHA) + " flechas");
@@ -119,7 +119,7 @@ public class EsquemaPruebas {
                 String nombre = String.format("%s r1=%.1f r2=%.1f", FORMAS[f], r1, r2);
                 BufferedImage celda = lienzo(CW, CH);
                 try {
-                    Gota g = SuiteMatriz_01_Alambre.gota(FORMAS[f], 4, r1, r2, 90, CH * 0.62);
+                    GeomGota g = SuiteMatriz_01_Alambre.gota(FORMAS[f], 4, r1, r2, 90, CH * 0.62);
                     Plotter.raster(celda).plot(g, Relleno.solido(0xFFE3E0D6));
                     BufferedImage base = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
                     Graphics2D gb = base.createGraphics();
@@ -171,16 +171,16 @@ public class EsquemaPruebas {
         // caminos con lazo (α) y C casi cerrada (Ω): el otro centro no queda "detrás" de la tapa
         double E = 34, ox = 150, oy = 140;
         for (double k : new double[] { 1.2, 2.0, 2.8 }) {
-            Gota g = Gota.curva(new java.awt.geom.Point2D.Double(ox - E, oy), E, new Gota.Vec(k * E, -0.9 * k * E),
-                                new java.awt.geom.Point2D.Double(ox + E, oy), E, new Gota.Vec(-k * E, -0.9 * k * E), Perfil.recto());
+            GeomGota g = GeomGota.curva(new java.awt.geom.Point2D.Double(ox - E, oy), E, new GeomGota.Vec(k * E, -0.9 * k * E),
+                                new java.awt.geom.Point2D.Double(ox + E, oy), E, new GeomGota.Vec(-k * E, -0.9 * k * E), Perfil.recto());
             arcosHaciaFuera("lazo k=" + k, g);
         }
         for (double fi : new double[] { 50, 25, 5 }) {
             double R = 2.4 * E, p = Math.toRadians(fi), L = 1.9 * R * 0.55;
-            Gota g = Gota.curva(new java.awt.geom.Point2D.Double(ox + R * Math.cos(p), oy - R * Math.sin(p)), E,
-                                new Gota.Vec(-L * Math.sin(p), -L * Math.cos(p)),
+            GeomGota g = GeomGota.curva(new java.awt.geom.Point2D.Double(ox + R * Math.cos(p), oy - R * Math.sin(p)), E,
+                                new GeomGota.Vec(-L * Math.sin(p), -L * Math.cos(p)),
                                 new java.awt.geom.Point2D.Double(ox + R * Math.cos(p), oy + R * Math.sin(p)), E,
-                                new Gota.Vec(-L * Math.sin(p), L * Math.cos(p)), Perfil.recto());
+                                new GeomGota.Vec(-L * Math.sin(p), L * Math.cos(p)), Perfil.recto());
             arcosHaciaFuera("C cerrada φ=" + fi, g);
         }
         estructura();

@@ -6,7 +6,7 @@ import coordenadas.Solape;
 import color.Mezcla;
 import color.Degradado;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -77,8 +77,8 @@ public class L20261121_Verdolaga_by_Grok {
         double y1 = y0 + Math.sin(ang) * largo;
         var b = c.nodo(x1, y1, rPunta).centro(c1).radio(radioHoja(c1));
         c.arista(a, b).espina(x -> mezcla(c0, c1, x))
-            .tiradores(new Gota.Vec(Math.cos(ang + 0.4) * largo * 0.35, Math.sin(ang + 0.4) * largo * 0.35),
-                       new Gota.Vec(-Math.cos(ang) * largo * 0.15, -Math.sin(ang) * largo * 0.15));
+            .tiradores(new GeomGota.Vec(Math.cos(ang + 0.4) * largo * 0.35, Math.sin(ang + 0.4) * largo * 0.35),
+                       new GeomGota.Vec(-Math.cos(ang) * largo * 0.15, -Math.sin(ang) * largo * 0.15));
     }
 
     static void flor(Grafo c, double cx, double cy, double escala) {

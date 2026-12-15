@@ -3,8 +3,8 @@ package pintado;
 import color.Colores;
 import color.Mezcla;
 import geometria.composicion.Grafo;
-import geometria.composicion.Pintada;
-import forma.Gota;
+import geometria.composicion.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Grupo;
 import java.awt.geom.Point2D;
@@ -28,8 +28,8 @@ public class AlambreSvgGeometriaPruebas {
         System.out.printf("%-78s %s%s%n", n, ok ? "ok   " : "FALLA", d.isEmpty() ? "" : "  " + d);
     }
 
-    static Gota disco(double x, double y, double r) {
-        return Gota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 80, y), r, Perfil.recto());
+    static GeomGota disco(double x, double y, double r) {
+        return GeomGota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 80, y), r, Perfil.recto());
     }
 
     static BufferedImage lienzo() {
@@ -55,8 +55,8 @@ public class AlambreSvgGeometriaPruebas {
     }
 
     public static void main(String[] args) {
-        Gota a = disco(60, 80, 25), b = disco(160, 180, 20);
-        Pintada pa = Pintada.de(a, Colores.dosColores(0xFFFF0000, 0xFFFF0000)), pb = Pintada.de(b, Colores.dosColores(0xFF0000FF, 0xFF0000FF));
+        GeomGota a = disco(60, 80, 25), b = disco(160, 180, 20);
+        Gota pa = Gota.de(a, Colores.dosColores(0xFFFF0000, 0xFFFF0000)), pb = Gota.de(b, Colores.dosColores(0xFF0000FF, 0xFF0000FF));
         Grupo g = new Grupo(pa, new Grupo(pb).label("interno")).label("par");
 
         // Sobre imagen, las etiquetas necesitan fuentes del sistema: sin ellas se compara el alambre sin texto (el SVG no las necesita).
@@ -70,7 +70,7 @@ public class AlambreSvgGeometriaPruebas {
         BufferedImage h = lienzo(), k = lienzo();
         PlotterAlambre.sobre(h, aj).plot(pa);
         PlotterAlambre.sobre(k, aj).plot(a);
-        comprueba("alambre de una Pintada = alambre de su gota", Arrays.equals(datos(h), datos(k)), "");
+        comprueba("alambre de una Gota = alambre de su gota", Arrays.equals(datos(h), datos(k)), "");
 
         String sa = svg(p -> p.plot(a)), sb = svg(p -> p.plot(b));
         String sg = svg(p -> p.plot(g));
@@ -93,7 +93,7 @@ public class AlambreSvgGeometriaPruebas {
         gr.arista(g1, g2);
         String sgr = svg(p -> p.plot(gr));
         int porGota = 0;
-        for (Gota o : gr.gotas()) porGota += cuenta(svg(p -> p.plot(o)), "<path");
+        for (GeomGota o : gr.gotas()) porGota += cuenta(svg(p -> p.plot(o)), "<path");
         comprueba("SVG de un Grafo: los trazos de todas sus gotas", cuenta(sgr, "<path") == porGota && gr.gotas().size() == 2, cuenta(sgr, "<path") + " vs " + porGota);
 
         String svc = svg(p -> { p.plot(new Grupo()); p.plot(pa); });

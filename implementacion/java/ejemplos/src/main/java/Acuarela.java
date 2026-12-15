@@ -2,7 +2,7 @@ import color.Degradado;
 import color.Modelo;
 import color.Oklab;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
 import geometria.composicion.Grafo;
@@ -73,7 +73,7 @@ public class Acuarela {
     /** Mancha de fondo en float: croma que baja y opacidad pequeña, para el lavado. */
     static Geometria mancha(Random r, double altura, double hue) {
         double x = 120 + r.nextDouble() * (W - 240), y = 120 + r.nextDouble() * (H - 240), ang = r.nextDouble() * Math.PI, d = 60 + r.nextDouble() * 140;
-        Gota g = Gota.lineal(new Point2D.Double(x, y), 60 + r.nextDouble() * 50, new Point2D.Double(x + d * Math.cos(ang), y + d * Math.sin(ang)), 50 + r.nextDouble() * 50, Perfil.recto());
+        GeomGota g = GeomGota.lineal(new Point2D.Double(x, y), 60 + r.nextDouble() * 50, new Point2D.Double(x + d * Math.cos(ang), y + d * Math.sin(ang)), 50 + r.nextDouble() * 50, Perfil.recto());
         double[] ok = Oklab.desdeSrgb(hsb(hue, 0.35, 0.92));
         Pigmento.Degradado f = u -> { u = Math.max(0, Math.min(1, u)); double k = 1 - 0.5 * u * u; return new Pigmento(ok[0], ok[1] * k, ok[2] * k, 0.22 + 0.18 * u * u); };
         return Pigmento.gota(g, f, f, f, f, altura);

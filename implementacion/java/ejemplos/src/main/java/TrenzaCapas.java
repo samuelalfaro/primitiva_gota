@@ -4,10 +4,10 @@ import color.Modelo;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import coordenadas.Solape;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Aporte;
 import geometria.Geometria;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
@@ -44,8 +44,8 @@ public class TrenzaCapas {
 
     /** Una arista del lazo como geometría: color y cobertura de su gota; altura del cruce según la posición a lo largo de ella. */
     static final class Cinta implements Geometria {
-        final Gota g; final Pintada p; final DoubleUnaryOperator alt;
-        Cinta(Gota g, Pintada p, DoubleUnaryOperator alt) { this.g = g; this.p = p; this.alt = alt; }
+        final GeomGota g; final Gota p; final DoubleUnaryOperator alt;
+        Cinta(GeomGota g, Gota p, DoubleUnaryOperator alt) { this.g = g; this.p = p; this.alt = alt; }
         @Override public Rectangle2D bounds() { return p.bounds(); }
         @Override public Shape silueta() { return p.silueta(); }
         @Override public String label() { return null; }
@@ -87,12 +87,12 @@ public class TrenzaCapas {
         }
     }
 
-    static List<Geometria> cintas(List<Gota> gotas, TrenzaAleatoria.Datos d, double[] tau, double[] val, double[] ext, int n) {
+    static List<Geometria> cintas(List<GeomGota> gotas, TrenzaAleatoria.Datos d, double[] tau, double[] val, double[] ext, int n) {
         List<Geometria> l = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             final int ii = i;
             Colores.Lateral a = Colores.Lateral.uniforme(d.color()[i]), b = Colores.Lateral.uniforme(d.color()[(i + 1) % n]);
-            l.add(new Cinta(gotas.get(i), Pintada.de(gotas.get(i), Colores.cadenaLateral(a, b, Mezcla.RGB)), x -> TrenzaAleatoria.altura(ii + x, tau, val, ext, n)));
+            l.add(new Cinta(gotas.get(i), Gota.de(gotas.get(i), Colores.cadenaLateral(a, b, Mezcla.RGB)), x -> TrenzaAleatoria.altura(ii + x, tau, val, ext, n)));
         }
         return l;
     }

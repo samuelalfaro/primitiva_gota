@@ -1,6 +1,6 @@
 package pintado;
 
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Geometria;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -59,12 +59,12 @@ public final class PlotterAlambre {
     }
 
     /** Dibuja la gota con los ajustes de este plotter. */
-    public void plot(Gota gota) {
+    public void plot(GeomGota gota) {
         plot(gota, ajustes);
     }
 
     /** Dibuja la gota con los ajustes indicados (no cambian los del plotter). */
-    public void plot(Gota gota, Trazos.Ajustes aj) {
+    public void plot(GeomGota gota, Trazos.Ajustes aj) {
         Objects.requireNonNull(gota, "gota");
         Objects.requireNonNull(aj, "ajustes");
         List<Trazos.Trazo> trazos = Trazos.trazos(gota, aj);
@@ -111,11 +111,11 @@ public final class PlotterAlambre {
     }
 
     /** Atajo estático: pinta en el Graphics2D dado. */
-    public static void plot(Graphics2D g, Gota gota, Trazos.Ajustes aj) {
+    public static void plot(Graphics2D g, GeomGota gota, Trazos.Ajustes aj) {
         new PlotterAlambre(g, aj).plot(gota);
     }
 
-    public static void plot(Graphics2D g, Gota gota) {
+    public static void plot(Graphics2D g, GeomGota gota) {
         plot(g, gota, Trazos.Ajustes.POR_DEFECTO);
     }
 }

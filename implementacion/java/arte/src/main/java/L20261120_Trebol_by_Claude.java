@@ -4,7 +4,7 @@ import coordenadas.Solape;
 import color.Mezcla;
 import color.Degradado;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import pintado.Exporta;
@@ -35,7 +35,7 @@ public class L20261120_Trebol_by_Claude {
         int base = 0xFF2E7D32;
         var n0 = c.nodo(350, 700, 9).centro(base).radio(radio(base));
         var m = c.nodo(350, 430, 20).centro(M).radio(radio(M));
-        c.arista(n0, m).tiradores(null, new Gota.Vec(0, -60)).espina(x -> mezcla(base, M, x));
+        c.arista(n0, m).tiradores(null, new GeomGota.Vec(0, -60)).espina(x -> mezcla(base, M, x));
         double[] angulo = { -150, -90, -30 };
         for (int k = 0; k < 3; k++) {
             double th = Math.toRadians(angulo[k]);

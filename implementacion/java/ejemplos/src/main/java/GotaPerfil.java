@@ -1,7 +1,7 @@
 import pintado.Plotter;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -20,7 +20,7 @@ public class GotaPerfil {
         };
         for (int i = 0; i < cfg.length; i++) {
             double ox = (i % 3) * 300, oy = (i / 3) * 300;
-            Gota g = Gota.lineal(new Point2D.Double(ox + 60, oy + 150), 50, new Point2D.Double(ox + 240, oy + 150), 20,
+            GeomGota g = GeomGota.lineal(new Point2D.Double(ox + 60, oy + 150), 50, new Point2D.Double(ox + 240, oy + 150), 20,
                                  Perfil.tangentes(cfg[i][0], cfg[i][1]));
             Plotter.raster(img).plot(g, Colores.cadena(0xFF1E1B4B, 0xFFFFE27A, 0xFF2563EB, 0xFF7C2D12));
             // marca de t = 1/2 sobre el eje

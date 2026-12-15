@@ -1,6 +1,6 @@
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.Font;
@@ -13,7 +13,7 @@ import javax.imageio.ImageIO;
 
 /**
  * Estudio #86: mapa de normales de la gota vista como una superficie inflada: una semiesfera en cada centro y, entre ellas, la envolvente de las
- * esferas de la familia (superficie canal). Gota recta de referencia: radios 3 y 1, d = 5 (×45 px). Se comparan (1) la normal analítica de la
+ * esferas de la familia (superficie canal). GeomGota recta de referencia: radios 3 y 1, d = 5 (×45 px). Se comparan (1) la normal analítica de la
  * envolvente (para centros sobre un eje, c(s) = (s, 0), radio r(s) = R1 + k s: el máximo de sqrt(r(s)² − (x − s)² − y²) está en
  * s* = (k R1 + x) / (1 − k²) y, por el teorema de la envolvente, la normal es la de la esfera tocada: ((x − s*), y, h) / r(s*)) con (2) la normal de la
  * esfera de la familia que da la muestra del punto: (axial, lateral, √(1 − axial² − lateral²)). Escribe {@code normales.png} y el error angular por zona.
@@ -39,7 +39,7 @@ public class NormalesGota {
     public static void main(String[] args) throws Exception {
         File dir = new File(args.length > 0 ? args[0] : "."); dir.mkdirs();
         Opciones op = Opciones.POR_DEFECTO;
-        Gota gota = Gota.lineal(new Point2D.Double(X1, Y0), R1, new Point2D.Double(X2, Y0), R2, Perfil.recto());
+        GeomGota gota = GeomGota.lineal(new Point2D.Double(X1, Y0), R1, new Point2D.Double(X2, Y0), R2, Perfil.recto());
         final var cortes = op.tira().cortes(gota); final double a1 = cortes.c1(), a3 = cortes.c3();
         BufferedImage[] im = new BufferedImage[6];
         for (int i = 0; i < 6; i++) { im[i] = new BufferedImage(PW, PH, BufferedImage.TYPE_INT_RGB); for (int y = 0; y < PH; y++) for (int x = 0; x < PW; x++) im[i].setRGB(x, y, 0xF5F1E8); }

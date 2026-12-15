@@ -5,7 +5,7 @@ import color.Mezcla;
 import color.Texturas;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -22,12 +22,12 @@ public class Pez {
     static void agua(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF0F5B7A);
         Point2D.Double a = new Point2D.Double(W / 2.0, -420), b = new Point2D.Double(W / 2.0 + 0.5, -420);
-        Plotter.raster(im).plot(Gota.lineal(a, 1000, b, 1000, Perfil.recto()), Colores.cuatroColores(0xFF9AD9E8, 0xFF9AD9E8, 0xFF0F5B7A, 0xFF0F5B7A, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, 1000, b, 1000, Perfil.recto()), Colores.cuatroColores(0xFF9AD9E8, 0xFF9AD9E8, 0xFF0F5B7A, 0xFF0F5B7A, Mezcla.RGB));
     }
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     /** Alga: cadena de nodos en zigzag con el radio decreciente. */
@@ -65,8 +65,8 @@ public class Pez {
         var raiz = c.nodo(182, 261, 7).centro(ALETA2).sectores(ALETA, OSC);
         var arriba = c.nodo(92, 168, 24).centro(ALETA2).sectores(ALETA);
         var abajo = c.nodo(96, 352, 24).centro(ALETA2).sectores(ALETA);
-        c.arista(raiz, arriba).tiradores(new Gota.Vec(-50, -4), new Gota.Vec(30, 36));
-        c.arista(raiz, abajo).tiradores(new Gota.Vec(-50, 4), new Gota.Vec(30, -36));
+        c.arista(raiz, arriba).tiradores(new GeomGota.Vec(-50, -4), new GeomGota.Vec(30, 36));
+        c.arista(raiz, abajo).tiradores(new GeomGota.Vec(-50, 4), new GeomGota.Vec(30, -36));
         return c;
     }
 
@@ -74,7 +74,7 @@ public class Pez {
         Grafo c = new Grafo();
         var a = c.nodo(x0, y0, r0).centro(ALETA2).sectores(OSC);
         var b = c.nodo(x1, y1, r1).centro(ALETA2).sectores(ALETA);
-        c.arista(a, b).tiradores(new Gota.Vec(vx, vy), null);
+        c.arista(a, b).tiradores(new GeomGota.Vec(vx, vy), null);
         return c;
     }
 
@@ -111,7 +111,7 @@ public class Pez {
         Grafo ag = new Grafo();
         var g0 = ag.nodo(522, 205, 2.2).color(OSC);
         var g1 = ag.nodo(516, 272, 2.2).color(OSC);
-        ag.arista(g0, g1).tiradores(new Gota.Vec(-26, 18), null);
+        ag.arista(g0, g1).tiradores(new GeomGota.Vec(-26, 18), null);
         Plotter.raster(im).plot(ag);
         // ojo
         disco(im, 552, 226, 11, 0xFFFFFFFF, 0xFFE0E0E0);

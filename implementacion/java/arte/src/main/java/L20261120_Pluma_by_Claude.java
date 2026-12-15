@@ -4,7 +4,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -51,7 +51,7 @@ public class L20261120_Pluma_by_Claude {
         Grafo c = new Grafo().mezcla(RGB);
         var a = c.nodo(p[0], p[1], 3.6).centro(base).radio(fade(base, 0.9));
         var b = c.nodo(qx, qy, 1.5).centro(punta).radio(fade(punta, 0.9));
-        c.arista(a, b).tiradores(new Gota.Vec(N[0] * L * 0.45 + T[0] * L * 0.2, N[1] * L * 0.45 + T[1] * L * 0.2), null);
+        c.arista(a, b).tiradores(new GeomGota.Vec(N[0] * L * 0.45 + T[0] * L * 0.2, N[1] * L * 0.45 + T[1] * L * 0.2), null);
         Plotter.raster(im).plot(c);
     }
 
@@ -71,7 +71,7 @@ public class L20261120_Pluma_by_Claude {
     }
 
     static void ojo(BufferedImage im, double x, double y) {
-        Gota g = Gota.lineal(new Point2D.Double(x, y - 16), 62, new Point2D.Double(x, y + 22), 54, Perfil.recto());
+        GeomGota g = GeomGota.lineal(new Point2D.Double(x, y - 16), 62, new Point2D.Double(x, y + 22), 54, Perfil.recto());
         Degradado f = L20261120_Pluma_by_Claude::anillos;
         // un mismo perfil en los cuatro radios; la espina es el color del centro (constante)
         Degradado centro = Degradado.constante(COLORES[0]);

@@ -1,4 +1,4 @@
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import pintado.Exporta;
 import pintado.Plotter;
@@ -72,7 +72,7 @@ public class L20261210_Puntillismo_by_Claude {
     // ---- dibujo ---------------------------------------------------------------------------------------------
     static void punto(Plotter p, double x, double y, double r, double largo, double ang, int argb) {
         double dx = Math.cos(ang) * largo / 2, dy = Math.sin(ang) * largo / 2;
-        p.plot(Gota.lineal(new Point2D.Double(x - dx, y - dy), r, new Point2D.Double(x + dx, y + dy), r, Perfil.recto()), Relleno.solido(argb));
+        p.plot(GeomGota.lineal(new Point2D.Double(x - dx, y - dy), r, new Point2D.Double(x + dx, y + dy), r, Perfil.recto()), Relleno.solido(argb));
     }
 
     static BufferedImage dibuja() {

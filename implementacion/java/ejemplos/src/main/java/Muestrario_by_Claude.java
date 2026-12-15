@@ -1,7 +1,7 @@
 import color.Oklab;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.Font;
@@ -75,7 +75,7 @@ public class Muestrario_by_Claude {
                 tabla.append(String.format("%.2f ", radios[c] / rho[f][0]));
                 Pigmento.Degradado base = pig(hsb(0.02 + 0.13 * c, 0.85, 0.7), 0.75);
                 Pigmento.Degradado punta = pig(hsb(0.06 + 0.13 * c, 0.7, 0.95), 0.75);
-                Gota g = Gota.curva(new Point2D.Double(cx, yb), 2, v1, new Point2D.Double(cx, yt), 2, v2, Perfil.radioMedio(radios[c]));
+                GeomGota g = GeomGota.curva(new Point2D.Double(cx, yb), 2, v1, new Point2D.Double(cx, yt), 2, v2, Perfil.radioMedio(radios[c]));
                 rj.aporta(Pigmento.gota(g, base, base, punta, punta, f * 10 + c * 0.1));
             }
             tabla.append('\n');

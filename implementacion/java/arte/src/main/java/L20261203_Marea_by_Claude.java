@@ -1,8 +1,8 @@
 import espectral.Paleta;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import espectral.AporteE;
 import java.awt.geom.Point2D;
@@ -36,7 +36,7 @@ public class L20261203_Marea_by_Claude {
      * Pincel seco: toma la geometría {@code in} y multiplica su espesor por una máscara de ruido en uv (a lo largo = v·d, a lo ancho = l·radio):
      * el umbral sube de {@code u0} en la espina a {@code u0 + sube} en los bordes laterales, así que la pintura se rompe hacia ellos.
      */
-    static AporteE.GeometriaE seca(Gota g, AporteE.GeometriaE in, Point2D c1, Point2D c2, DoubleBinaryOperator ruido, double desfase, double u0, double sube, Opciones op) {
+    static AporteE.GeometriaE seca(GeomGota g, AporteE.GeometriaE in, Point2D c1, Point2D c2, DoubleBinaryOperator ruido, double desfase, double u0, double sube, Opciones op) {
         final var cortes = op.tira().cortes(g);
         final double a1 = cortes.c1(), a3 = cortes.c3(), d = c1.distance(c2);
         return new AporteE.GeometriaE() {
@@ -64,10 +64,10 @@ public class L20261203_Marea_by_Claude {
         };
     }
 
-    static Gota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) { return Gota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto()); }
+    static GeomGota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) { return GeomGota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto()); }
 
     /** Una pincelada con la carga w1 → w2 (azul, amarillo, rojo) más un pico {@code extra} (suma de pesos) hacia v ≈ 0,68, que se anula en los extremos. */
-    static void pincel(RejillaE rj, Gota g, Point2D c1, Point2D c2, double[] w1, double[] w2, double[] extra, DoubleUnaryOperator ley,
+    static void pincel(RejillaE rj, GeomGota g, Point2D c1, Point2D c2, double[] w1, double[] w2, double[] extra, DoubleUnaryOperator ley,
                        DoubleBinaryOperator ruido, double desfase, double u0, double sube, double altura) {
         double e0 = ley.applyAsDouble(0), e1 = ley.applyAsDouble(1);
         AporteE.Degradado r1 = Carga.carga(P, w1, Carga.Concentracion.VOLUMEN, x -> e0 * (1 - 0.65 * x * x));

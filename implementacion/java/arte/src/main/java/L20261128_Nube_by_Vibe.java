@@ -2,12 +2,12 @@ import color.Colores;
 import color.Degradado;
 import color.Mezcla;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -45,8 +45,8 @@ public class L20261128_Nube_by_Vibe {
         return im;
     }
 
-    static Pintada disco(double x, double y, double r, int c, double altura) {
-        return Pintada.de(Gota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.5, y), r, Perfil.recto()),
+    static Gota disco(double x, double y, double r, int c, double altura) {
+        return Gota.de(GeomGota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.5, y), r, Perfil.recto()),
             Colores.cuatroColores(c, c, c, c, Mezcla.RGB)).conAltura(altura);
     }
 

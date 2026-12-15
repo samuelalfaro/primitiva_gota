@@ -1,7 +1,7 @@
 import espectral.Paleta;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import espectral.AporteE;
 import java.awt.geom.Point2D;
@@ -36,8 +36,8 @@ public class L20261202_PlumaSeca_by_Grok {
         return v -> b + (a - b) * Math.pow(1 - v, 1.35);
     }
 
-    static Gota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
-        return Gota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
+    static GeomGota curva(Point2D c1, double r1, Point2D c2, double r2, Vec v1, Vec v2) {
+        return GeomGota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
     }
 
     /**
@@ -45,7 +45,7 @@ public class L20261202_PlumaSeca_by_Grok {
      * Si se pide "seco", se aplica un umbral de ruido en UV que sube hacia la punta
      * y hacia los bordes (inspirado en PruebaPinceladaSeca variante E).
      */
-    static void pincel(RejillaE rj, Gota g, double[] w, DoubleUnaryOperator ley,
+    static void pincel(RejillaE rj, GeomGota g, double[] w, DoubleUnaryOperator ley,
                        boolean seco, long semilla, double altura) {
 
         double e0 = ley.applyAsDouble(0);
@@ -111,7 +111,7 @@ public class L20261202_PlumaSeca_by_Grok {
         // ---------- Raquis (eje central) ----------
         Point2D base = new Point2D.Double(360, 820);
         Point2D punta = new Point2D.Double(355, 90);
-        Gota raquis = curva(base, 7.5, punta, 1.8,
+        GeomGota raquis = curva(base, 7.5, punta, 1.8,
                 new Vec(-8, -280), new Vec(12, 220));
 
         // verde oliva suave
@@ -137,7 +137,7 @@ public class L20261202_PlumaSeca_by_Grok {
                     py + Math.sin(ang) * largo);
 
             double r1 = 3.2 - 1.6 * t;
-            Gota barba = curva(p1, r1, p2, 0.55,
+            GeomGota barba = curva(p1, r1, p2, 0.55,
                     new Vec(Math.cos(ang) * largo * 0.42, Math.sin(ang) * largo * 0.42),
                     new Vec(-Math.cos(ang) * largo * 0.28, -Math.sin(ang) * largo * 0.28));
 
@@ -164,7 +164,7 @@ public class L20261202_PlumaSeca_by_Grok {
             Point2D p1 = new Point2D.Double(px, py);
             Point2D p2 = new Point2D.Double(px + Math.cos(ang)*largo, py + Math.sin(ang)*largo);
 
-            Gota corta = curva(p1, 1.6, p2, 0.4,
+            GeomGota corta = curva(p1, 1.6, p2, 0.4,
                     new Vec(Math.cos(ang)*largo*0.4, Math.sin(ang)*largo*0.4),
                     new Vec(-Math.cos(ang)*largo*0.3, -Math.sin(ang)*largo*0.3));
 

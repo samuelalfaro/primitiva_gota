@@ -4,7 +4,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -36,13 +36,13 @@ public class L20261124_Golondrina_by_Claude {
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     static void fondo(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF7FB6E0);
         Point2D.Double a = new Point2D.Double(W * 0.5, 240), b = new Point2D.Double(W * 0.5 + 0.5, 240);
-        Plotter.raster(im).plot(Gota.lineal(a, 800, b, 800, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 800, b, 800, Perfil.recto()),
             Colores.cuatroColores(0xFFE9F4FB, 0xFFE9F4FB, 0xFF3F86BD, 0xFF3F86BD, Mezcla.RGB));
     }
 

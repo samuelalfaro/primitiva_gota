@@ -6,7 +6,7 @@ import color.Relleno;
 import coordenadas.Costura;
 import coordenadas.Opciones;
 import coordenadas.Solape;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
 import java.awt.Shape;
@@ -18,11 +18,11 @@ import java.util.List;
 import pintado.Plotter;
 
 /**
- * Pruebas de {@link Pintada} (una gota con relleno como {@link Geometria}): pintar la geometría con
- * {@code Plotter.plot(Geometria, Opciones)} da exactamente los mismos píxeles que {@code plot(Gota, Relleno, Opciones)},
+ * Pruebas de {@link Gota} (una gota con relleno como {@link Geometria}): pintar la geometría con
+ * {@code Plotter.plot(Geometria, Opciones)} da exactamente los mismos píxeles que {@code plot(GeomGota, Relleno, Opciones)},
  * y la silueta, los límites y los metadatos son coherentes con la máscara de la gota.
  */
-public class PintadaPruebas {
+public class GotaPruebas {
     static int pruebas = 0, fallos = 0;
 
     static void comprueba(String n, boolean ok, String d) {
@@ -49,18 +49,18 @@ public class PintadaPruebas {
         return n;
     }
 
-    record Caso(String nombre, Gota gota, Relleno relleno) {}
+    record Caso(String nombre, GeomGota gota, Relleno relleno) {}
 
     static List<Caso> casos() {
         List<Caso> c = new ArrayList<>();
         int rojo = 0xFFD94A38, azul = 0xFF2F6DB5, verde = 0xFF4FA36A, ambar = 0x99F2A83B;
-        c.add(new Caso("recta, dos colores", Gota.lineal(new Point2D.Double(70, 120), 30, new Point2D.Double(230, 120), 18, Perfil.recto()),
+        c.add(new Caso("recta, dos colores", GeomGota.lineal(new Point2D.Double(70, 120), 30, new Point2D.Double(230, 120), 18, Perfil.recto()),
                 Colores.dosColores(rojo, azul)));
-        c.add(new Caso("rígida (d <= r1 + r2), cadena", Gota.lineal(new Point2D.Double(120, 120), 40, new Point2D.Double(180, 120), 35, Perfil.recto()),
+        c.add(new Caso("rígida (d <= r1 + r2), cadena", GeomGota.lineal(new Point2D.Double(120, 120), 40, new Point2D.Double(180, 120), 35, Perfil.recto()),
                 Colores.cadena(rojo, azul, verde, ambar)));
-        c.add(new Caso("curva con tiradores, translúcida", Gota.curva(new Point2D.Double(60, 170), 22, new Gota.Vec(120, -160), new Point2D.Double(240, 80), 14, new Gota.Vec(100, 120), Perfil.recto()),
+        c.add(new Caso("curva con tiradores, translúcida", GeomGota.curva(new Point2D.Double(60, 170), 22, new GeomGota.Vec(120, -160), new Point2D.Double(240, 80), 14, new GeomGota.Vec(100, 120), Perfil.recto()),
                 Colores.dosColores(ambar, azul)));
-        c.add(new Caso("lazo que se cruza (TRAZO apila vueltas)", Gota.curva(new Point2D.Double(100, 160), 16, new Gota.Vec(330, -420), new Point2D.Double(200, 160), 16, new Gota.Vec(-330, -420), Perfil.recto()),
+        c.add(new Caso("lazo que se cruza (TRAZO apila vueltas)", GeomGota.curva(new Point2D.Double(100, 160), 16, new GeomGota.Vec(330, -420), new Point2D.Double(200, 160), 16, new GeomGota.Vec(-330, -420), Perfil.recto()),
                 Colores.dosColores(0xAAD94A38, 0xAA2F6DB5)));
         return c;
     }
@@ -71,7 +71,7 @@ public class PintadaPruebas {
                 Opciones op = Opciones.POR_DEFECTO.conSolape(s).conCostura(co);
                 BufferedImage a = lienzo(), b = lienzo();
                 Plotter.raster(a).plot(k.gota(), k.relleno(), op);
-                Plotter.raster(b).plot(Pintada.de(k.gota(), k.relleno()), op);
+                Plotter.raster(b).plot(Gota.de(k.gota(), k.relleno()), op);
                 int d = diferencias(a, b);
                 comprueba(k.nombre() + " / " + s + " / " + co + ": mismos píxeles", d == 0, d + " distintos");
             }
@@ -79,7 +79,7 @@ public class PintadaPruebas {
 
         // silueta, límites y metadatos
         for (Caso k : casos()) {
-            Pintada p = Pintada.de(k.gota(), k.relleno()).conLabel(k.nombre()).conAltura(2.5);
+            Gota p = Gota.de(k.gota(), k.relleno()).conLabel(k.nombre()).conAltura(2.5);
             Shape forma = p.silueta();
             var bb = forma.getBounds2D();
             var gb = p.bounds();
@@ -91,13 +91,13 @@ public class PintadaPruebas {
                 if (forma.getBounds2D().contains(k.gota().cx(t), k.gota().cy(t))) dentro++;
             }
             comprueba(k.nombre() + ": los centros del camino caen dentro de los límites de la silueta", dentro == total, dentro + "/" + total);
-            comprueba(k.nombre() + ": label y altura", k.nombre().equals(p.label()) && p.altura() == 2.5 && Pintada.de(k.gota(), k.relleno()).altura() == 0
-                    && Pintada.de(k.gota(), k.relleno()).label() == null, "");
+            comprueba(k.nombre() + ": label y altura", k.nombre().equals(p.label()) && p.altura() == 2.5 && Gota.de(k.gota(), k.relleno()).altura() == 0
+                    && Gota.de(k.gota(), k.relleno()).label() == null, "");
         }
 
         // la silueta coincide con la máscara de la gota (el lazo, que se cruza, tiene una tolerancia mayor)
         for (Caso k : casos()) {
-            Shape forma = Pintada.de(k.gota(), k.relleno()).silueta();
+            Shape forma = Gota.de(k.gota(), k.relleno()).silueta();
             java.util.Random r = new java.util.Random(3);
             int n = 6000, mal = 0;
             for (int i = 0; i < n; i++) {
@@ -110,7 +110,7 @@ public class PintadaPruebas {
 
         // aportes: en PLANO uno por píxel; en TRAZO, al menos una donde hay lazo
         Caso lazo = casos().get(3);
-        Pintada pl = Pintada.de(lazo.gota(), lazo.relleno());
+        Gota pl = Gota.de(lazo.gota(), lazo.relleno());
         int maxPlano = 0, maxTrazo = 0;
         for (int j = 0; j < H; j += 3) for (int i = 0; i < W; i += 3) {
             int[] n = { 0 };

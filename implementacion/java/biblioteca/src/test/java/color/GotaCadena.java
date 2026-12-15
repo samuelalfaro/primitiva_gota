@@ -13,7 +13,7 @@ import coordenadas.Cortes;
 import coordenadas.Tira;
 import coordenadas.Coordenadas;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -124,7 +124,7 @@ public class GotaCadena {
         int c1 = 0xFFE9C46A, n1 = 0xFF2A9D8F, k1 = 0xFFE76F51, c2 = 0xFFF4A261, n2 = 0xFF264653, k2 = 0xFF8AB17D;
         Relleno viejo = Colores.cadenaLateral(new Colores.Lateral(k1, c1, n1), new Colores.Lateral(k2, c2, n2), Mezcla.RGB);
         Relleno nuevo = Colores.cadenaLateral(Colores.Funciones.de(c1, n1, k1, c2, n2, k2, Mezcla.RGB));
-        Gota g = Gota.lineal(new java.awt.geom.Point2D.Double(40, 60), 22, new java.awt.geom.Point2D.Double(200, 130), 14, Perfil.recto());
+        GeomGota g = GeomGota.lineal(new java.awt.geom.Point2D.Double(40, 60), 22, new java.awt.geom.Point2D.Double(200, 130), 14, Perfil.recto());
         java.awt.image.BufferedImage a = new java.awt.image.BufferedImage(260, 200, 2), b = new java.awt.image.BufferedImage(260, 200, 2);
         Plotter.raster(a).plot(g, viejo);
         Plotter.raster(b).plot(g, nuevo);
@@ -225,14 +225,14 @@ public class GotaCadena {
 
     static void equivalencias() {
         int a = 0xFF2563EB, b = 0xFFFACC15;
-        Gota[] gs = {
-            Gota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.recto()),
-            Gota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.central(1.8)),
-            Gota.curva(p(60, 240), 35, new Gota.Vec(0, -200), p(240, 240), 15, new Gota.Vec(0, -200), Perfil.recto()),
-            Gota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.radioMedio(10, 0.3, 0.2)),
+        GeomGota[] gs = {
+            GeomGota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.recto()),
+            GeomGota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.central(1.8)),
+            GeomGota.curva(p(60, 240), 35, new GeomGota.Vec(0, -200), p(240, 240), 15, new GeomGota.Vec(0, -200), Perfil.recto()),
+            GeomGota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.radioMedio(10, 0.3, 0.2)),
         };
         int peor = 0;
-        for (Gota g : gs) {
+        for (GeomGota g : gs) {
             for (Mezcla m : new Mezcla[] { Mezcla.RGB, Mezcla.LCH }) {
                 BufferedImage i1 = lienzo(300, 300), i2 = lienzo(300, 300);
                 Plotter.raster(i1).plot(g, Colores.dosColores(a, b, m));
@@ -265,7 +265,7 @@ public class GotaCadena {
 
     static void anclas() {
         int e1 = 0xFF1E1B4B, c1 = 0xFFFFE27A, c2 = 0xFF2563EB, e2 = 0xFF7C2D12;
-        Gota g = Gota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.recto());
+        GeomGota g = GeomGota.lineal(p(60, 150), 50, p(240, 150), 20, Perfil.recto());
         double[] ajustes = { 0.5, 0.2, 0.8, 0.0, 1.0 };
         boolean exactas = true, continuas = true;
         String det = "";
@@ -291,7 +291,7 @@ public class GotaCadena {
     static void unificacion() {
         int e1 = 0xFF1E1B4B, c1 = 0xFFFFE27A, c2 = 0xFF2563EB, e2 = 0xFF7C2D12;
         // cortes no uniformes: v1 = 0.1, v3 = 0.9 (pesos 1 : 8 : 1 -> v1 = 0.1, v3 = 0.9)
-        Gota g = Gota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.recto());
+        GeomGota g = GeomGota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.recto());
         Opciones op = Opciones.POR_DEFECTO.conTira(Tira.pesos(1, 8, 1));
         Cortes cortes = op.tira().cortes(g);
         BufferedImage img = lienzo(300, 300);
@@ -309,7 +309,7 @@ public class GotaCadena {
     }
 
     static void tira() {
-        Gota g = Gota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.radioMedio(30, 0.3, 0.5));
+        GeomGota g = GeomGota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.radioMedio(30, 0.3, 0.5));
         Cortes d = Tira.POR_DEFECTO.cortes(g);
         comprueba("Tira.POR_DEFECTO: v1 = 1/4 y v3 = 3/4",
                   d.c1() == 0.25 && d.c3() == 0.75, String.format("%.4f %.4f", d.c1(), d.c3()));
@@ -317,7 +317,7 @@ public class GotaCadena {
         boolean lin = true;
         for (int i = 0; i <= 10; i++) lin &= Math.abs(g.fraccion(i / 10.0) - i / 10.0) < 1e-3;
         comprueba("Camino.fraccion: camino recto uniforme da fraccion(t) = t", lin && g.fraccion(0) == 0 && Math.abs(g.fraccion(1) - 1) < 1e-12, "");
-        Gota gc = Gota.curva(p(60.5, 150.5), 30, new Gota.Vec(150, 0), p(240.5, 150.5), 30, new Gota.Vec(10, 0), Perfil.radioMedio(30, 0.5, 1));
+        GeomGota gc = GeomGota.curva(p(60.5, 150.5), 30, new GeomGota.Vec(150, 0), p(240.5, 150.5), 30, new GeomGota.Vec(10, 0), Perfil.radioMedio(30, 0.5, 1));
         boolean crece = true, noLin = false;
         for (int i = 1; i <= 100; i++) {
             crece &= gc.fraccion(i / 100.0) > gc.fraccion((i - 1) / 100.0);
@@ -366,7 +366,7 @@ public class GotaCadena {
         Arrays.fill(datos(img), 0xFFFFFFFF);
         for (int i = 0; i < ajustes.length; i++) {
             double ox = (i % 3) * 300, oy = (i / 3) * 300;
-            Gota g = Gota.lineal(p(ox + 60, oy + 150), 50, p(ox + 240, oy + 150), 25, Perfil.central(1.2));
+            GeomGota g = GeomGota.lineal(p(ox + 60, oy + 150), 50, p(ox + 240, oy + 150), 25, Perfil.central(1.2));
             Plotter.raster(img).plot(g, Colores.cadena(e1, c1, c2, e2, ajustes[i][0], ajustes[i][1], ajustes[i][2]));
         }
         ImageIO.write(img, "png", new File("gota_cadena.png"));

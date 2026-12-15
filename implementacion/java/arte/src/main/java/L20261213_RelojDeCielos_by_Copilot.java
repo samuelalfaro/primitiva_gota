@@ -1,5 +1,5 @@
 import color.Relleno;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import pintado.Exporta;
 import pintado.Plotter;
@@ -42,14 +42,14 @@ public class L20261213_RelojDeCielos_by_Copilot {
     static void curva(Plotter p, double x1, double y1, double r1,
                       double vx1, double vy1, double x2, double y2, double r2,
                       double vx2, double vy2, int color) {
-        Gota g = Gota.curva(new Point2D.Double(x1, y1), r1, new Gota.Vec(vx1, vy1),
-                new Point2D.Double(x2, y2), r2, new Gota.Vec(vx2, vy2), Perfil.recto());
+        GeomGota g = GeomGota.curva(new Point2D.Double(x1, y1), r1, new GeomGota.Vec(vx1, vy1),
+                new Point2D.Double(x2, y2), r2, new GeomGota.Vec(vx2, vy2), Perfil.recto());
         p.plot(g, Relleno.solido(color));
     }
 
     static void recta(Plotter p, double x1, double y1, double r1,
                       double x2, double y2, double r2, int color) {
-        p.plot(Gota.lineal(new Point2D.Double(x1, y1), r1,
+        p.plot(GeomGota.lineal(new Point2D.Double(x1, y1), r1,
                 new Point2D.Double(x2, y2), r2, Perfil.recto()), Relleno.solido(color));
     }
 

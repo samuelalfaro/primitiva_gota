@@ -4,11 +4,11 @@ import coordenadas.Opciones;
 import coordenadas.Cortes;
 import coordenadas.Coordenadas;
 import coordenadas.Punto;
-import forma.Gota;
+import forma.GeomGota;
 import java.util.Objects;
 
 /**
- * Colores de relleno para Gota, en coordenadas (t, rho):
+ * Colores de relleno para GeomGota, en coordenadas (t, rho):
  *   t   = posición a lo largo del camino (0 en el centro 1, 1 en el centro 2)
  *   rho = distancia al centro de ese círculo, normalizada por su radio (0 centro, 1 borde)
  *
@@ -51,7 +51,7 @@ public final class Colores {
         Objects.requireNonNull(m, "mezcla");
         return new Relleno() {
             @Override public int argb(Punto p) { return m.mezclar(a, b, clamp01(p.muestra().t())); }
-            @Override public Relleno para(Gota g, Opciones op) {
+            @Override public Relleno para(GeomGota g, Opciones op) {
                 return op.tira().cortes(g).porLongitud() ? p -> m.mezclar(a, b, clamp01(g.fraccion(p.muestra().t()))) : this;
             }
         };
@@ -123,7 +123,7 @@ public final class Colores {
             this.dCE2 = Degradado.entre(c2, e2, m).ajustado(sCE2);
         }
 
-        @Override public Relleno para(Gota g, Opciones op) {
+        @Override public Relleno para(GeomGota g, Opciones op) {
             Cortes c = op.tira().cortes(g);
             return new Cadena(e1, c1, c2, e2, sEC1, sCC, sCE2, m, c.c1(), c.c3());
         }
@@ -300,7 +300,7 @@ public final class Colores {
             this.n1 = n1; this.n2 = n2; this.sCC = sCC; this.m = m; this.a1 = a1; this.a3 = a3;
         }
 
-        @Override public Relleno para(Gota g, Opciones op) {
+        @Override public Relleno para(GeomGota g, Opciones op) {
             Cortes c = op.tira().cortes(g);
             return new CadenaLateral(n1, n2, sCC, m, c.c1(), c.c3());
         }
@@ -364,7 +364,7 @@ public final class Colores {
             espinaLineal = lineal;
         }
 
-        @Override public Relleno para(Gota g, Opciones op) {
+        @Override public Relleno para(GeomGota g, Opciones op) {
             Cortes c = op.tira().cortes(g);
             return new CadenaFunciones(f, m, c.c1(), c.c3());
         }
@@ -512,7 +512,7 @@ public final class Colores {
                                            entreCirculos.mezclar(aBorde, bBorde, tt), u);
             }
             @Override public int argb(Punto p) { return pinta(p, clamp01(p.muestra().t())); }
-            @Override public Relleno para(Gota gota, Opciones op) {
+            @Override public Relleno para(GeomGota gota, Opciones op) {
                 return op.tira().cortes(gota).porLongitud() ? p -> pinta(p, clamp01(gota.fraccion(p.muestra().t()))) : this;
             }
         };

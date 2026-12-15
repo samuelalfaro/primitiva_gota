@@ -4,7 +4,7 @@ import color.Mezcla;
 import color.Degradado;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -34,11 +34,11 @@ public class L20261124_Tortuga_by_Claude {
 
     static void disco(BufferedImage im, double x, double y, double r, int centro, int borde) {
         Point2D.Double a = new Point2D.Double(x, y), b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 
     /** Aleta: base ancha en el cuerpo y punta fina, curvada por los tiradores (vector de salida y de llegada). */
-    static void aleta(BufferedImage im, double x0, double y0, double r0, double x1, double y1, double r1, Gota.Vec sale, Gota.Vec llega) {
+    static void aleta(BufferedImage im, double x0, double y0, double r0, double x1, double y1, double r1, GeomGota.Vec sale, GeomGota.Vec llega) {
         Grafo g = new Grafo().mezcla(RGB);
         var a = g.nodo(x0, y0, r0).centro(PIEL).radio(x -> mezcla(PIEL, PIEL_OSC, 0.75 * x * x));
         var b = g.nodo(x1, y1, r1).centro(mezcla(PIEL, MOTA, 0.3)).radio(x -> mezcla(mezcla(PIEL, MOTA, 0.3), PIEL_OSC, 0.75 * x * x));
@@ -49,7 +49,7 @@ public class L20261124_Tortuga_by_Claude {
     static void fondo(BufferedImage im) {
         java.util.Arrays.fill(((DataBufferInt) im.getRaster().getDataBuffer()).getData(), 0xFF0C4A63);
         Point2D.Double a = new Point2D.Double(W * 0.5, 360), b = new Point2D.Double(W * 0.5 + 0.5, 360);
-        Plotter.raster(im).plot(Gota.lineal(a, 700, b, 700, Perfil.recto()),
+        Plotter.raster(im).plot(GeomGota.lineal(a, 700, b, 700, Perfil.recto()),
             Colores.cuatroColores(0xFF2FA3B5, 0xFF2FA3B5, 0xFF072B40, 0xFF072B40, Mezcla.RGB));
     }
 
@@ -58,11 +58,11 @@ public class L20261124_Tortuga_by_Claude {
         fondo(im);
         for (int lado = -1; lado <= 1; lado += 2) {
             // aletas delanteras (grandes, hacia atrás y afuera) y traseras (pequeñas)
-            aleta(im, CX + lado * 80, CY - 95, 34, CX + lado * 300, CY - 150, 9, new Gota.Vec(lado * 120, -30), new Gota.Vec(lado * 70, -40));
-            aleta(im, CX + lado * 62, CY + 130, 24, CX + lado * 165, CY + 215, 8, new Gota.Vec(lado * 40, 60), new Gota.Vec(lado * 40, 40));
+            aleta(im, CX + lado * 80, CY - 95, 34, CX + lado * 300, CY - 150, 9, new GeomGota.Vec(lado * 120, -30), new GeomGota.Vec(lado * 70, -40));
+            aleta(im, CX + lado * 62, CY + 130, 24, CX + lado * 165, CY + 215, 8, new GeomGota.Vec(lado * 40, 60), new GeomGota.Vec(lado * 40, 40));
         }
         // cola
-        aleta(im, CX, CY + 160, 14, CX, CY + 245, 3, new Gota.Vec(0, 40), new Gota.Vec(0, 40));
+        aleta(im, CX, CY + 160, 14, CX, CY + 245, 3, new GeomGota.Vec(0, 40), new GeomGota.Vec(0, 40));
         // cuello y cabeza
         Grafo c = new Grafo().mezcla(RGB);
         var cu = c.nodo(CX, CY - 140, 34).centro(PIEL).radio(x -> mezcla(PIEL, PIEL_OSC, 0.75 * x * x));

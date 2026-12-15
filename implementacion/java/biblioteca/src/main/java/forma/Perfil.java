@@ -3,7 +3,7 @@ package forma;
 import utils.Utils;
 
 /**
- * Cómo varía el radio de la familia de círculos a lo largo del camino de una {@link Gota}.
+ * Cómo varía el radio de la familia de círculos a lo largo del camino de una {@link GeomGota}.
  * <p>
  * El radio es una cúbica de Bézier en t, r(t), con r(0) = r1 y r(1) = r2, que no se sale del intervalo [r1, r2]
  * (monótona). Se define por sus tangentes en los extremos, las pendientes dr/dt en t = 0 y t = 1:

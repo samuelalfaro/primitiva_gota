@@ -1,12 +1,12 @@
 package geometria;
 
 import geometria.composicion.Grafo;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import color.Colores;
 import color.Mezcla;
 import coordenadas.Opciones;
 import coordenadas.Solape;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -67,8 +67,8 @@ public class GrupoPruebas {
     }
 
     /** Un disco (gota circular) de un solo color. */
-    static Pintada disco(double x, double y, double r, int color) {
-        return Pintada.de(Gota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.01, y), r, Perfil.recto()), Colores.dosColores(color, color));
+    static Gota disco(double x, double y, double r, int color) {
+        return Gota.de(GeomGota.lineal(new Point2D.Double(x, y), r, new Point2D.Double(x + 0.01, y), r, Perfil.recto()), Colores.dosColores(color, color));
     }
 
     static List<Geometria> hojas(Geometria g) {
@@ -98,7 +98,7 @@ public class GrupoPruebas {
 
     public static void main(String[] args) {
         // 1. la altura manda sobre el orden de añadido
-        Pintada rojo = disco(180, 200, 60, ROJO), azul = disco(240, 200, 60, AZUL);
+        Gota rojo = disco(180, 200, 60, ROJO), azul = disco(240, 200, 60, AZUL);
         int cruce = 210;     // dentro de los dos discos
         comprueba("misma altura: va encima la añadida después (azul)", pixel(new Grupo(rojo, azul), cruce, 200) == AZUL, "");
         comprueba("misma altura: va encima la añadida después (rojo)", pixel(new Grupo(azul, rojo), cruce, 200) == ROJO, "");
@@ -107,7 +107,7 @@ public class GrupoPruebas {
         comprueba("fuera del solape cada disco conserva su color", pixel(new Grupo(rojo, azul), 140, 200) == ROJO && pixel(new Grupo(rojo, azul), 280, 200) == AZUL, "");
 
         // 2. el grupo es igual que pintar las geometrías una a una, de abajo a arriba
-        Pintada a = disco(150, 200, 70, 0xAAE8283A), b = disco(220, 160, 70, 0xAA2850E8), c = disco(220, 250, 70, 0xAA2E9E5B);
+        Gota a = disco(150, 200, 70, 0xAAE8283A), b = disco(220, 160, 70, 0xAA2850E8), c = disco(220, 250, 70, 0xAA2E9E5B);
         BufferedImage seq = lienzo();
         Plotter.raster(seq).plot(b.conAltura(-1), OP);
         Plotter.raster(seq).plot(c, OP);
@@ -117,7 +117,7 @@ public class GrupoPruebas {
 
         // 3. la altura del grupo desplaza a todos los hijos
         Grupo bajo = new Grupo(disco(180, 200, 60, ROJO), disco(240, 200, 60, ROJO));
-        Pintada otro = disco(210, 200, 30, VERDE).conAltura(3);
+        Gota otro = disco(210, 200, 30, VERDE).conAltura(3);
         comprueba("un grupo con altura 0 queda debajo de un hijo de altura 3", pixel(new Grupo(bajo, otro), cruce, 200) == VERDE, "");
         comprueba("un grupo con altura 5 queda por encima de un hijo de altura 3", pixel(new Grupo(bajo.altura(5), otro), cruce, 200) == ROJO, "");
         bajo.altura(0);
@@ -136,7 +136,7 @@ public class GrupoPruebas {
         comprueba("dos Grafo, azul con altura 2: encima el azul", pixel(new Grupo(r, z.altura(2)), xc, yc) == AZUL, "");
         r.altura(0); z.altura(0);
         Grupo mixto = new Grupo(r.altura(1), z, disco(100, 100, 25, VERDE));
-        comprueba("un grupo mezcla Grafo y Pintada", pixel(mixto, 100, 100) == VERDE && pixel(mixto, xc, yc) == ROJO, "");
+        comprueba("un grupo mezcla Grafo y Gota", pixel(mixto, 100, 100) == VERDE && pixel(mixto, xc, yc) == ROJO, "");
 
         // 6. límites, silueta, vacío, metadatos y errores
         Grupo g2 = new Grupo(rojo, azul).label("par");
@@ -183,7 +183,7 @@ public class GrupoPruebas {
         comprueba("esHoja/nHijos: hoja 0, grupo n, grupo vacío no es hoja", rojo.esHoja() && rojo.nHijos() == 0 && !externo.esHoja() && externo.nHijos() == 2 && !new Grupo().esHoja() && new Grupo().nHijos() == 0, "");
 
         // 7. TRAZO: los aportes de una gota con lazo se conservan en su orden dentro del grupo
-        Pintada lazo = Pintada.de(Gota.curva(new Point2D.Double(100, 160), 16, new Gota.Vec(330, -420), new Point2D.Double(200, 160), 16, new Gota.Vec(-330, -420), Perfil.recto()),
+        Gota lazo = Gota.de(GeomGota.curva(new Point2D.Double(100, 160), 16, new GeomGota.Vec(330, -420), new Point2D.Double(200, 160), 16, new GeomGota.Vec(-330, -420), Perfil.recto()),
                 Colores.dosColores(0xAAD94A38, 0xAA2F6DB5));
         BufferedImage sola = lienzo(), enGrupo = lienzo();
         Plotter.raster(sola).plot(lazo, OP.conSolape(Solape.TRAZO));
@@ -196,7 +196,7 @@ public class GrupoPruebas {
             int[] colores = { ROJO, AZUL, VERDE, 0xFFE8B428, 0xFF8E3FC4 };
             Grupo rapido = new Grupo(), lento = new Grupo(), deUno = new Grupo();
             for (int i = 0; i < 12; i++) {
-                Pintada d = disco(120 + rnd.nextInt(180), 120 + rnd.nextInt(180), 40 + rnd.nextInt(40), colores[i % colores.length]).conAltura(rnd.nextInt(4));
+                Gota d = disco(120 + rnd.nextInt(180), 120 + rnd.nextInt(180), 40 + rnd.nextInt(40), colores[i % colores.length]).conAltura(rnd.nextInt(4));
                 rapido.anade(d);
                 lento.anade(sinAlturaUnica(d));
                 deUno.anade(new Grupo(d));

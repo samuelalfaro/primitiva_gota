@@ -5,7 +5,7 @@ import geometria.composicion.Grafo;
 import coordenadas.Solape;
 import color.Mezcla;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.nio.file.Path;
@@ -44,7 +44,7 @@ public class L20261122_Escarabajo_by_Gemini {
         var b = c.nodo(x1, y1, r1).centro(PATA_B).radio(x -> mezcla(PATA_B, PATA_A, 0.4 * x));
         c.arista(a, b)
             .espina(x -> mezcla(PATA_A, PATA_B, x))
-            .tiradores(new Gota.Vec(curvaX, curvaY), new Gota.Vec(-curvaX * 0.4, -curvaY * 0.4));
+            .tiradores(new GeomGota.Vec(curvaX, curvaY), new GeomGota.Vec(-curvaX * 0.4, -curvaY * 0.4));
     }
 
     static void antena(Grafo c, double x0, double y0, double dx, double dy) {
@@ -52,7 +52,7 @@ public class L20261122_Escarabajo_by_Gemini {
         var punta = c.nodo(x0 + dx, y0 + dy, 2.2).centro(PATA_B).radio(x -> mezcla(PATA_B, OJO, 0.35 * x));
         c.arista(base, punta)
             .espina(x -> mezcla(PATA_A, PATA_B, x))
-            .tiradores(new Gota.Vec(dx * 0.5, dy * 0.8), new Gota.Vec(-dx * 0.2, -dy * 0.2));
+            .tiradores(new GeomGota.Vec(dx * 0.5, dy * 0.8), new GeomGota.Vec(-dx * 0.2, -dy * 0.2));
     }
 
     static BufferedImage dibuja() {
@@ -84,10 +84,10 @@ public class L20261122_Escarabajo_by_Gemini {
 
         c.arista(cola, centro)
             .espina(x -> mezcla(CAP_OSCURO, CAP_CLARO, x))
-            .tiradores(new Gota.Vec(35, -12), new Gota.Vec(-35, 12));
+            .tiradores(new GeomGota.Vec(35, -12), new GeomGota.Vec(-35, 12));
         c.arista(centro, cabeza)
             .espina(x -> CAP_CLARO)
-            .tiradores(new Gota.Vec(35, 10), new Gota.Vec(-30, -10));
+            .tiradores(new GeomGota.Vec(35, 10), new GeomGota.Vec(-30, -10));
 
         // Dos pequeños ojos amarillos: un nodo suelto es un Grafo mínimo (un disco)
         partes.nueva().nodo(cx + 84, cy - 12, 4.5).centro(OJO);

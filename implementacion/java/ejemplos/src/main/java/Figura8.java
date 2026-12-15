@@ -1,6 +1,6 @@
 import pintado.Plotter;
 import geometria.composicion.Grafo;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import javax.imageio.ImageIO;
@@ -14,10 +14,10 @@ public class Figura8 {
         var L = c.nodo(380, 150, rT).centro(0xFFFBF3E0).lados(0xFF4FA36B, 0xFFF2C14E);   // dentro del lóbulo, fuera
         var R = c.nodo(100, 150, rT).centro(0xFFFBF3E0).lados(0xFFF2C14E, 0xFF8E44AD);
         // Lóbulo derecho: C -> L por arriba, L -> C por abajo. Lóbulo izquierdo: C -> R por arriba, R -> C por abajo.
-        c.arista(C, L).tiradores(new Gota.Vec(a * 0.6, -b * 0.6), new Gota.Vec(0, -60));
-        c.arista(L, C).tiradores(new Gota.Vec(0, 60), new Gota.Vec(a * 0.6, b * 0.6));
-        c.arista(C, R).tiradores(new Gota.Vec(-a * 0.6, -b * 0.6), new Gota.Vec(0, -60));
-        c.arista(R, C).tiradores(new Gota.Vec(0, 60), new Gota.Vec(-a * 0.6, b * 0.6));
+        c.arista(C, L).tiradores(new GeomGota.Vec(a * 0.6, -b * 0.6), new GeomGota.Vec(0, -60));
+        c.arista(L, C).tiradores(new GeomGota.Vec(0, 60), new GeomGota.Vec(a * 0.6, b * 0.6));
+        c.arista(C, R).tiradores(new GeomGota.Vec(-a * 0.6, -b * 0.6), new GeomGota.Vec(0, -60));
+        c.arista(R, C).tiradores(new GeomGota.Vec(0, 60), new GeomGota.Vec(-a * 0.6, b * 0.6));
         return c;
     }
     public static void main(String[] x) throws Exception {

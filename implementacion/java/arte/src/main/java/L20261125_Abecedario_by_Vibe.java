@@ -1,7 +1,7 @@
 import geometria.Geometria;
 import geometria.Grupo;
 import geometria.composicion.Grafo;
-import forma.Gota;
+import forma.GeomGota;
 import pintado.Plotter;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import pintado.Exporta;
 
 /**
- * Experimento: un abecedario dibujado solo con la primitiva Gota, en negro sobre blanco.
+ * Experimento: un abecedario dibujado solo con la primitiva GeomGota, en negro sobre blanco.
  * Mayusculas, digitos y minusculas (x-altura a 30, ascendentes a 0, descendentes a unos 132).
  * Cada glifo son datos (nodos con su radio mas aristas; menos de 12 gotas), la expresividad sale
  * del reparto de los radios y del relajar() y alisar() del Grafo. Escribe su PNG (con {@code Exporta}) y, con
@@ -287,8 +287,8 @@ public class L20261125_Abecedario_by_Vibe {
             Grafo.Arista e = partes.get(busca(raiz, a.a())).arista(n[a.a()], n[a.b()]);
             if (a.recta()) {
                 N na = g.nodos()[a.a()], nb = g.nodos()[a.b()];
-                e.tiradores(new Gota.Vec((nb.x() - na.x()) / 3, (nb.y() - na.y()) / 3),
-                            new Gota.Vec((na.x() - nb.x()) / 3, (na.y() - nb.y()) / 3));
+                e.tiradores(new GeomGota.Vec((nb.x() - na.x()) / 3, (nb.y() - na.y()) / 3),
+                            new GeomGota.Vec((na.x() - nb.x()) / 3, (na.y() - nb.y()) / 3));
             }
         }
         java.util.List<Geometria> gs = new java.util.ArrayList<>();

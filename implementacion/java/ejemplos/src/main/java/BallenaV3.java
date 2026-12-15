@@ -4,7 +4,7 @@ import pintado.Plotter;
 import color.Mezcla;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -54,44 +54,44 @@ public class BallenaV3 {
         var cabeza = ballena.nodo(770, 308, 40)
                 .centro(C_CUERPO).sectores(C_VIENTRE);
 
-        ballena.arista(cola, caudal).tiradores(new Gota.Vec(50, -30), new Gota.Vec(-55, 10));
-        ballena.arista(caudal, centro).tiradores(new Gota.Vec(70, 6),  new Gota.Vec(-68, -4));
-        ballena.arista(centro, anterior).tiradores(new Gota.Vec(58, -3), new Gota.Vec(-52, 5));
-        ballena.arista(anterior, cabeza).tiradores(new Gota.Vec(52, 8),  new Gota.Vec(-38, -10));
+        ballena.arista(cola, caudal).tiradores(new GeomGota.Vec(50, -30), new GeomGota.Vec(-55, 10));
+        ballena.arista(caudal, centro).tiradores(new GeomGota.Vec(70, 6),  new GeomGota.Vec(-68, -4));
+        ballena.arista(centro, anterior).tiradores(new GeomGota.Vec(58, -3), new GeomGota.Vec(-52, 5));
+        ballena.arista(anterior, cabeza).tiradores(new GeomGota.Vec(52, 8),  new GeomGota.Vec(-38, -10));
 
         // Flukes desde el nodo cola compartido
         var flukeS = ballena.nodo(100, 235, 14)
                 .centro(C_CUERPO).sectores(C_PUNTA);
-        ballena.arista(cola, flukeS).tiradores(new Gota.Vec(-35, -48), new Gota.Vec(25, 20));
+        ballena.arista(cola, flukeS).tiradores(new GeomGota.Vec(-35, -48), new GeomGota.Vec(25, 20));
 
         var flukeI = ballena.nodo(105, 470, 13)
                 .centro(C_CUERPO).sectores(C_PUNTA);
-        ballena.arista(cola, flukeI).tiradores(new Gota.Vec(-32, 45), new Gota.Vec(22, -16));
+        ballena.arista(cola, flukeI).tiradores(new GeomGota.Vec(-32, 45), new GeomGota.Vec(22, -16));
 
         // Aletas desde nodos del cuerpo
         var dorsal = ballena.nodo(490, 168, 7.5)
                 .centro(C_CUERPO).sectores(C_PUNTA);
-        ballena.arista(centro, dorsal).tiradores(new Gota.Vec(8, -42), new Gota.Vec(-5, 14));
+        ballena.arista(centro, dorsal).tiradores(new GeomGota.Vec(8, -42), new GeomGota.Vec(-5, 14));
 
         var pectoral = ballena.nodo(520, 465, 12)
                 .centro(C_CUERPO).sectores(C_PUNTA);
-        ballena.arista(anterior, pectoral).tiradores(new Gota.Vec(-25, 48), new Gota.Vec(12, -18));
+        ballena.arista(anterior, pectoral).tiradores(new GeomGota.Vec(-25, 48), new GeomGota.Vec(12, -18));
 
         Plotter.raster(im).plot(ballena);
 
         // Ojo
         Point2D.Double oe  = new Point2D.Double(705, 278);
         Point2D.Double oe2 = new Point2D.Double(705.6, 278);
-        Plotter.raster(im).plot(Gota.lineal(oe, 11, oe2, 11, Perfil.recto()), Colores.cuatroColores(0xFFFFFFFF, 0xFFFFFFFF, C_OJO, C_OJO, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(oe, 11, oe2, 11, Perfil.recto()), Colores.cuatroColores(0xFFFFFFFF, 0xFFFFFFFF, C_OJO, C_OJO, Mezcla.RGB));
         Point2D.Double pu  = new Point2D.Double(708, 276);
         Point2D.Double pu2 = new Point2D.Double(708.4, 276);
-        Plotter.raster(im).plot(Gota.lineal(pu, 5.0, pu2, 5.0, Perfil.recto()), Colores.cuatroColores(0xFF0A1A2A, 0xFF0A1A2A, 0xFF0A1A2A, 0xFF0A1A2A, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(pu, 5.0, pu2, 5.0, Perfil.recto()), Colores.cuatroColores(0xFF0A1A2A, 0xFF0A1A2A, 0xFF0A1A2A, 0xFF0A1A2A, Mezcla.RGB));
 
         // Boca
         Grafo boca = new Grafo().suavizado(1.1);
         var b0 = boca.nodo(755, 335, 4.8).color(C_SOMBRA);
         var b1 = boca.nodo(798, 350, 3.4).color(C_SOMBRA);
-        boca.arista(b0, b1).tiradores(new Gota.Vec(24, 9), new Gota.Vec(-15, 2));
+        boca.arista(b0, b1).tiradores(new GeomGota.Vec(24, 9), new GeomGota.Vec(-15, 2));
         Plotter.raster(im).plot(boca);
 
         // Chorro
@@ -106,17 +106,17 @@ public class BallenaV3 {
         Grafo c = new Grafo().suavizado(0.9);
         var a = c.nodo(x, y, 5.8).color(agua);
         var b = c.nodo(x - 3, y - 100, 2.6).color(clara);
-        c.arista(a, b).tiradores(new Gota.Vec(0, -38), new Gota.Vec(2, 16));
+        c.arista(a, b).tiradores(new GeomGota.Vec(0, -38), new GeomGota.Vec(2, 16));
         Plotter.raster(im).plot(c);
         Grafo c2 = new Grafo().suavizado(0.9);
         var a2 = c2.nodo(x - 9, y + 6, 4.4).color(agua);
         var b2 = c2.nodo(x - 42, y - 82, 2.1).color(clara);
-        c2.arista(a2, b2).tiradores(new Gota.Vec(-14, -32), new Gota.Vec(9, 14));
+        c2.arista(a2, b2).tiradores(new GeomGota.Vec(-14, -32), new GeomGota.Vec(9, 14));
         Plotter.raster(im).plot(c2);
         Grafo c3 = new Grafo().suavizado(0.9);
         var a3 = c3.nodo(x + 9, y + 6, 4.4).color(agua);
         var b3 = c3.nodo(x + 36, y - 80, 2.1).color(clara);
-        c3.arista(a3, b3).tiradores(new Gota.Vec(14, -30), new Gota.Vec(-7, 13));
+        c3.arista(a3, b3).tiradores(new GeomGota.Vec(14, -30), new GeomGota.Vec(-7, 13));
         Plotter.raster(im).plot(c3);
     }
 }

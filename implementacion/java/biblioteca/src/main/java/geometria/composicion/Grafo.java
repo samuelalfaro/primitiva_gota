@@ -14,7 +14,7 @@ import coordenadas.Cortes;
 import coordenadas.Tira;
 import coordenadas.Coordenadas;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Geometria;
 import geometria.Aporte;
 import coordenadas.Punto;
@@ -41,7 +41,7 @@ import java.util.function.DoubleUnaryOperator;
  *
  * <p>El nodo es una sección compartida (centro, radio, colores); la arista es una gota que conecta dos nodos.
  * La composición NO modifica la primitiva: usa solo {@code contiene}, {@code sdf}, {@code parametros} y {@code uv}
- * de {@link Gota}, y se pinta como la unión de sus gotas.
+ * de {@link GeomGota}, y se pinta como la unión de sus gotas.
  *
  * <h3>Reglas</h3>
  * <ul>
@@ -75,7 +75,7 @@ import java.util.function.DoubleUnaryOperator;
 public final class Grafo implements Geometria {
 
     /** Resultado geométrico de consultar el píxel ganador, sin incluir su color; inicio y fin siguen el sentido de la gota. */
-    public record Impacto(Gota gota, Arista arista, Nodo inicio, Nodo fin, Punto punto,
+    public record Impacto(GeomGota gota, Arista arista, Nodo inicio, Nodo fin, Punto punto,
                          double cobertura, double altura, Opciones opciones) {}
 
     // ---------- Modelo ----------
@@ -187,14 +187,14 @@ public final class Grafo implements Geometria {
         private Nodo cambiaColor() { dueña.invalidaColor(); return this; }
     }
 
-    /** Gota entre dos nodos. Se obtiene con {@link Grafo#arista(Nodo, Nodo)}. */
+    /** GeomGota entre dos nodos. Se obtiene con {@link Grafo#arista(Nodo, Nodo)}. */
     public static final class Arista {
         private final Grafo dueña;
         private final int id;
         private final Nodo a, b;
-        private Gota.Vec va, vb;
+        private GeomGota.Vec va, vb;
         private DoubleUnaryOperator altura;
-        private Gota.Vec ava, avb;                  // tiradores de alisar(): solo si no hay tiradores explícitos
+        private GeomGota.Vec ava, avb;                  // tiradores de alisar(): solo si no hay tiradores explícitos
 
         private Arista(Grafo dueña, int id, Nodo a, Nodo b) { this.dueña = dueña; this.id = id; this.a = a; this.b = b; }
 
@@ -206,7 +206,7 @@ public final class Grafo implements Geometria {
          * tirador explícito queda fuera del ajuste de pendientes del radio. Un lazo (arista de un nodo consigo mismo)
          * exige los dos: no hay vecino del que deducir la tangente.
          */
-        public Arista tiradores(Gota.Vec enA, Gota.Vec enB) { va = enA; vb = enB; dueña.invalida(); return this; }
+        public Arista tiradores(GeomGota.Vec enA, GeomGota.Vec enB) { va = enA; vb = enB; dueña.invalida(); return this; }
 
         /**
          * Función de color a lo largo del eje de la gota, del color del centro de {@link #a()} (x = 0) al de {@link #b()}
@@ -232,7 +232,7 @@ public final class Grafo implements Geometria {
     private Reparto reparto = Reparto.GLOBAL;
 
     // Resultado de construir (se rehace tras cualquier cambio).
-    private List<Gota> gotas;
+    private List<GeomGota> gotas;
     private boolean[] invertida;          // la gota va de b a a: el recorrido desde el nodo 0 llega a la arista por su extremo b
     private boolean[] cierre;             // la arista termina en un nodo ya recorrido (un cierre Zn)
     private int[] componente;             // componente conexa de cada arista
@@ -385,11 +385,11 @@ public final class Grafo implements Geometria {
      */
     @Override public void valida() { construye(); }
 
-    public List<Gota> gotas() { construye(); return Collections.unmodifiableList(gotas); }
+    public List<GeomGota> gotas() { construye(); return Collections.unmodifiableList(gotas); }
 
-    @Override public List<Gota> caminos() { return gotas(); }
+    @Override public List<GeomGota> caminos() { return gotas(); }
 
-    public Gota gota(Arista e) { construye(); return gotas.get(e.id); }
+    public GeomGota gota(Arista e) { construye(); return gotas.get(e.id); }
 
     /**
      * Rectángulo que contiene todo lo que se pinta: la unión de los límites de las gotas, ensanchada por el
@@ -405,7 +405,7 @@ public final class Grafo implements Geometria {
     @Override public Shape silueta() {
         construye();
         Area a = new Area();
-        for (Gota g : gotas) a.add(new Area(Pintada.de(g, Relleno.solido(0)).silueta()));
+        for (GeomGota g : gotas) a.add(new Area(Gota.de(g, Relleno.solido(0)).silueta()));
         return a;
     }
 
@@ -500,7 +500,7 @@ public final class Grafo implements Geometria {
     /** Pertenencia exacta a la unión dura (el suavizado solo afecta al pintado y a la sdf). */
     public boolean contiene(double x, double y) {
         construye();
-        for (Gota g : gotas) if (g.mascara().contiene(x, y)) return true;
+        for (GeomGota g : gotas) if (g.mascara().contiene(x, y)) return true;
         return false;
     }
 
@@ -508,7 +508,7 @@ public final class Grafo implements Geometria {
     public double sdf(double x, double y) {
         construye();
         double s = Double.MAX_VALUE;
-        for (Gota g : gotas) s = s == Double.MAX_VALUE ? g.distancia(x, y) : smin(s, g.distancia(x, y), suaviza);
+        for (GeomGota g : gotas) s = s == Double.MAX_VALUE ? g.distancia(x, y) : smin(s, g.distancia(x, y), suaviza);
         return s;
     }
 
@@ -525,7 +525,7 @@ public final class Grafo implements Geometria {
         double suma = 0;
         for (Arista e : aristas) for (boolean inicio : new boolean[] { true, false }) {
             if ((inicio ? e.a : e.b) != n) continue;
-            Gota g = gotas.get(e.id);
+            GeomGota g = gotas.get(e.id);
             boolean alPrincipio = inicio != invertida[e.id];          // la gota de una arista invertida va de b a a
             double t0 = alPrincipio ? 0 : 1, t1 = alPrincipio ? 1e-4 : 1 - 1e-4;
             Point2D p0 = g.centro(t0), p1 = g.centro(t1);
@@ -634,8 +634,8 @@ public final class Grafo implements Geometria {
         if (mm == null) { for (Arista f : es) hechas.remove(f); return; }
         for (int i = 0; i < n; i++) {
             int j = cerrada ? (i + 1) % n : i + 1;
-            Gota.Vec c1 = new Gota.Vec(mm[i][0] * h[i] / 3, mm[i][1] * h[i] / 3);
-            Gota.Vec c2 = new Gota.Vec(-mm[j][0] * h[i] / 3, -mm[j][1] * h[i] / 3);
+            GeomGota.Vec c1 = new GeomGota.Vec(mm[i][0] * h[i] / 3, mm[i][1] * h[i] / 3);
+            GeomGota.Vec c2 = new GeomGota.Vec(-mm[j][0] * h[i] / 3, -mm[j][1] * h[i] / 3);
             Arista f = es.get(i);
             if (f.a == ps.get(i)) { f.ava = c1; f.avb = c2; } else { f.avb = c1; f.ava = c2; }
         }
@@ -847,7 +847,7 @@ public final class Grafo implements Geometria {
             for (int k = 0; k < gotas.size(); k++) {
                 if (!(s[k] <= 0)) continue;
                 if (aristas.isEmpty()) { mejor = k; break; }          // el disco (un nodo sin aristas) es una sola gota: no hay nada que ordenar
-                Gota g = gotas.get(k);
+                GeomGota g = gotas.get(k);
                 Cortes ck = ops[k].tira().cortes(g);
                 double v = Coordenadas.uv(g, x, y, ops[k]).v();
                 boolean cuerpo = v >= ck.c1() && v <= ck.c3();
@@ -879,7 +879,7 @@ public final class Grafo implements Geometria {
 
     /** Dirección saliente (unitaria, alejándose del nodo) de la arista e en su extremo inicio/fin. */
     private double[] salida(Arista e, boolean inicio) {
-        Gota.Vec v = inicio ? e.va : e.vb;
+        GeomGota.Vec v = inicio ? e.va : e.vb;
         Nodo n = inicio ? e.a : e.b, m = inicio ? e.b : e.a;
         if (v != null && (v.x() != 0 || v.y() != 0)) return unit(v.x(), v.y());
         Arista pareja = n.parejaDe(e);
@@ -908,7 +908,7 @@ public final class Grafo implements Geometria {
 
     /** Datos de una arista tras fijar tiradores y pendiente. */
     /** m1 y m2: pendientes dr/dt del radio en los extremos (NaN: sin dato, el radio va en recta). */
-    private record Ar(int a, int b, Gota.Vec va, Gota.Vec vb, double m1, double m2, boolean fija) {}
+    private record Ar(int a, int b, GeomGota.Vec va, GeomGota.Vec vb, double m1, double m2, boolean fija) {}
 
     /** Lanza {@link NodosDesconectadosException} si los nodos forman más de una componente conexa. */
     private void compruebaConexo() {
@@ -989,8 +989,8 @@ public final class Grafo implements Geometria {
                 throw new IllegalStateException("lazo en el nodo " + e.a.id + ": hay que dar los dos tiradores");
             double d = Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y);
             double[] ua = salida(e, true), ub = salida(e, false);
-            Gota.Vec va = e.va != null ? e.va : e.ava != null ? e.ava : new Gota.Vec(ua[0] * d / 3, ua[1] * d / 3);
-            Gota.Vec vb = e.vb != null ? e.vb : e.avb != null ? e.avb : new Gota.Vec(ub[0] * d / 3, ub[1] * d / 3);
+            GeomGota.Vec va = e.va != null ? e.va : e.ava != null ? e.ava : new GeomGota.Vec(ua[0] * d / 3, ua[1] * d / 3);
+            GeomGota.Vec vb = e.vb != null ? e.vb : e.avb != null ? e.avb : new GeomGota.Vec(ub[0] * d / 3, ub[1] * d / 3);
             ars.add(new Ar(e.a.id, e.b.id, va, vb, Double.NaN, Double.NaN, e.va != null || e.vb != null));
         }
         if (ajustaPendientes) ars = igualaK(ars);
@@ -1004,13 +1004,13 @@ public final class Grafo implements Geometria {
             Ar r = ars.get(i);
             boolean v = inv[i];                                     // la gota va en el sentido del recorrido, no del orden en que se escribió la arista
             Nodo A = nodos.get(v ? r.b : r.a), B = nodos.get(v ? r.a : r.b);
-            Gota.Vec va = v ? r.vb : r.va, vb = v ? r.va : r.vb;
+            GeomGota.Vec va = v ? r.vb : r.va, vb = v ? r.va : r.vb;
             double m1 = v ? r.m2 : r.m1, m2 = v ? r.m1 : r.m2;
             double dr = B.radio - A.radio;
             Perfil base = Double.isNaN(m1) && Double.isNaN(m2)
                     ? Perfil.lineal()
                     : Perfil.tangentes(Double.isNaN(m1) ? dr : m1, Double.isNaN(m2) ? dr : m2);
-            Gota g = Gota.curva(new Point2D.Double(A.x, A.y), A.radio, va, new Point2D.Double(B.x, B.y), B.radio, vb, base);
+            GeomGota g = GeomGota.curva(new Point2D.Double(A.x, A.y), A.radio, va, new Point2D.Double(B.x, B.y), B.radio, vb, base);
             gotas.add(g);
             Rectangle2D gb = g.bounds();
             if (bb == null) bb = new Rectangle2D.Double(gb.getX(), gb.getY(), gb.getWidth(), gb.getHeight());
@@ -1020,7 +1020,7 @@ public final class Grafo implements Geometria {
         if (disco) {
             Nodo n = nodos.get(0);
             Point2D.Double c = new Point2D.Double(n.x, n.y);
-            Gota g = Gota.lineal(c, n.radio, c, n.radio, Perfil.recto());
+            GeomGota g = GeomGota.lineal(c, n.radio, c, n.radio, Perfil.recto());
             gotas.add(g);
             rellenos = new ArrayList<>(List.of(estilo.disco(n)));
             Rectangle2D gb = g.bounds();

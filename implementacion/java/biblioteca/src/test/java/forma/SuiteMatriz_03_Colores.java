@@ -8,7 +8,7 @@ import color.Mezcla;
 import color.Colores;
 import coordenadas.Opciones;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -71,28 +71,28 @@ public class SuiteMatriz_03_Colores {
     static final Opciones OPCIONES = Opciones.POR_DEFECTO.conSolape(Solape.TRAZO);  // ESPIGA + TRAZO + tira 1:2:1
 
     /** Vectores de control (relativos a cada centro) de cada forma; y hacia arriba. */
-    static Gota.Vec[] controles(String forma, double d) {
+    static GeomGota.Vec[] controles(String forma, double d) {
         return switch (forma) {
-            case "suave" -> new Gota.Vec[] { new Gota.Vec(d / 3, d / 2), new Gota.Vec(-d / 3, d / 2) };
-            case "S"     -> new Gota.Vec[] { new Gota.Vec(d / 3, d / 2), new Gota.Vec(-d / 3, -d / 2) };
-            case "ჲ"     -> new Gota.Vec[] { new Gota.Vec(1.5 * d, 1.2 * d), new Gota.Vec(-1.5 * d, 1.2 * d) };
+            case "suave" -> new GeomGota.Vec[] { new GeomGota.Vec(d / 3, d / 2), new GeomGota.Vec(-d / 3, d / 2) };
+            case "S"     -> new GeomGota.Vec[] { new GeomGota.Vec(d / 3, d / 2), new GeomGota.Vec(-d / 3, -d / 2) };
+            case "ჲ"     -> new GeomGota.Vec[] { new GeomGota.Vec(1.5 * d, 1.2 * d), new GeomGota.Vec(-1.5 * d, 1.2 * d) };
             default      -> null;
         };
     }
 
-    static Gota gota(String forma, double d, double r1, double r2, double ox, double oy) {
+    static GeomGota gota(String forma, double d, double r1, double r2, double ox, double oy) {
         Point2D c1 = new Point2D.Double(ox, oy), c2 = new Point2D.Double(ox + d * ESCALA, oy);
-        Gota.Vec[] v = controles(forma, d);
-        if (v == null) return Gota.lineal(c1, r1 * ESCALA, c2, r2 * ESCALA, Perfil.recto());
-        return Gota.curva(c1, r1 * ESCALA, new Gota.Vec(v[0].x() * ESCALA, -v[0].y() * ESCALA),
-                          c2, r2 * ESCALA, new Gota.Vec(v[1].x() * ESCALA, -v[1].y() * ESCALA), Perfil.recto());
+        GeomGota.Vec[] v = controles(forma, d);
+        if (v == null) return GeomGota.lineal(c1, r1 * ESCALA, c2, r2 * ESCALA, Perfil.recto());
+        return GeomGota.curva(c1, r1 * ESCALA, new GeomGota.Vec(v[0].x() * ESCALA, -v[0].y() * ESCALA),
+                          c2, r2 * ESCALA, new GeomGota.Vec(v[1].x() * ESCALA, -v[1].y() * ESCALA), Perfil.recto());
     }
 
     /** Diferencia de color (máximo de los canales, de 0 a 255) a partir de la cual PLANO y TRAZO se consideran en discrepancia. */
     static final int UMBRAL_DISCREPANCIA = 48;
 
     /** Los dos modos de solape sobre el mismo fondo blanco, para compararlos píxel a píxel. */
-    static BufferedImage sobreBlanco(Gota g, Solape solape) {
+    static BufferedImage sobreBlanco(GeomGota g, Solape solape) {
         BufferedImage im = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
         Plotter.raster(im).plot(g, RELLENO, OPCIONES.conSolape(solape));
         BufferedImage r = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_RGB);
@@ -109,7 +109,7 @@ public class SuiteMatriz_03_Colores {
      * el de TRAZO difieren más de {@link #UMBRAL_DISCREPANCIA}. Ahí hay un pliegue o un solape y hay que decidir qué píxel
      * manda. Devuelve la fracción de píxeles discrepantes sobre los cubiertos por la gota.
      */
-    static double discrepancias(Gota plano, Gota trazo, BufferedImage celda) {
+    static double discrepancias(GeomGota plano, GeomGota trazo, BufferedImage celda) {
         BufferedImage a = sobreBlanco(plano, Solape.PLANO), b = sobreBlanco(trazo, Solape.TRAZO);
         int cubiertos = 0, malos = 0;
         for (int y = 0; y < CH; y++) for (int x = 0; x < CW; x++) {
@@ -155,7 +155,7 @@ public class SuiteMatriz_03_Colores {
                     BufferedImage celda = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
                     String nombre = String.format("%s d=%.0f r1=%.1f r2=%.1f", forma, d, r1, r2);
                     try {
-                        Gota g = gota(forma, d, r1, r2, 90, CH * 0.62);
+                        GeomGota g = gota(forma, d, r1, r2, 90, CH * 0.62);
                         Plotter.raster(celda).plot(g, RELLENO, OPCIONES);
                         int opacos = 0;
                         for (int y = 0; y < CH; y++)

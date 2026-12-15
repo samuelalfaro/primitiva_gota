@@ -1,7 +1,7 @@
 import color.Oklab;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.geom.Point2D;
@@ -45,12 +45,12 @@ public class L20261130_Aurora_by_Claude {
         return x -> new Pigmento(ok[0], ok[1], ok[2], a0);
     }
 
-    static void pinta(RejillaF rj, Gota g, Pigmento.Degradado base, Pigmento.Degradado punta, double altura) {
+    static void pinta(RejillaF rj, GeomGota g, Pigmento.Degradado base, Pigmento.Degradado punta, double altura) {
         rj.aporta(Pigmento.gota(g, base, base, punta, punta, altura));
     }
 
-    static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
-        return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
+    static GeomGota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
+        return GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
     }
 
     public static void main(String[] args) throws Exception {
@@ -80,13 +80,13 @@ public class L20261130_Aurora_by_Claude {
             double yt = 150 + 100 * r.nextDouble();
             Pigmento.Degradado abajo = pig(hsb(tonos[i], 0.7, 0.92), 0.6);
             Pigmento.Degradado arriba = pig(hsb(0.78 + 0.1 * r.nextDouble(), 0.5, 0.9), 0.5);
-            Gota cortina = Gota.curva(new Point2D.Double(x0, 700), 3, v1, new Point2D.Double(x1, yt), 12, v2, Perfil.central(32 + 14 * r.nextDouble()));
+            GeomGota cortina = GeomGota.curva(new Point2D.Double(x0, 700), 3, v1, new Point2D.Double(x1, yt), 12, v2, Perfil.central(32 + 14 * r.nextDouble()));
             pinta(rj, cortina, abajo, arriba, 3 + i * 0.1);
             // rayos finos paralelos a la misma curva
             for (int k = -4; k <= 4; k++) {
                 if (r.nextDouble() < 0.25) continue;
                 double dx = k * 8 + (r.nextDouble() - 0.5) * 4;
-                Gota ray = Gota.curva(new Point2D.Double(x0 + dx, 690), 2.2, v1, new Point2D.Double(x1 + dx * 1.4, yt + 40 + 40 * r.nextDouble()), 1.1, v2, Perfil.recto());
+                GeomGota ray = GeomGota.curva(new Point2D.Double(x0 + dx, 690), 2.2, v1, new Point2D.Double(x1 + dx * 1.4, yt + 40 + 40 * r.nextDouble()), 1.1, v2, Perfil.recto());
                 pinta(rj, ray, pig(hsb(tonos[i], 0.35, 0.98), 0.7), pig(hsb(0.55, 0.2, 1.0), 0.6), 5 + i * 0.1 + k * 0.01);
             }
         }
@@ -104,7 +104,7 @@ public class L20261130_Aurora_by_Claude {
             for (int k = 1; k <= 6; k++) {
                 double y = base - alto * (0.12 + 0.13 * k), largo = 34 * (1 - 0.13 * k) + 5;
                 for (int lado = -1; lado <= 1; lado += 2)
-                    pinta(rj, Gota.curva(new Point2D.Double(x, y), 1.6, new Vec(lado * largo / 3, largo / 8), new Point2D.Double(x + lado * largo, y + largo * 0.45), 0.7, new Vec(-lado * largo / 3, -largo / 8), Perfil.recto()), f, f, 8.2);
+                    pinta(rj, GeomGota.curva(new Point2D.Double(x, y), 1.6, new Vec(lado * largo / 3, largo / 8), new Point2D.Double(x + lado * largo, y + largo * 0.45), 0.7, new Vec(-lado * largo / 3, -largo / 8), Perfil.recto()), f, f, 8.2);
             }
         }
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);

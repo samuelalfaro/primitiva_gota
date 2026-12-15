@@ -9,7 +9,7 @@ import color.Colores;
 import coordenadas.Opciones;
 import coordenadas.Coordenadas;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -117,7 +117,7 @@ public class GotaCombina {
 
     static void enLaGota() {
         Texturas.Textura tx = prueba();
-        Gota g = Gota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.radioMedio(30, 0.4, 0.5));
+        GeomGota g = GeomGota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.radioMedio(30, 0.4, 0.5));
         int cc = 0xFFE05A3C;
 
         // REPLACE con un color sólido == textura sola, píxel a píxel
@@ -153,7 +153,7 @@ public class GotaCombina {
 
         // tira con cortes explícitos: el cuerpo se reparte linealmente entre c1 y c3
         double[] ult = new double[2];
-        Gota gm = Gota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.recto());
+        GeomGota gm = GeomGota.lineal(p(60.5, 150.5), 50, p(240.5, 150.5), 20, Perfil.recto());
         Relleno rt = Texturas.tira((u, v) -> { ult[0] = u; ult[1] = v; return 0xFFFFFFFF; }, 0, 0, 1, 1, 0.1, 0.9).para(gm);
         Point2D cm = gm.centro(0.3);
         rt.argb(Coordenadas.parametros(gm, cm.getX(), cm.getY(), Opciones.POR_DEFECTO), Coordenadas.uv(gm, cm.getX(), cm.getY(), Opciones.POR_DEFECTO));
@@ -163,7 +163,7 @@ public class GotaCombina {
         Relleno multi = Combinacion.combinar(Combinacion.combinar(Relleno.solido(cc), Texturas.textura(tx), Combinacion.Modo.MODULATE),
                                                Texturas.textura(tx), Combinacion.Modo.ADD);
         for (Solape sol : new Solape[] { Solape.PLANO, Solape.TRAZO }) {
-            Gota gg = g;
+            GeomGota gg = g;
             Opciones op = Opciones.POR_DEFECTO.conSolape(sol);
             Relleno m2 = multi.para(gg), t2 = Texturas.textura(tx).para(gg);
             int malos = 0, n = 0;
@@ -194,7 +194,7 @@ public class GotaCombina {
         Combinacion.Modo[] ms = Combinacion.Modo.values();
         for (int i = 0; i < 6; i++) {
             double ox = (i % 3) * 300, oy = (i / 3) * 300;
-            Gota g = Gota.lineal(p(ox + 60, oy + 150), 50, p(ox + 240, oy + 150), 25, Perfil.radioMedio(36, 0.5, 1));
+            GeomGota g = GeomGota.lineal(p(ox + 60, oy + 150), 50, p(ox + 240, oy + 150), 25, Perfil.radioMedio(36, 0.5, 1));
             Relleno color = Colores.cadena(0xFF1E1B4B, 0xFFFFC857, 0xFF2563EB, 0xFF7C2D12);
             Combinacion.Modo m = i < 5 ? ms[i] : Combinacion.Modo.MODULATE;
             Relleno rel = i < 5 ? Combinacion.combinar(color, Texturas.textura(tx), m, 0xFF20C040)

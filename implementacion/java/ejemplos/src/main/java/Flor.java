@@ -4,7 +4,7 @@ import pintado.Plotter;
 import color.Mezcla;
 import color.Colores;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;
@@ -29,8 +29,8 @@ public class Flor {
         double ux = 0.03, uy = -1, ln = Math.hypot(ux, uy);
         ux /= ln; uy /= ln;
         double l1 = 55, l2 = 80;
-        c.arista(base, nudo).tiradores(null, new Gota.Vec(-ux * l1, -uy * l1));
-        c.arista(nudo, cima).tiradores(new Gota.Vec(ux * l2, uy * l2), null);
+        c.arista(base, nudo).tiradores(null, new GeomGota.Vec(-ux * l1, -uy * l1));
+        c.arista(nudo, cima).tiradores(new GeomGota.Vec(ux * l2, uy * l2), null);
         return c;
     }
 
@@ -47,7 +47,7 @@ public class Flor {
             var punta = c.nodo(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, rPetalo).centro(aclara(tono[k], 0.6))
                     .sectores(tono[k]);
             double d = dist / 3, b = Math.toRadians(ang + 180 + curva);
-            c.arista(centro, punta).tiradores(null, new Gota.Vec(Math.cos(b) * d, Math.sin(b) * d));
+            c.arista(centro, punta).tiradores(null, new GeomGota.Vec(Math.cos(b) * d, Math.sin(b) * d));
         }
         return c;
     }
@@ -55,7 +55,7 @@ public class Flor {
     /** El corazón de la flor: un disco de la primitiva con centro amarillo y borde naranja. */
     static void corazon(BufferedImage im) {
         java.awt.geom.Point2D.Double a = new java.awt.geom.Point2D.Double(250, 235), b = new java.awt.geom.Point2D.Double(250.5, 235);
-        Plotter.raster(im).plot(Gota.lineal(a, 15, b, 15, Perfil.recto()), Colores.cuatroColores(0xFFFFF59D, 0xFFFFF59D, 0xFFFF9800, 0xFFFF9800, Mezcla.RGB));
+        Plotter.raster(im).plot(GeomGota.lineal(a, 15, b, 15, Perfil.recto()), Colores.cuatroColores(0xFFFFF59D, 0xFFFFF59D, 0xFFFF9800, 0xFFFF9800, Mezcla.RGB));
     }
 
     static BufferedImage dibuja(double rPetalo) {

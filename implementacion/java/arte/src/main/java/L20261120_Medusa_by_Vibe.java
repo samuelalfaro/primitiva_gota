@@ -3,7 +3,7 @@ import pintado.Plotter;
 import color.Mezcla;
 import color.Degradado;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -32,7 +32,7 @@ public class L20261120_Medusa_by_Vibe {
     static void disco(BufferedImage im, double x, double y, double r, Degradado f) {
         var a = new Point2D.Double(x, y);
         var b = new Point2D.Double(x + 0.5, y);
-        Plotter.raster(im).plot(Gota.lineal(a, r, b, r, Perfil.recto()), p -> f.en(p.muestra().rho()));
+        Plotter.raster(im).plot(GeomGota.lineal(a, r, b, r, Perfil.recto()), p -> f.en(p.muestra().rho()));
     }
 
     /** Halo suave: el color del centro se desvanece hacia el borde. */

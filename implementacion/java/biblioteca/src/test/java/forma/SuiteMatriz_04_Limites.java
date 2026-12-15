@@ -47,21 +47,21 @@ public class SuiteMatriz_04_Limites {
     /** Un parámetro del eje y cómo construir la gota con él. */
     record Eje(String nombre, String forma, double[] valores, String[] etiquetas, Construye construye) {}
 
-    interface Construye { Gota gota(double v, double ox, double oy); }
+    interface Construye { GeomGota gota(double v, double ox, double oy); }
 
-    static Gota.Vec[] controles(String forma, double d, double k) {
-        Gota.Vec[] v = SuiteMatriz_02_Siluetas.controles(forma, d);
-        return v == null ? null : new Gota.Vec[] { new Gota.Vec(v[0].x() * k, v[0].y() * k), new Gota.Vec(v[1].x() * k, v[1].y() * k) };
+    static GeomGota.Vec[] controles(String forma, double d, double k) {
+        GeomGota.Vec[] v = SuiteMatriz_02_Siluetas.controles(forma, d);
+        return v == null ? null : new GeomGota.Vec[] { new GeomGota.Vec(v[0].x() * k, v[0].y() * k), new GeomGota.Vec(v[1].x() * k, v[1].y() * k) };
     }
 
-    /** Gota con separación d, radios (en unidades), forma de espina y factor k sobre los tiradores de la forma. */
-    static Gota gota(String forma, double d, double r1, double r2, double k, double ox, double oy) {
+    /** GeomGota con separación d, radios (en unidades), forma de espina y factor k sobre los tiradores de la forma. */
+    static GeomGota gota(String forma, double d, double r1, double r2, double k, double ox, double oy) {
         double S = ESCALA;
         Point2D c1 = new Point2D.Double(ox, oy), c2 = new Point2D.Double(ox + d * S, oy);
-        Gota.Vec[] v = controles(forma, d, k);
-        if (v == null) return Gota.lineal(c1, r1 * S, c2, r2 * S, Perfil.recto());
-        return Gota.curva(c1, r1 * S, new Gota.Vec(v[0].x() * S, -v[0].y() * S),
-                          c2, r2 * S, new Gota.Vec(v[1].x() * S, -v[1].y() * S), Perfil.recto());
+        GeomGota.Vec[] v = controles(forma, d, k);
+        if (v == null) return GeomGota.lineal(c1, r1 * S, c2, r2 * S, Perfil.recto());
+        return GeomGota.curva(c1, r1 * S, new GeomGota.Vec(v[0].x() * S, -v[0].y() * S),
+                          c2, r2 * S, new GeomGota.Vec(v[1].x() * S, -v[1].y() * S), Perfil.recto());
     }
 
     static String etiqueta(double v) {
@@ -104,7 +104,7 @@ public class SuiteMatriz_04_Limites {
         return c;
     }
 
-    static boolean[] mascara(Gota g) {
+    static boolean[] mascara(GeomGota g) {
         boolean[] m = new boolean[CW * CH];
         for (int y = 0; y < CH; y++) for (int x = 0; x < CW; x++) m[y * CW + x] = g.mascara().contiene(x + .5, y + .5);
         return m;
@@ -145,12 +145,12 @@ public class SuiteMatriz_04_Limites {
                 double area = 0, ratio = 0;
                 long dif = -1;
                 try {
-                    Gota g = e.construye().gota(v, 90, CH * 0.62);
+                    GeomGota g = e.construye().gota(v, 90, CH * 0.62);
                     Plotter.raster(celda).plot(g, Relleno.solido(0xFF000000));
                     int opacos = 0;
                     for (int y = 0; y < CH; y++) for (int x = 0; x < CW; x++) if ((celda.getRGB(x, y) & 0xFF) < 128) opacos++;
                     comprueba(nombre + ": deja huella", opacos > 0, "sin píxeles");
-                    Gota gc = e.construye().gota(v, 90, CH * 0.62);
+                    GeomGota gc = e.construye().gota(v, 90, CH * 0.62);
                     Plotter.raster(celdaCol).plot(gc, SuiteMatriz_03_Colores.RELLENO, SuiteMatriz_03_Colores.OPCIONES);
                     rigida = g.silueta() != null;
                     ratio = rigida ? 0 : SuiteMatriz_02_Siluetas.ratioMax(g);

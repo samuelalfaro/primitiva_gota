@@ -2,10 +2,10 @@ import color.Colores;
 import color.Degradado;
 import color.Mezcla;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import geometria.Geometria;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -77,9 +77,9 @@ public class L20261128_Cintas_by_Grok {
         Point2D.Double b = new Point2D.Double(x1, y1);
         double vx1 = (cx - x0) * 0.9, vy1 = (cy - y0) * 0.9;
         double vx2 = (cx - x1) * 0.9, vy2 = (cy - y1) * 0.9;
-        Gota g = Gota.curva(a, r0, new Gota.Vec(vx1, vy1),
-                            b, r1, new Gota.Vec(vx2, vy2), Perfil.recto());
-        return Pintada.de(g, Colores.cadenaLateral(
+        GeomGota g = GeomGota.curva(a, r0, new GeomGota.Vec(vx1, vy1),
+                            b, r1, new GeomGota.Vec(vx2, vy2), Perfil.recto());
+        return Gota.de(g, Colores.cadenaLateral(
                 new Colores.Funciones(
                         radioCinta(color), radioCinta(color),
                         Degradado.constante(color),

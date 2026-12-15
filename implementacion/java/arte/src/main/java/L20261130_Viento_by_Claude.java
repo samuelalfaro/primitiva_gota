@@ -1,8 +1,8 @@
 import color.Oklab;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
-import forma.Gota.Vec;
+import forma.GeomGota.Vec;
 import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -47,7 +47,7 @@ public class L20261130_Viento_by_Claude {
     }
 
     /** Una pincelada: gota cuyos centros y tiradores siguen la línea de corriente desde (x, y) durante {@code largo} píxeles. */
-    static Gota trazo(double x, double y, double largo, int sentido, double r1, double r2, Perfil perfil) {
+    static GeomGota trazo(double x, double y, double largo, int sentido, double r1, double r2, Perfil perfil) {
         double px = x, py = y, s = 0;
         double[] t0 = flujo(x, y);
         while (s < largo) {
@@ -57,10 +57,10 @@ public class L20261130_Viento_by_Claude {
         double[] t1 = flujo(px, py);
         double k = largo / 3;
         Vec v1 = new Vec(sentido * t0[0] * k, sentido * t0[1] * k), v2 = new Vec(-sentido * t1[0] * k, -sentido * t1[1] * k);
-        return Gota.curva(new Point2D.Double(x, y), r1, v1, new Point2D.Double(px, py), r2, v2, perfil);
+        return GeomGota.curva(new Point2D.Double(x, y), r1, v1, new Point2D.Double(px, py), r2, v2, perfil);
     }
 
-    static void pinta(RejillaF rj, Gota g, int base, int punta, double a0, double altura) {
+    static void pinta(RejillaF rj, GeomGota g, int base, int punta, double a0, double altura) {
         Pigmento.Degradado fb = pig(base, a0);
         Pigmento.Degradado fp = pig(punta, a0);
         rj.aporta(Pigmento.gota(g, fb, fb, fp, fp, altura));
@@ -71,9 +71,9 @@ public class L20261130_Viento_by_Claude {
         RejillaF rj = new RejillaF(3, 32, Rejilla.Cobertura.ESTRECHADA, Modelo.OKLAB);
 
         // lavados de fondo
-        pinta(rj, Gota.lineal(new Point2D.Double(120, 160), 150, new Point2D.Double(520, 300), 140, Perfil.recto()), hsb(0.58, 0.22, 0.96), hsb(0.58, 0.22, 0.96), 0.40, 0.0);
-        pinta(rj, Gota.lineal(new Point2D.Double(300, 700), 160, new Point2D.Double(640, 760), 130, Perfil.recto()), hsb(0.10, 0.30, 0.97), hsb(0.10, 0.30, 0.97), 0.40, 0.4);
-        pinta(rj, Gota.lineal(new Point2D.Double(560, 120), 90, new Point2D.Double(660, 400), 120, Perfil.recto()), hsb(0.55, 0.18, 0.97), hsb(0.55, 0.18, 0.97), 0.35, 0.8);
+        pinta(rj, GeomGota.lineal(new Point2D.Double(120, 160), 150, new Point2D.Double(520, 300), 140, Perfil.recto()), hsb(0.58, 0.22, 0.96), hsb(0.58, 0.22, 0.96), 0.40, 0.0);
+        pinta(rj, GeomGota.lineal(new Point2D.Double(300, 700), 160, new Point2D.Double(640, 760), 130, Perfil.recto()), hsb(0.10, 0.30, 0.97), hsb(0.10, 0.30, 0.97), 0.40, 0.4);
+        pinta(rj, GeomGota.lineal(new Point2D.Double(560, 120), 90, new Point2D.Double(660, 400), 120, Perfil.recto()), hsb(0.55, 0.18, 0.97), hsb(0.55, 0.18, 0.97), 0.35, 0.8);
 
         // barridos pálidos del aire: largos, con vientre (presión máxima en el medio)
         for (int i = 0; i < 18; i++) {

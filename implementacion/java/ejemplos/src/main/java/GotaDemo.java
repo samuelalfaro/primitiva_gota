@@ -1,7 +1,7 @@
 import pintado.Plotter;
 import color.Relleno;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -20,14 +20,14 @@ public class GotaDemo {
     public static void main(String[] args) throws Exception {
         String[] nombres = { "lineal h=1", "hinchada h=1.8", "guitarra h=0.55",
                              "curva (arco)", "r2=0 (punta)", "circulo contenido" };
-        Gota[] gotas = {
-            Gota.lineal(p(0, 0, 60, 150), 50, p(0, 0, 240, 150), 20, Perfil.central(1.0)),
-            Gota.lineal(p(1, 0, 60, 150), 50, p(1, 0, 240, 150), 20, Perfil.central(1.8)),
-            Gota.lineal(p(2, 0, 60, 150), 50, p(2, 0, 240, 150), 20, Perfil.central(0.55)),
-            Gota.curva(p(0, 1, 60, 240), 35, new Gota.Vec(0, -200),
-                       p(0, 1, 240, 240), 15, new Gota.Vec(0, -200), Perfil.central(1.0)),
-            Gota.lineal(p(1, 1, 90, 150), 60, p(1, 1, 250, 150), 0, Perfil.central(1.0)),
-            Gota.lineal(p(2, 1, 120, 150), 70, p(2, 1, 160, 150), 15, Perfil.central(1.0)),
+        GeomGota[] gotas = {
+            GeomGota.lineal(p(0, 0, 60, 150), 50, p(0, 0, 240, 150), 20, Perfil.central(1.0)),
+            GeomGota.lineal(p(1, 0, 60, 150), 50, p(1, 0, 240, 150), 20, Perfil.central(1.8)),
+            GeomGota.lineal(p(2, 0, 60, 150), 50, p(2, 0, 240, 150), 20, Perfil.central(0.55)),
+            GeomGota.curva(p(0, 1, 60, 240), 35, new GeomGota.Vec(0, -200),
+                       p(0, 1, 240, 240), 15, new GeomGota.Vec(0, -200), Perfil.central(1.0)),
+            GeomGota.lineal(p(1, 1, 90, 150), 60, p(1, 1, 250, 150), 0, Perfil.central(1.0)),
+            GeomGota.lineal(p(2, 1, 120, 150), 70, p(2, 1, 160, 150), 15, Perfil.central(1.0)),
         };
         int[] colores = { 0xFF534AB7, 0xFF0F6E56, 0xFF993C1D, 0xFF185FA5, 0xFF993556, 0xFF854F0B };
 
@@ -50,7 +50,7 @@ public class GotaDemo {
     }
 
     /** {píxeles dentro, discrepancias contiene vs fuerza bruta, discrepancias de signo sdf vs contiene}. */
-    static int[] comparar(Gota g) {
+    static int[] comparar(GeomGota g) {
         Rectangle2D b = g.bounds();
         int x0 = (int) Math.floor(b.getMinX()), x1 = (int) Math.ceil(b.getMaxX());
         int y0 = (int) Math.floor(b.getMinY()), y1 = (int) Math.ceil(b.getMaxY());

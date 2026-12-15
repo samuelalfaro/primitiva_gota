@@ -2,7 +2,7 @@ import pintado.Trazos;
 import pintado.PlotterSvg;
 import pintado.PlotterAlambre;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
@@ -22,18 +22,18 @@ public class AlambreDemo {
     /** Además, la envolvente oculta, los contactos P1..P4, los radios de los extremos y sus nombres. */
     static final Trazos.Ajustes COMPLETO = Trazos.Ajustes.POR_DEFECTO.conOcultas(true).conContactos(true).conRadios(true);
 
-    record Caso(String nombre, Gota gota) {}
+    record Caso(String nombre, GeomGota gota) {}
 
     public static void main(String[] args) throws Exception {
         Perfil recto = Perfil.recto();
         List<Caso> casos = List.of(
-            new Caso("radios_distintos", Gota.lineal(p(90, 110), 60, p(330, 110), 30, recto)),
-            new Caso("curva", Gota.curva(p(90, 150), 40, new Gota.Vec(0, -140), p(330, 150), 24, new Gota.Vec(0, 140), recto)),
-            new Caso("tapa_contenida", Gota.lineal(p(180, 110), 72, p(198, 110), 18, recto)),
-            new Caso("centros_iguales", Gota.lineal(p(210, 110), 72, p(210, 110), 36, recto)),
-            new Caso("circulos_identicos", Gota.lineal(p(210, 110), 60, p(210, 110), 60, recto)),
-            new Caso("centros_iguales_engorda", Gota.lineal(p(210, 110), 48, p(210, 110), 48, Perfil.radioMedio(72))),
-            new Caso("ida_y_vuelta", Gota.curva(p(90, 110), 40, new Gota.Vec(300, 0), p(90, 110), 40, new Gota.Vec(300, 0), recto)));
+            new Caso("radios_distintos", GeomGota.lineal(p(90, 110), 60, p(330, 110), 30, recto)),
+            new Caso("curva", GeomGota.curva(p(90, 150), 40, new GeomGota.Vec(0, -140), p(330, 150), 24, new GeomGota.Vec(0, 140), recto)),
+            new Caso("tapa_contenida", GeomGota.lineal(p(180, 110), 72, p(198, 110), 18, recto)),
+            new Caso("centros_iguales", GeomGota.lineal(p(210, 110), 72, p(210, 110), 36, recto)),
+            new Caso("circulos_identicos", GeomGota.lineal(p(210, 110), 60, p(210, 110), 60, recto)),
+            new Caso("centros_iguales_engorda", GeomGota.lineal(p(210, 110), 48, p(210, 110), 48, Perfil.radioMedio(72))),
+            new Caso("ida_y_vuelta", GeomGota.curva(p(90, 110), 40, new GeomGota.Vec(300, 0), p(90, 110), 40, new GeomGota.Vec(300, 0), recto)));
 
         imagen(casos, SILUETA, "alambre", true);
         imagen(casos, COMPLETO, "alambre_completo", false);

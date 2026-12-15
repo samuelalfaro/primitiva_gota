@@ -2,7 +2,7 @@ package common;
 
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -42,7 +42,7 @@ public class MapaParametrizacion {
     }
 
     /** Mapa de la gota con el ancho dado (el alto sigue su proporción) y un margen de {@code margen} píxeles; {@code tope} es el desvío que satura el color. */
-    public static Mapa mapa(Gota g, int ancho, int margen, double tope) {
+    public static Mapa mapa(GeomGota g, int ancho, int margen, double tope) {
         Rectangle2D b = g.bounds();
         double e = (ancho - 2.0 * margen) / b.getWidth();
         int alto = (int) Math.ceil(b.getHeight() * e + 2.0 * margen);
@@ -67,18 +67,18 @@ public class MapaParametrizacion {
         return new Mapa(im, max, n == 0 ? 0 : suma / n, n);
     }
 
-    static Gota gota(double x1, double y1, double r1, Gota.Vec v1, double x2, double y2, double r2, Gota.Vec v2) {
+    static GeomGota gota(double x1, double y1, double r1, GeomGota.Vec v1, double x2, double y2, double r2, GeomGota.Vec v2) {
         Point2D.Double c1 = new Point2D.Double(x1, y1), c2 = new Point2D.Double(x2, y2);
-        return v1 == null ? Gota.lineal(c1, r1, c2, r2, Perfil.recto()) : Gota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
+        return v1 == null ? GeomGota.lineal(c1, r1, c2, r2, Perfil.recto()) : GeomGota.curva(c1, r1, v1, c2, r2, v2, Perfil.recto());
     }
 
     /** Las gotas de la demostración, con su nombre, de la recta a la curva más desigual. */
     static Object[][] demo() {
         return new Object[][] {
             { "recta", gota(40, 100, 30, null, 360, 100, 30, null) },
-            { "curva suave (tiradores iguales y cortos)", gota(40, 160, 30, new Gota.Vec(40, -40), 360, 60, 30, new Gota.Vec(40, 40)) },
-            { "tirador largo en un extremo", gota(40, 160, 30, new Gota.Vec(300, -30), 360, 60, 30, new Gota.Vec(20, 40)) },
-            { "tiradores largos en los dos", gota(40, 160, 30, new Gota.Vec(200, -250), 360, 60, 20, new Gota.Vec(200, 250)) },
+            { "curva suave (tiradores iguales y cortos)", gota(40, 160, 30, new GeomGota.Vec(40, -40), 360, 60, 30, new GeomGota.Vec(40, 40)) },
+            { "tirador largo en un extremo", gota(40, 160, 30, new GeomGota.Vec(300, -30), 360, 60, 30, new GeomGota.Vec(20, 40)) },
+            { "tiradores largos en los dos", gota(40, 160, 30, new GeomGota.Vec(200, -250), 360, 60, 20, new GeomGota.Vec(200, 250)) },
         };
     }
 
@@ -87,7 +87,7 @@ public class MapaParametrizacion {
         Mapa[] ms = new Mapa[gs.length];
         int w = 0, h = 0;
         for (int i = 0; i < gs.length; i++) {
-            ms[i] = mapa((Gota) gs[i][1], 480, 12, 0.25);
+            ms[i] = mapa((GeomGota) gs[i][1], 480, 12, 0.25);
             w = Math.max(w, ms[i].imagen().getWidth());
             h += ms[i].imagen().getHeight();
             System.out.printf("%-44s desvío máx. %.3f, medio %.3f%n", gs[i][0], ms[i].maximo(), ms[i].medio());

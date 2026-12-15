@@ -61,28 +61,28 @@ public class SuiteMatriz_01_Alambre {
             .conContactos(true);
 
     /** Vectores de control (relativos a cada centro) de cada forma; y hacia arriba. */
-    static Gota.Vec[] controles(String forma, double d) {
+    static GeomGota.Vec[] controles(String forma, double d) {
         return switch (forma) {
-            case "suave" -> new Gota.Vec[] { new Gota.Vec(d / 3, d / 2), new Gota.Vec(-d / 3, d / 2) };
-            case "S"     -> new Gota.Vec[] { new Gota.Vec(d / 3, d / 2), new Gota.Vec(-d / 3, -d / 2) };
-            case "ჲ"     -> new Gota.Vec[] { new Gota.Vec(1.5 * d, 1.2 * d), new Gota.Vec(-1.5 * d, 1.2 * d) };
+            case "suave" -> new GeomGota.Vec[] { new GeomGota.Vec(d / 3, d / 2), new GeomGota.Vec(-d / 3, d / 2) };
+            case "S"     -> new GeomGota.Vec[] { new GeomGota.Vec(d / 3, d / 2), new GeomGota.Vec(-d / 3, -d / 2) };
+            case "ჲ"     -> new GeomGota.Vec[] { new GeomGota.Vec(1.5 * d, 1.2 * d), new GeomGota.Vec(-1.5 * d, 1.2 * d) };
             default      -> null;
         };
     }
 
-    public static Gota gota(String forma, double d, double r1, double r2, double ox, double oy) {
+    public static GeomGota gota(String forma, double d, double r1, double r2, double ox, double oy) {
         Point2D c1 = new Point2D.Double(ox, oy), c2 = new Point2D.Double(ox + d * ESCALA, oy);
-        Gota.Vec[] v = controles(forma, d);
-        if (v == null) return Gota.lineal(c1, r1 * ESCALA, c2, r2 * ESCALA, Perfil.recto());
-        return Gota.curva(c1, r1 * ESCALA, new Gota.Vec(v[0].x() * ESCALA, -v[0].y() * ESCALA),
-                          c2, r2 * ESCALA, new Gota.Vec(v[1].x() * ESCALA, -v[1].y() * ESCALA), Perfil.recto());
+        GeomGota.Vec[] v = controles(forma, d);
+        if (v == null) return GeomGota.lineal(c1, r1 * ESCALA, c2, r2 * ESCALA, Perfil.recto());
+        return GeomGota.curva(c1, r1 * ESCALA, new GeomGota.Vec(v[0].x() * ESCALA, -v[0].y() * ESCALA),
+                          c2, r2 * ESCALA, new GeomGota.Vec(v[1].x() * ESCALA, -v[1].y() * ESCALA), Perfil.recto());
     }
 
     /**
      * En una forma rígida el contorno del alambre es su silueta: un único trazo cerrado (un moveTo y un close), y los puntos
      * muestreados sobre él son el borde de la máscara (algo hacia un lado está dentro y hacia el otro, fuera).
      */
-    static void contornoRigido(String nombre, Gota g) {
+    static void contornoRigido(String nombre, GeomGota g) {
         var contornos = Trazos.trazos(g, AJUSTES).stream().filter(t -> t.rol() == Trazos.Rol.CONTORNO).toList();
         comprueba(nombre + ": un solo contorno", contornos.size() == 1, contornos.size() + " contornos");
         if (contornos.size() != 1) return;
@@ -122,7 +122,7 @@ public class SuiteMatriz_01_Alambre {
 
     /** PlotterSvg: documento completo, vista que crece con las gotas y ciclo de vida del plotter. */
     static void svg() {
-        Gota a = gota("suave", 5, 2, 2, 90, 100), b = gota("S", 3, 1, 3, 400, 100);
+        GeomGota a = gota("suave", 5, 2, 2, 90, 100), b = gota("S", 3, 1, 3, 400, 100);
         java.io.StringWriter w1 = new java.io.StringWriter(), w2 = new java.io.StringWriter();
         try (PlotterSvg ps = new PlotterSvg(w1, AJUSTES)) { ps.plot(a); }
         try (PlotterSvg ps = new PlotterSvg(w2, AJUSTES)) { ps.plot(a); ps.plot(b); }
@@ -165,7 +165,7 @@ public class SuiteMatriz_01_Alambre {
 
                     String nombre = String.format("%s d=%.0f r1=%.1f r2=%.1f", forma, d, r1, r2);
                     try {
-                        Gota g = gota(forma, d, r1, r2, 90, CH * 0.62);
+                        GeomGota g = gota(forma, d, r1, r2, 90, CH * 0.62);
                         PlotterAlambre.sobre(celda, AJUSTES).plot(g);
                         int opacos = 0;
                         for (int y = 0; y < CH; y++)

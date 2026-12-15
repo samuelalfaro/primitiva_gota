@@ -8,7 +8,7 @@ import coordenadas.Cortes;
 import coordenadas.Tira;
 import coordenadas.Coordenadas;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -41,8 +41,8 @@ public class TapasDisco {
     static final Colores.Lateral N2 = new Colores.Lateral(0xFF1FA39A, 0xFFE8F5D0, 0xFFF28E2B);
     static final int EXT = 0xFF222222;
 
-    static Gota recta(double cx, double cy, double r) {
-        return Gota.lineal(p(cx, cy), r, p(cx, cy + 2 * r), r, Perfil.recto());
+    static GeomGota recta(double cx, double cy, double r) {
+        return GeomGota.lineal(p(cx, cy), r, p(cx, cy + 2 * r), r, Perfil.recto());
     }
 
     // ---------- Textura ----------
@@ -50,7 +50,7 @@ public class TapasDisco {
     static void identidadTextura() {
         Texturas.Textura tex = Texturas.referencia();
         double r = 40, cx = 100, cy = 100;
-        Gota g = recta(cx, cy, r);
+        GeomGota g = recta(cx, cy, r);
         BufferedImage im = new BufferedImage(220, 300, BufferedImage.TYPE_INT_ARGB);
         Plotter.raster(im).plot(g, Texturas.tira(tex));
         int[] d = datos(im);
@@ -87,7 +87,7 @@ public class TapasDisco {
 
     static void identidadColor() {
         double r = 40, cx = 100, cy = 100;
-        Gota g = recta(cx, cy, r);
+        GeomGota g = recta(cx, cy, r);
         Relleno rel = Colores.cadenaLateral(N1, N2, Mezcla.RGB);
         BufferedImage im = new BufferedImage(220, 300, BufferedImage.TYPE_INT_ARGB);
         Plotter.raster(im).plot(g, rel);
@@ -160,7 +160,7 @@ public class TapasDisco {
     // ---------- Costura ----------
 
     static void costura() {
-        Gota g = Gota.curva(p(60, 70), 24, new Gota.Vec(110, 0), p(230, 240), 58, new Gota.Vec(0, -120),
+        GeomGota g = GeomGota.curva(p(60, 70), 24, new GeomGota.Vec(110, 0), p(230, 240), 58, new GeomGota.Vec(0, -120),
                 Perfil.recto());
         Relleno rel0 = Colores.cadenaLateral(N1, N2, Mezcla.LCH).para(g);
         Cortes cortes = Tira.POR_DEFECTO.cortes(g);
@@ -187,7 +187,7 @@ public class TapasDisco {
 
         // en la imagen real: saltos entre píxeles vecinos a ambos lados de la costura
         int W = 320, H = 320;
-        for (Gota gg : new Gota[] { g, Gota.curva(p(60, 70), 24, new Gota.Vec(110, 0), p(230, 240), 58, new Gota.Vec(0, -120), Perfil.central(0.8)) }) {
+        for (GeomGota gg : new GeomGota[] { g, GeomGota.curva(p(60, 70), 24, new GeomGota.Vec(110, 0), p(230, 240), 58, new GeomGota.Vec(0, -120), Perfil.central(0.8)) }) {
             BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
             Plotter.raster(im).plot(gg, Colores.cadenaLateral(N1, N2, Mezcla.RGB));
             int[] d = datos(im);
@@ -209,7 +209,7 @@ public class TapasDisco {
 
     static void casoBasico() throws Exception {
         double E = 40, r1 = 3 * E, r2 = 2 * E, d = 7 * E, cx1 = 150, cy = 170;
-        Gota g = Gota.lineal(p(cx1, cy), r1, p(cx1 + d, cy), r2, Perfil.recto());
+        GeomGota g = GeomGota.lineal(p(cx1, cy), r1, p(cx1 + d, cy), r2, Perfil.recto());
         Mezcla M = Mezcla.RGB;
         Relleno rel = Colores.cadenaLateral(N1, N2, M);
         BufferedImage im = new BufferedImage(560, 340, BufferedImage.TYPE_INT_ARGB);

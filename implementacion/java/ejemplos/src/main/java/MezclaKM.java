@@ -8,7 +8,7 @@ import pintado.Rejilla;
 import coordenadas.Opciones;
 import pintado.Pigmento;
 import pintado.RejillaF;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.Font;
@@ -84,7 +84,7 @@ public class MezclaKM {
             RejillaE re = k == 2 ? new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA) : null;
             for (int p = 0; p < 3; p++) {
                 double yy = 110 + p * 140;
-                Gota gota = Gota.lineal(new Point2D.Double(120, yy), 50, new Point2D.Double(600, yy), 50, Perfil.recto());
+                GeomGota gota = GeomGota.lineal(new Point2D.Double(120, yy), 50, new Point2D.Double(600, yy), 50, Perfil.recto());
                 if (k < 2) {
                     double[] a = Oklab.desdeSrgb(pig[2 * p + 1][0]), b = Oklab.desdeSrgb(pig[2 * p + 1][1]);
                     Pigmento.Degradado fa = x -> new Pigmento(a[0], a[1], a[2], 0.9), fb = x -> new Pigmento(b[0], b[1], b[2], 0.9);

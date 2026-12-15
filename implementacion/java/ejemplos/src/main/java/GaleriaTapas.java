@@ -6,7 +6,7 @@ import color.Texturas;
 import color.Colores;
 import common.GrafoPruebas;
 import forma.Perfil;
-import forma.Gota;
+import forma.GeomGota;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -21,7 +21,7 @@ public class GaleriaTapas {
     public static void main(String[] args) throws Exception {
         Texturas.Textura tex = Texturas.referencia();
         int W = 440, H = 400, FONDO = 0xFFF4F1EA;
-        Gota gruesa = Gota.curva(p(80, 90), 34, new Gota.Vec(130, 0), p(300, 290), 62, new Gota.Vec(0, -130), Perfil.recto());
+        GeomGota gruesa = GeomGota.curva(p(80, 90), 34, new GeomGota.Vec(130, 0), p(300, 290), 62, new GeomGota.Vec(0, -130), Perfil.recto());
         Colores.Lateral a = new Colores.Lateral(0xFFD7263D, 0xFFFFE9A8, 0xFF2D6CDF);
         Colores.Lateral b = new Colores.Lateral(0xFF1FA39A, 0xFFE8F5D0, 0xFFF28E2B);
         Grafo estT = GrafoPruebas.estrella(0);
@@ -44,7 +44,7 @@ public class GaleriaTapas {
                 BufferedImage panel = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
                 java.util.Arrays.fill(((DataBufferInt) panel.getRaster().getDataBuffer()).getData(), FONDO);
                 if (f < 2) Plotter.raster(panel).plot(gruesa, rs[c]);
-                else for (Gota g : estT.gotas()) Plotter.raster(panel).plot(g, rs[c]);
+                else for (GeomGota g : estT.gotas()) Plotter.raster(panel).plot(g, rs[c]);
                 g2.drawImage(panel, c * W, f * H, null);
             }
         }

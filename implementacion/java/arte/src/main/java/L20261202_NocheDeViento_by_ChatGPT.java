@@ -1,7 +1,7 @@
 import color.Oklab;
 import coordenadas.Opciones;
-import forma.Gota;
-import forma.Gota.Vec;
+import forma.GeomGota;
+import forma.GeomGota.Vec;
 import forma.Perfil;
 import espectral.AporteE;
 import java.awt.geom.Point2D;
@@ -61,7 +61,7 @@ public class L20261202_NocheDeViento_by_ChatGPT {
         };
     }
 
-    static void pincel(RejillaE rejilla, Gota g, int p1, int p2,
+    static void pincel(RejillaE rejilla, GeomGota g, int p1, int p2,
                        DoubleUnaryOperator ley, boolean cerdas, long seed, double altura) {
         double[] a = espectro(p1), b = espectro(p2);
         AporteE.Degradado r1 = cerdas ? cerdas(p1, x -> ley.applyAsDouble(0) * (1 - .62 * x * x), seed) : radial(p1, x -> ley.applyAsDouble(0) * (1 - .62 * x * x));
@@ -78,17 +78,17 @@ public class L20261202_NocheDeViento_by_ChatGPT {
         return v -> base + amp * (.5 + .5 * Math.sin(2 * Math.PI * (3 * v + fase)));
     }
 
-    static Gota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
-        return Gota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
+    static GeomGota recta(double x1, double y1, double r1, double x2, double y2, double r2) {
+        return GeomGota.lineal(new Point2D.Double(x1, y1), r1, new Point2D.Double(x2, y2), r2, Perfil.recto());
     }
 
-    static Gota curva(double x1, double y1, double r1, double x2, double y2, double r2,
+    static GeomGota curva(double x1, double y1, double r1, double x2, double y2, double r2,
                       double vx1, double vy1, double vx2, double vy2) {
-        return Gota.curva(new Point2D.Double(x1, y1), r1, new Vec(vx1, vy1),
+        return GeomGota.curva(new Point2D.Double(x1, y1), r1, new Vec(vx1, vy1),
                           new Point2D.Double(x2, y2), r2, new Vec(vx2, vy2), Perfil.recto());
     }
 
-    static void trazo(RejillaE rj, Gota g, int a, int b, double e0, double e1,
+    static void trazo(RejillaE rj, GeomGota g, int a, int b, double e0, double e1,
                       boolean cerdas, long seed, double z) {
         pincel(rj, g, a, b, agota(e0, e1), cerdas, seed, z);
     }

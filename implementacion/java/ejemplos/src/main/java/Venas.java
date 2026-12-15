@@ -6,7 +6,7 @@ import utils.Ruido2D;
 import utils.Ruido3D;
 import coordenadas.Coordenadas;
 import coordenadas.Opciones;
-import forma.Gota;
+import forma.GeomGota;
 import forma.Perfil;
 import java.awt.Color;
 import java.awt.Font;
@@ -40,7 +40,7 @@ public class Venas {
         "J. 3D: dos instantes próximos (t = 0, 3)",
         "K. G con dos niveles: |n − 0,5| y |n − 0,38|" };
 
-    static AporteE.GeometriaE geo(Gota g, DoubleBinaryOperator ruido, Ruido3D.Campo r3, int variante, double[] pig, Opciones op) {
+    static AporteE.GeometriaE geo(GeomGota g, DoubleBinaryOperator ruido, Ruido3D.Campo r3, int variante, double[] pig, Opciones op) {
         final var cortes = op.tira().cortes(g);
         final double a1 = cortes.c1(), a3 = cortes.c3();
         return new AporteE.GeometriaE() {
@@ -85,7 +85,7 @@ public class Venas {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         for (int i = 0; i < 6; i++) {
-            Gota gota = Gota.lineal(new Point2D.Double(X1, Y0), R1, new Point2D.Double(X2, Y0), R2, Perfil.recto());
+            GeomGota gota = GeomGota.lineal(new Point2D.Double(X1, Y0), R1, new Point2D.Double(X2, Y0), R2, Perfil.recto());
             RejillaE rj = new RejillaE(3, 32, Rejilla.Cobertura.ESTRECHADA);
             rj.aporta(geo(gota, ruido, r3, i, azul, Opciones.POR_DEFECTO));
             BufferedImage im = new BufferedImage(PW, PH, BufferedImage.TYPE_INT_ARGB);

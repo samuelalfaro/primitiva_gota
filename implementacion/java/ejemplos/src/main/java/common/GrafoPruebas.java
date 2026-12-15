@@ -11,10 +11,10 @@ import coordenadas.Costura;
 import coordenadas.Cortes;
 import coordenadas.Tira;
 import coordenadas.Coordenadas;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.composicion.Grafo;
 import geometria.composicion.NodosDesconectadosException;
-import geometria.composicion.Pintada;
+import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -80,7 +80,7 @@ public class GrafoPruebas {
             var punta = c.nodo(210 + Math.cos(a) * dist[k], 225 + Math.sin(a) * dist[k], rr[k])
                     .color(col[k]).sectores(col[k]);
             double d = dist[k] / 3, b = Math.toRadians(ang[k] + 180 + curva[k]);
-            c.arista(centro, punta).tiradores(null, new Gota.Vec(Math.cos(b) * d, Math.sin(b) * d));
+            c.arista(centro, punta).tiradores(null, new GeomGota.Vec(Math.cos(b) * d, Math.sin(b) * d));
         }
         return c;
     }
@@ -121,7 +121,7 @@ public class GrafoPruebas {
         comprueba("un lazo sin los dos tiradores se rechaza al construir", lanza(IllegalStateException.class, () -> {
             Grafo c = new Grafo();
             var a = c.nodo(0, 0, 10);
-            c.arista(a, a).tiradores(new Gota.Vec(50, 0), null);
+            c.arista(a, a).tiradores(new GeomGota.Vec(50, 0), null);
             c.gotas();
         }), "");
         comprueba("nodo de otra composición se rechaza", lanza(IllegalArgumentException.class, () -> {
@@ -168,7 +168,7 @@ public class GrafoPruebas {
             if (c.grado(n) == 1) continue;
             for (Grafo.Arista e : c.aristas()) {
                 if (e.a() != n && e.b() != n) continue;
-                Gota g = c.gota(e);
+                GeomGota g = c.gota(e);
                 for (int s = 0; s < 72; s++) {
                     double a = Math.toRadians(s * 5);
                     for (double f : new double[] { 0.97, 0.5 }) {
@@ -188,7 +188,7 @@ public class GrafoPruebas {
             for (int lado = 0; lado < 2; lado++) {
                 Grafo.Nodo n = lado == 0 ? e.a() : e.b();
                 if (c.grado(n) != 1) continue;
-                Gota g = c.gota(e);
+                GeomGota g = c.gota(e);
                 double t0 = lado == 0 ? 0 : 1, t1 = lado == 0 ? 1e-4 : 1 - 1e-4;
                 Point2D p0 = g.centro(t0), p1 = g.centro(t1);
                 double l = Math.hypot(p1.getX() - p0.getX(), p1.getY() - p0.getY());
@@ -257,7 +257,7 @@ public class GrafoPruebas {
     }
 
     /** Salto de v (en rojo) entre el final de la gota a y el principio de la gota b, medidos a 3 px del nodo sobre la espina. */
-    static int saltoV(BufferedImage img, Gota a, Gota b) {
+    static int saltoV(BufferedImage img, GeomGota a, GeomGota b) {
         double da = 3 / a.longitud(), db = 3 / b.longitud();
         int ra = rojo(img, a.centro(1 - da)), rb = rojo(img, b.centro(db));
         return ra < 0 || rb < 0 ? 999 : Math.abs(ra - rb);
@@ -377,7 +377,7 @@ public class GrafoPruebas {
         var x2 = x.nodo(340, 100, 20).color(0xFF4FA36B);
         var x3 = x.nodo(80, 300, 20).color(0xFFF2A33A);
         x.arista(x0, x1); x.arista(x1, x2); x.arista(x2, x3);
-        Gota gx0 = x.gotas().get(0), gx2 = x.gotas().get(2);
+        GeomGota gx0 = x.gotas().get(0), gx2 = x.gotas().get(2);
         Grafo.Arista ex0 = x.aristas().get(0);
         Grafo.Arista ex2 = x.aristas().get(2);
         Cortes kx0 = x.cortes(ex0, op), kx2 = x.cortes(ex2, op);
@@ -487,7 +487,7 @@ public class GrafoPruebas {
         Grafo mx = new Grafo();
         var m0 = mx.nodo(60, 200, 10); var m1 = mx.nodo(160, 200, 40); var m2 = mx.nodo(260, 200, 10);
         mx.arista(m0, m1); mx.arista(m1, m2);
-        Gota ga = mx.gotas().get(0), gb = mx.gotas().get(1);
+        GeomGota ga = mx.gotas().get(0), gb = mx.gotas().get(1);
         boolean mono = true;
         for (int i = 0; i < 100; i++) { mono &= ga.rad((i + 1) / 100.0) >= ga.rad(i / 100.0) - 1e-9 && gb.rad((i + 1) / 100.0) <= gb.rad(i / 100.0) + 1e-9; }
         comprueba("radio con máximo en el nodo central: gotas monótonas, r' = 0 y quiebro < 0.5°",
@@ -553,7 +553,7 @@ public class GrafoPruebas {
         final int ROJO = 0xFFD02020;
         Grafo c = new Grafo();
         c.nodo(150, 100, 40).color(ROJO);
-        List<Gota> gs = c.gotas();
+        List<GeomGota> gs = c.gotas();
         comprueba("nodo suelto: una única gota", gs.size() == 1, "");
         boolean dentro = c.contiene(150, 100) && c.contiene(150 + 39, 100) && c.contiene(150, 100 - 39) && c.contiene(150 - 39, 100);
         boolean fuera = !c.contiene(150 + 41, 100) && !c.contiene(150, 100 + 41) && !c.contiene(150 + 30, 100 + 30);
@@ -595,16 +595,16 @@ public class GrafoPruebas {
     static void unaAristaCurva() {
         final int R = 0xFFD02020, B = 0xFF2040D0;
         Grafo c = new Grafo().mezcla(Mezcla.RGB);
-        c.arista(c.nodo(80, 220, 30).color(R), c.nodo(320, 80, 20).color(B)).tiradores(new Gota.Vec(100, -150), new Gota.Vec(100, 100));
+        c.arista(c.nodo(80, 220, 30).color(R), c.nodo(320, 80, 20).color(B)).tiradores(new GeomGota.Vec(100, -150), new GeomGota.Vec(100, 100));
         BufferedImage glob = pinta(c.reparto(Grafo.Reparto.GLOBAL)), pg = pinta(c.reparto(Grafo.Reparto.POR_GOTA));
         BufferedImage gota = new BufferedImage(glob.getWidth(), glob.getHeight(), BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(datos(gota), datos(glob)[0]);
-        Plotter.raster(gota).plot(Pintada.de(c.gotas().get(0), color.Colores.dosColores(R, B)));
+        Plotter.raster(gota).plot(Gota.de(c.gotas().get(0), color.Colores.dosColores(R, B)));
         comprueba("una arista curva: GLOBAL == POR_GOTA (0 píxeles distintos)", java.util.Arrays.equals(datos(glob), datos(pg)), "");
         comprueba("una arista curva: el Grafo == su gota con dosColores", java.util.Arrays.equals(datos(glob), datos(gota)), "");
         BufferedImage enT = new BufferedImage(glob.getWidth(), glob.getHeight(), BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(datos(enT), datos(glob)[0]);
-        Plotter.raster(enT).plot(Pintada.de(c.gotas().get(0), color.Colores.dosColores(R, B)), Opciones.POR_DEFECTO.conTira(Tira.EN_T));
+        Plotter.raster(enT).plot(Gota.de(c.gotas().get(0), color.Colores.dosColores(R, B)), Opciones.POR_DEFECTO.conTira(Tira.EN_T));
         comprueba("una arista curva: con Tira.EN_T el reparto de color cambia respecto de la longitud de arco", !java.util.Arrays.equals(datos(glob), datos(enT)), "");
     }
 
@@ -658,7 +658,7 @@ public class GrafoPruebas {
             var a = c.nodo(0, 0, 10).color(1);
             var b = c.nodo(200, 0, 10).color(2);
             var e = c.arista(a, b);
-            if (k == 1) e.tiradores(new Gota.Vec(0, 80), new Gota.Vec(0, 80));
+            if (k == 1) e.tiradores(new GeomGota.Vec(0, 80), new GeomGota.Vec(0, 80));
         }
         Point2D pa = auto.gotas().get(0).centro(0.5), pm = man.gotas().get(0).centro(0.5);
         comprueba("tiradores explícitos cambian la curva (y los automáticos dan un trazo recto)",
@@ -675,9 +675,9 @@ public class GrafoPruebas {
         // Sectores: arriba = interior del lazo superior, derecha = exterior, abajo = interior del inferior, izquierda = exterior.
         var n = c.nodo(210, 210, 20).centro(aclara(0xFFF2A33A)).sectores(0xFFD7263D, 0xFF2D6CDF, 0xFFF28E2B, 0xFF1FA39A);
         // Lazo superior: sale hacia arriba-derecha (u) y vuelve llegando hacia abajo-derecha (v).
-        c.arista(n, n).tiradores(new Gota.Vec(s * L, -s * L), new Gota.Vec(-s * L, -s * L));
+        c.arista(n, n).tiradores(new GeomGota.Vec(s * L, -s * L), new GeomGota.Vec(-s * L, -s * L));
         // Lazo inferior: sale con v y vuelve llegando con u, así cada final es tangente al inicio del otro.
-        c.arista(n, n).tiradores(new Gota.Vec(s * L, s * L), new Gota.Vec(-s * L, s * L));
+        c.arista(n, n).tiradores(new GeomGota.Vec(s * L, s * L), new GeomGota.Vec(-s * L, s * L));
         return c;
     }
 
@@ -689,7 +689,7 @@ public class GrafoPruebas {
     static void pruebaOcho() throws Exception {
         Grafo c = ocho();
         var n = c.nodos().get(0);
-        List<Gota> g = c.gotas();
+        List<GeomGota> g = c.gotas();
         comprueba("ocho: dos gotas sobre un único nodo de grado 4",
                 g.size() == 2 && c.grado(n) == 4, "");
         double[] fin1 = dir(g.get(0).centro(1 - 1e-4), g.get(0).centro(1));
@@ -878,10 +878,10 @@ public class GrafoPruebas {
     }
 
     /** Salto máximo de curvatura entre la llegada y la salida de las gotas consecutivas g[i] -> g[i+1] (cíclico si cierra), relativo a la curvatura máxima de la cadena. */
-    static double saltoCurvatura(List<Gota> g, boolean cierra) {
+    static double saltoCurvatura(List<GeomGota> g, boolean cierra) {
         double e = 1e-3, salto = 0, kmax = 1e-9;
         for (int i = 0; i < g.size() - (cierra ? 0 : 1); i++) {
-            Gota p = g.get(i), q = g.get((i + 1) % g.size());
+            GeomGota p = g.get(i), q = g.get((i + 1) % g.size());
             double kp = curvaturaConSigno(p.centro(1 - 2 * e), p.centro(1 - e), p.centro(1));
             double kq = curvaturaConSigno(q.centro(0), q.centro(e), q.centro(2 * e));
             salto = Math.max(salto, Math.abs(kp - kq));
@@ -925,7 +925,7 @@ public class GrafoPruebas {
         Grafo x = new Grafo();
         var a = x.nodo(40, 200, 10).centro(0xFF336699); var b = x.nodo(160, 120, 10).centro(0xFF336699);
         var d = x.nodo(280, 200, 10).centro(0xFF336699); var f = x.nodo(400, 120, 10).centro(0xFF336699);
-        x.arista(a, b); x.arista(b, d).tiradores(new Gota.Vec(10, 60), new Gota.Vec(-10, 60)); x.arista(d, f);
+        x.arista(a, b); x.arista(b, d).tiradores(new GeomGota.Vec(10, 60), new GeomGota.Vec(-10, 60)); x.arista(d, f);
         Point2D sin = x.gotas().get(1).centro(0.5);
         Point2D con = x.alisar().gotas().get(1).centro(0.5);
         comprueba("alisar: la arista con tiradores explícitos no cambia", sin.distance(con) < 1e-9, "");

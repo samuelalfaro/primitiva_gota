@@ -15,7 +15,7 @@ import java.util.Random;
 import java.util.concurrent.ForkJoinPool;
 
 /**
- * Banco de regresión de Gota. Sin dependencias: main que sale con código 1 si algo falla.
+ * Banco de regresión de GeomGota. Sin dependencias: main que sale con código 1 si algo falla.
  * Cubre los hallazgos de la revisión externa: coordenadas no finitas, render sobre subimágenes,
  * clasificación junto al contorno, pertenencia aleatoria contra fuerza bruta, alfa y paralelismo.
  */
@@ -84,7 +84,7 @@ public class GotaRegresion {
     // ---------- 1. Coordenadas y parámetros no finitos ----------
 
     static void noFinitas() {
-        Gota g = Gota.lineal(p(0, 0), 10, p(40, 0), 10, Perfil.central(1));
+        GeomGota g = GeomGota.lineal(p(0, 0), 10, p(40, 0), 10, Perfil.central(1));
         double[] malos = { Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY };
         boolean cont = true, sdf = true;
         StringBuilder det = new StringBuilder();
@@ -97,11 +97,11 @@ public class GotaRegresion {
         comprueba("sdf() devuelve +infinito con coordenadas no finitas", sdf, "");
 
         Runnable[] malas = {
-            () -> Gota.lineal(p(Double.NaN, 0), 10, p(40, 0), 10, Perfil.central(1)),
-            () -> Gota.lineal(p(0, 0), Double.NaN, p(40, 0), 10, Perfil.central(1)),
-            () -> Gota.lineal(p(0, 0), 10, p(Double.POSITIVE_INFINITY, 0), 10, Perfil.central(1)),
-            () -> Gota.lineal(p(0, 0), 10, p(40, 0), 10, Perfil.central(Double.NaN)),
-            () -> Gota.curva(p(0, 0), 10, new Gota.Vec(Double.NaN, 0), p(40, 0), 10, new Gota.Vec(0, 0), Perfil.central(1)),
+            () -> GeomGota.lineal(p(Double.NaN, 0), 10, p(40, 0), 10, Perfil.central(1)),
+            () -> GeomGota.lineal(p(0, 0), Double.NaN, p(40, 0), 10, Perfil.central(1)),
+            () -> GeomGota.lineal(p(0, 0), 10, p(Double.POSITIVE_INFINITY, 0), 10, Perfil.central(1)),
+            () -> GeomGota.lineal(p(0, 0), 10, p(40, 0), 10, Perfil.central(Double.NaN)),
+            () -> GeomGota.curva(p(0, 0), 10, new GeomGota.Vec(Double.NaN, 0), p(40, 0), 10, new GeomGota.Vec(0, 0), Perfil.central(1)),
         };
         int lanzan = 0;
         for (Runnable r : malas) {
@@ -124,7 +124,7 @@ public class GotaRegresion {
                 antes[y * W + x] = c;
             }
         }
-        Gota g = Gota.lineal(p(7, 10), 6, p(23, 10), 4, Perfil.central(1));
+        GeomGota g = GeomGota.lineal(p(7, 10), 6, p(23, 10), 4, Perfil.central(1));
         int rojo = 0xFFFF0000;
         BufferedImage ref = new BufferedImage(sw, sh, BufferedImage.TYPE_INT_ARGB);
         Plotter.raster(ref).plot(g, Relleno.solido(rojo));
@@ -153,7 +153,7 @@ public class GotaRegresion {
     // ---------- 3. Contorno: cápsula recta de radio constante, con SDF analítica ----------
 
     static void contorno() {
-        Gota g = Gota.lineal(p(0, 0), 10, p(40, 0), 10, Perfil.central(1));   // central = 1 y r1 = r2: radio constante
+        GeomGota g = GeomGota.lineal(p(0, 0), 10, p(40, 0), 10, Perfil.central(1));   // central = 1 y r1 = r2: radio constante
         List<double[]> normales = new ArrayList<>();           // {cx, cy, nx, ny}: centro y normal exterior
         for (double ang : new double[] { 15, 45, 75, 90 }) {
             double r = Math.toRadians(ang);
@@ -181,19 +181,19 @@ public class GotaRegresion {
     // ---------- 3b. Frontera de contiene() frente a sdf() en curvas y lazos ----------
 
     /** Geometría aleatoria (rectas y curvas, con lazos y radios cero); el consumo de rnd es siempre el mismo. */
-    static Gota aleatoria(Random rnd) {
+    static GeomGota aleatoria(Random rnd) {
         Point2D c1 = p(rnd.nextDouble() * 200, rnd.nextDouble() * 200);
         Point2D c2 = p(rnd.nextDouble() * 200, rnd.nextDouble() * 200);
         double r1 = rnd.nextInt(8) == 0 ? 0 : rnd.nextDouble() * 40;
         double r2 = rnd.nextInt(8) == 0 ? 0 : rnd.nextDouble() * 40;
         double h = 0.5 + rnd.nextDouble() * 2.5;
-        Gota.Vec v1 = new Gota.Vec((rnd.nextDouble() - 0.5) * 300, (rnd.nextDouble() - 0.5) * 300);
-        Gota.Vec v2 = new Gota.Vec((rnd.nextDouble() - 0.5) * 300, (rnd.nextDouble() - 0.5) * 300);
+        GeomGota.Vec v1 = new GeomGota.Vec((rnd.nextDouble() - 0.5) * 300, (rnd.nextDouble() - 0.5) * 300);
+        GeomGota.Vec v2 = new GeomGota.Vec((rnd.nextDouble() - 0.5) * 300, (rnd.nextDouble() - 0.5) * 300);
         double tm = 0.02 + rnd.nextDouble() * 0.96, suav = rnd.nextInt(4) == 0 ? 1 : rnd.nextDouble();
         boolean rec = rnd.nextBoolean(), medio = rnd.nextBoolean();   // consumo fijo de rnd
         // la mitad de las gotas usa el perfil nuevo (rm absoluto, tm desplazado, suavizado < 1; rm puede quedar por debajo del recorte)
         Perfil pf = medio ? Perfil.radioMedio(h * (r1 + r2) / 2 * (rnd.nextInt(6) == 0 ? 0.2 : 1), tm, suav) : Perfil.central(h);
-        return rec ? Gota.lineal(c1, r1, c2, r2, pf) : Gota.curva(c1, r1, v1, c2, r2, v2, pf);
+        return rec ? GeomGota.lineal(c1, r1, c2, r2, pf) : GeomGota.curva(c1, r1, v1, c2, r2, v2, pf);
     }
 
     /**
@@ -207,7 +207,7 @@ public class GotaRegresion {
         int n = 0;
         String det = "";
         for (int gi = 0; gi < 120; gi++) {
-            Gota g = aleatoria(rnd);
+            GeomGota g = aleatoria(rnd);
             if (g.silueta() != null) continue;                        // la silueta rígida se comprueba en siluetaRigida()
             var b = g.bounds();
             for (int k = 0; k < 4; k++) {
@@ -236,10 +236,10 @@ public class GotaRegresion {
     // ---------- 3c. El antialiasing solo aparece en la banda del borde, también con círculos solapados ----------
 
     static void coberturaSoloEnBorde() {
-        Gota[] gs = {
-            Gota.lineal(p(70, 70), 30, p(90, 70), 30, Perfil.central(1)),                                   // muy solapados
-            Gota.curva(p(40, 150), 12, new Gota.Vec(80, -100), p(150, 150), 9, new Gota.Vec(-80, -100), Perfil.central(1.0)),  // lazo
-            Gota.lineal(p(100, 100), 40, p(100, 100), 25, Perfil.central(1)),                               // concéntricos
+        GeomGota[] gs = {
+            GeomGota.lineal(p(70, 70), 30, p(90, 70), 30, Perfil.central(1)),                                   // muy solapados
+            GeomGota.curva(p(40, 150), 12, new GeomGota.Vec(80, -100), p(150, 150), 9, new GeomGota.Vec(-80, -100), Perfil.central(1.0)),  // lazo
+            GeomGota.lineal(p(100, 100), 40, p(100, 100), 25, Perfil.central(1)),                               // concéntricos
         };
         int mal = 0, parciales = 0;
         String primero = "";
@@ -274,7 +274,7 @@ public class GotaRegresion {
         long total = 0, dentro = 0, cerca = 0, duros = 0, signoMal = 0;
         String primero = "";
         for (int gi = 0; gi < geoms; gi++) {
-            Gota g = aleatoria(rnd);
+            GeomGota g = aleatoria(rnd);
             if (g.silueta() != null) continue;                        // la silueta rígida se comprueba en siluetaRigida()
             double[] cx = new double[N + 1], cy = new double[N + 1], rr = new double[N + 1];
             for (int i = 0; i <= N; i++) {
@@ -315,17 +315,17 @@ public class GotaRegresion {
 
     // ---------- 4b. La forma rígida (camino más corto que r1 + r2): pertenencia, cobertura y límites contra la silueta ----------
 
-    /** Gota con el camino más corto que r1 + r2 (recta o curva suave), a veces con un radio nulo o con los centros coincidentes. */
-    static Gota rigidaAleatoria(Random rnd) {
+    /** GeomGota con el camino más corto que r1 + r2 (recta o curva suave), a veces con un radio nulo o con los centros coincidentes. */
+    static GeomGota rigidaAleatoria(Random rnd) {
         double r1 = rnd.nextInt(8) == 0 ? 0 : 5 + rnd.nextDouble() * 35, r2 = rnd.nextInt(8) == 0 ? 0 : 5 + rnd.nextDouble() * 35;
         if (r1 + r2 == 0) r1 = 10;
         double d = rnd.nextInt(6) == 0 ? 0 : rnd.nextDouble() * 0.9 * (r1 + r2), ang = rnd.nextDouble() * 2 * Math.PI;
         Point2D c1 = p(100, 100), c2 = p(100 + d * Math.cos(ang), 100 + d * Math.sin(ang));
         Perfil pf = rnd.nextBoolean() ? Perfil.central(0.5 + rnd.nextDouble() * 2.5) : Perfil.recto();
-        if (rnd.nextBoolean()) return Gota.lineal(c1, r1, c2, r2, pf);
+        if (rnd.nextBoolean()) return GeomGota.lineal(c1, r1, c2, r2, pf);
         double h = 0.15 * d;                                     // tiradores cortos: el camino sigue más corto que r1 + r2
-        return Gota.curva(c1, r1, new Gota.Vec((rnd.nextDouble() - 0.5) * h, (rnd.nextDouble() - 0.5) * h),
-                          c2, r2, new Gota.Vec((rnd.nextDouble() - 0.5) * h, (rnd.nextDouble() - 0.5) * h), pf);
+        return GeomGota.curva(c1, r1, new GeomGota.Vec((rnd.nextDouble() - 0.5) * h, (rnd.nextDouble() - 0.5) * h),
+                          c2, r2, new GeomGota.Vec((rnd.nextDouble() - 0.5) * h, (rnd.nextDouble() - 0.5) * h), pf);
     }
 
     static void siluetaRigida() {
@@ -334,7 +334,7 @@ public class GotaRegresion {
         int formas = 0;
         String primero = "";
         for (int gi = 0; gi < 150; gi++) {
-            Gota g = rigidaAleatoria(rnd);
+            GeomGota g = rigidaAleatoria(rnd);
             Silueta s = g.silueta();
             if (s == null) continue;
             formas++;
@@ -391,7 +391,7 @@ public class GotaRegresion {
     }
 
     static void alfaYParalelo() throws Exception {
-        Gota g = Gota.lineal(p(20, 20), 12, p(25, 20), 12, Perfil.central(1));
+        GeomGota g = GeomGota.lineal(p(20, 20), 12, p(25, 20), 12, Perfil.central(1));
         int[] fondos = { 0x00000000, 0x00FF00FF, 0x80336699, 0xFF336699, 0x40FFFFFF };
         int[] fuentes = { 0xFFFF8040, 0x80FF8040, 0x10204060 };
         int malos = 0;
@@ -410,11 +410,11 @@ public class GotaRegresion {
         }
         comprueba("composición alfa (src-over) contra la fórmula de referencia", malos == 0, malos + " casos de 15. " + primero);
 
-        Gota curva = Gota.curva(p(30, 150), 25, new Gota.Vec(0, -120), p(150, 150), 15, new Gota.Vec(0, -120), Perfil.central(1.3));
+        GeomGota curva = GeomGota.curva(p(30, 150), 25, new GeomGota.Vec(0, -120), p(150, 150), 15, new GeomGota.Vec(0, -120), Perfil.central(1.3));
         Relleno rel = Colores.conGamma(0xFFFFE27A, 0xFF2563EB, 0xFFC2410C, 0xFF1E1B4B, 2.0, 0.7);
         boolean iguales = true;
         for (Solape sol : Solape.values()) {
-            Gota gg = curva;
+            GeomGota gg = curva;
             Opciones op = Opciones.POR_DEFECTO.conSolape(sol);
             BufferedImage a1 = fondoRuido(200, 180, 7), a2 = fondoRuido(200, 180, 7);
             Plotter.raster(a1).plot(gg, rel, op);

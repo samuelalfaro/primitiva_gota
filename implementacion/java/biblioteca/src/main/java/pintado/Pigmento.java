@@ -7,7 +7,7 @@ import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import coordenadas.Punto;
 import forma.Camino;
-import forma.Gota;
+import forma.GeomGota;
 import geometria.Aporte;
 import geometria.Geometria;
 import java.awt.Shape;
@@ -48,26 +48,26 @@ public record Pigmento(double L, double a, double b, double opacidad) {
     @FunctionalInterface public interface Degradado { Pigmento en(double x); }
 
     /**
-     * Una Gota con las cinco funciones en pigmentos (la espina se toma constante: color del centro). Es una {@link Geometria}
+     * Una GeomGota con las cinco funciones en pigmentos (la espina se toma constante: color del centro). Es una {@link Geometria}
      * más: los pigmentos (Oklab) se entregan en el modelo que pide quien compone, y las opciones son las de {@code aporta}.
      */
-    public static Geometria gota(Gota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
+    public static Geometria gota(GeomGota gota, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
         return gota(gota, Mezcla.OKLAB, normal1, contra1, normal2, contra2, altura);
     }
 
-    /** Como {@link #gota(Gota, Degradado, Degradado, Degradado, Degradado, double)}, eligiendo el espacio en que se mezclan los colores. */
-    public static Geometria gota(Gota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
+    /** Como {@link #gota(GeomGota, Degradado, Degradado, Degradado, Degradado, double)}, eligiendo el espacio en que se mezclan los colores. */
+    public static Geometria gota(GeomGota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
         return new GotaPigmento(gota, mezcla, normal1, contra1, normal2, contra2, altura);
     }
 
     private static final class GotaPigmento implements Geometria {
-        private final Gota gota;
+        private final GeomGota gota;
         private final Mezcla mezcla;
         private final Degradado normal1, contra1, normal2, contra2;
         private final double altura;
         private final ConcurrentMap<Opciones, double[]> cortes = new ConcurrentHashMap<>();     // c1 y c3 dependen de la tira
 
-        GotaPigmento(Gota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
+        GotaPigmento(GeomGota gota, Mezcla mezcla, Degradado normal1, Degradado contra1, Degradado normal2, Degradado contra2, double altura) {
             this.gota = java.util.Objects.requireNonNull(gota, "gota");
             this.mezcla = java.util.Objects.requireNonNull(mezcla, "mezcla");
             this.normal1 = normal1; this.contra1 = contra1; this.normal2 = normal2; this.contra2 = contra2;

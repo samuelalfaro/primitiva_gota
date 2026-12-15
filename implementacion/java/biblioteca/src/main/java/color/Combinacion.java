@@ -2,7 +2,7 @@ package color;
 
 import coordenadas.Opciones;
 import coordenadas.Punto;
-import forma.Gota;
+import forma.GeomGota;
 import java.util.Objects;
 
 /**
@@ -48,7 +48,7 @@ public final class Combinacion {
             this.color = color; this.tex = tex; this.modo = modo; this.entorno = entorno;
         }
 
-        @Override public Relleno para(Gota g, Opciones op) { return new Combinado(color.para(g, op), tex.para(g, op), modo, entorno); }
+        @Override public Relleno para(GeomGota g, Opciones op) { return new Combinado(color.para(g, op), tex.para(g, op), modo, entorno); }
 
         @Override public int argb(Punto p) {
             return aplica(modo, color.argb(p), tex.argb(p), entorno);
