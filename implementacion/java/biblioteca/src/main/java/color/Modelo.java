@@ -54,6 +54,41 @@ public enum Modelo {
         out[0] = Oklab.lin(r); out[1] = Oklab.lin(g); out[2] = Oklab.lin(b);
     }
 
+    /** Los tres componentes de un color sRGB de 8 bits y, en {@code out[3]}, su opacidad (alfa / 255). */
+    public void componentes(int argb, double[] out) {
+        desdeArgb(argb, out);
+        out[3] = (argb >>> 24) / 255.0;
+    }
+
+    /**
+     * Interpolación nativa: mezcla {@code a} y {@code b} (tres componentes de este modelo y la opacidad en el cuarto, sin
+     * cuantizar ni recortar) con peso {@code u} de {@code b}. En SRGB, LINEAL y OKLAB es lineal en los componentes con la opacidad como
+     * peso (alfa premultiplicado, como {@code Mezcla.RGB} y {@code RGB_LINEAL}), así que en colores opacos da lo mismo que
+     * esa mezcla (y que {@code LCH} en OKLAB) salvo el redondeo a 8 bits. Con alfa menor que 1, {@code LCH} no premultiplica y la nativa sí. En KM mezcla la absorción/dispersión K/S de cada canal
+     * (igual dispersión para los dos colores) y la opacidad en lineal. {@code out} puede ser {@code a} o {@code b}.
+     */
+    public void mezcla(double[] a, double[] b, double u, double[] out) {
+        if (u <= 0) { System.arraycopy(a, 0, out, 0, 4); return; }
+        if (u >= 1) { System.arraycopy(b, 0, out, 0, 4); return; }
+        final double oa = a[3], ob = b[3], o = oa + (ob - oa) * u;
+        if (this == KM) {
+            for (int i = 0; i < 3; i++) out[i] = ksAReflectancia(ks(a[i]) + (ks(b[i]) - ks(a[i])) * u);
+            out[3] = o;
+            return;
+        }
+        if (o <= 0) { out[0] = out[1] = out[2] = out[3] = 0; return; }
+        for (int i = 0; i < 3; i++) out[i] = (a[i] * oa + (b[i] * ob - a[i] * oa) * u) / o;
+        out[3] = o;
+    }
+
+    /** Reflectancia mínima al mezclar en K/S: un canal de reflectancia 0 (un sRGB puro) tendría K/S infinito y se comería cualquier mezcla; un pigmento real nunca absorbe todo. */
+    private static final double R_MIN = 0.02;
+
+    /** K/S de Kubelka-Munk a espesor infinito: (1 - R)^2 / 2R. */
+    private static double ks(double r) { double c = Math.max(r, R_MIN); return (1 - c) * (1 - c) / (2 * c); }
+
+    private static double ksAReflectancia(double ks) { return 1 + ks - Math.sqrt(ks * ks + 2 * ks); }
+
     /** sRGB codificado y recortado a [0, 1] de tres componentes de este modelo. */
     public void aSrgb(double c0, double c1, double c2, double[] out) {
         if (this == SRGB) { out[0] = c0; out[1] = c1; out[2] = c2; }

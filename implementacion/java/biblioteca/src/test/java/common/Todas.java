@@ -23,6 +23,7 @@ public class Todas {
          ,"common.MapaParametrizacionPruebas"
          ,"common.ComparaPruebas"
          ,"color.ModeloPruebas"
+         ,"color.NativoPruebas"
          ,"pintado.ExportaPruebas"
          ,"pintado.PigmentoPruebas"
          ,"utils.OrdenaPruebas"

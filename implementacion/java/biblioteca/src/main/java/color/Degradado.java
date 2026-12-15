@@ -16,10 +16,48 @@ import color.Colores;
 public interface Degradado {
     int en(double x);
 
-    /** Degradado de c0 (x = 0) a c1 (x = 1) con la mezcla dada. */
+    /**
+     * El color en x como tres componentes del {@code modelo} y la opacidad ({@code out[3]}). Por defecto es el ARGB de {@link #en}
+     * convertido; los degradados de {@link #entre} lo interpolan de forma nativa en el modelo, sin cuantizar.
+     */
+    default void en(double x, Modelo modelo, double[] out) { modelo.componentes(en(x), out); }
+
+    /** Degradado de c0 (x = 0) a c1 (x = 1) con la mezcla dada. En {@link #en(double, Modelo, double[])} interpola en el modelo, no con la mezcla. */
     static Degradado entre(int c0, int c1, Mezcla m) {
         java.util.Objects.requireNonNull(m, "mezcla");
-        return x -> m.mezclar(c0, c1, x < 0 ? 0 : (x > 1 ? 1 : x));
+        return new Entre(c0, c1, m, java.util.function.DoubleUnaryOperator.identity());
+    }
+
+    /** Entre dos colores: conserva los extremos para poder mezclarlos de forma nativa aunque x se deforme. */
+    final class Entre implements Degradado {
+        private final int c0, c1;
+        private final Mezcla m;
+        private final java.util.function.DoubleUnaryOperator f;
+        private volatile Extremos cache;
+
+        private record Extremos(Modelo modelo, double[] a, double[] b) {}
+
+        private Entre(int c0, int c1, Mezcla m, java.util.function.DoubleUnaryOperator f) { this.c0 = c0; this.c1 = c1; this.m = m; this.f = f; }
+
+        private static double recorta(double x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+
+        @Override public int en(double x) { return m.mezclar(c0, c1, recorta(f.applyAsDouble(x))); }
+
+        @Override public void en(double x, Modelo modelo, double[] out) {
+            Extremos e = cache;
+            if (e == null || e.modelo != modelo) {
+                double[] a = new double[4], b = new double[4];
+                modelo.componentes(c0, a);
+                modelo.componentes(c1, b);
+                cache = e = new Extremos(modelo, a, b);
+            }
+            modelo.mezcla(e.a, e.b, recorta(f.applyAsDouble(x)), out);
+        }
+
+        @Override public Degradado deformado(java.util.function.DoubleUnaryOperator g) {
+            java.util.Objects.requireNonNull(g, "f");
+            return new Entre(c0, c1, m, x -> f.applyAsDouble(g.applyAsDouble(x)));
+        }
     }
 
     /** Color constante. */

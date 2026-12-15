@@ -40,6 +40,14 @@ public interface Geometria {
         });
     }
 
+    /**
+     * Comprueba que la geometría y su estilo están bien definidos y lanza {@link IllegalStateException} si no, sin pintar nada ni
+     * reservar buffers: sirve para que un error de configuración salga antes de crear el lienzo y no a mitad de una escena grande.
+     * Es idempotente y barato si nada ha cambiado; el fallo se repite hasta que se corrige. Por defecto no hay nada que comprobar;
+     * {@link Grupo} lo pasa a todos sus miembros. Solo garantiza el estado en el momento de la llamada.
+     */
+    default void valida() {}
+
     /** {@code true} si no contiene otras geometrías. */
     default boolean esHoja() { return true; }
 
