@@ -6,9 +6,9 @@ import color.Degradado;
 import color.Mezcla;
 import color.Relleno;
 import color.Texturas;
-import geometria.composicion.Grafo.Arista;
-import geometria.composicion.Grafo.Nodo;
-import geometria.composicion.Grafo.Rama;
+import geometria.composicion.GeomGrafo.Arista;
+import geometria.composicion.GeomGrafo.Nodo;
+import geometria.composicion.GeomGrafo.Rama;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -19,8 +19,8 @@ import java.util.Objects;
 /**
  * El aspecto de un {@link Grafo}: color de los nodos (centro, lados, sectores, funciones radiales), color del eje de cada
  * arista, mezcla y textura. El Grafo decide la topología y la geometría y le pregunta a su estilo qué {@link Relleno} lleva cada
- * gota; el estilo solo conoce la topología por la vista de solo lectura del Grafo ({@link Grafo#ramas}, {@link Grafo#nodos},
- * {@link Grafo#aristas}). La API de color de {@link Grafo.Nodo} y {@link Grafo.Arista} escribe aquí.
+ * gota; el estilo solo conoce la topología por la vista de solo lectura del Grafo ({@link GeomGrafo#ramas}, {@link GeomGrafo#nodos},
+ * {@link GeomGrafo#aristas}). La API de color de {@link Grafo.Nodo} y {@link Grafo.Arista} escribe aquí.
  */
 final class EstiloGrafo {
 
@@ -93,7 +93,7 @@ final class EstiloGrafo {
      * El relleno lateral de la gota de cada arista, en el orden de las aristas. {@code invertida[i]} dice si la gota de la arista i
      * va de b a a.
      */
-    List<Relleno> laterales(Grafo g, boolean[] invertida) {
+    List<Relleno> laterales(GeomGrafo g, boolean[] invertida) {
         List<Relleno> rs = new ArrayList<>();
         List<Arista> aristas = g.aristas();
         for (int i = 0; i < aristas.size(); i++) {
@@ -135,12 +135,12 @@ final class EstiloGrafo {
 
     private static int id(Nodo n) { return n.id(); }
 
-    private static Arista primeraDe(Grafo g, Nodo n) {
+    private static Arista primeraDe(GeomGrafo g, Nodo n) {
         for (Arista f : g.aristas()) if (f.a() == n || f.b() == n) return f;
         return null;
     }
 
-    private Lado lateralDe(Grafo g, Nodo n, Arista e, boolean inicio, boolean invertida) {
+    private Lado lateralDe(GeomGrafo g, Nodo n, Arista e, boolean inicio, boolean invertida) {
         DatosNodo d0 = datos(n);
         int centro = d0.centroResuelto();
         List<Rama> br = g.ramas(n);
