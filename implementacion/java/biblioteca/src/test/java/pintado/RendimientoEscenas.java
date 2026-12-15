@@ -1,11 +1,11 @@
 package pintado;
 
 import color.Relleno;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.Perfil;
-import geometria.Pintable;
-import geometria.composicion.Gota;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.Perfil;
+import pintable.Pintable;
+import pintable.composicion.Gota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

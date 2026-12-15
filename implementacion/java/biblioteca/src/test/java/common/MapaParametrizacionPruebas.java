@@ -1,6 +1,6 @@
 package common;
 
-import forma.GeomGota;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 
 /** Pruebas de {@link MapaParametrizacion}: cero en una recta, desvío en una curva con tiradores desiguales, signo y colores de la escala. */

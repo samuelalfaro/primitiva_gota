@@ -1,9 +1,9 @@
 import pintado.Plotter;
-import geometria.composicion.Grafo;
-import coordenadas.Solape;
+import pintable.composicion.Grafo;
+import geometria.coordenadas.Solape;
 import color.Mezcla;
-import coordenadas.Opciones;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;

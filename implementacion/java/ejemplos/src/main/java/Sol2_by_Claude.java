@@ -1,11 +1,11 @@
 // COPIA de arte/L20261128_Sol_by_Claude (rama Arte) con dos métodos añadidos (escena, discoG) para el prototipo de Rejilla del estudio #86; la lámina original no se toca.
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
 import color.Mezcla;
 import color.Degradado;
 import color.Colores;
-import forma.Perfil;
-import forma.GeomGota;
+import geometria.Perfil;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -56,7 +56,7 @@ public class Sol2_by_Claude {
 
     static java.util.List<geometria.Geometria> escena() {
         java.util.List<geometria.Geometria> l = new java.util.ArrayList<>();
-        l.add(geometria.composicion.Gota.de(GeomGota.lineal(new Point2D.Double(CX, CY), 620, new Point2D.Double(CX + 0.5, CY), 620, Perfil.recto()),
+        l.add(pintable.composicion.Gota.de(GeomGota.lineal(new Point2D.Double(CX, CY), 620, new Point2D.Double(CX + 0.5, CY), 620, Perfil.recto()),
             Colores.cuatroColores(0xFFFFB86B, 0xFFFFB86B, 0xFF2B2F6B, 0xFF2B2F6B, Mezcla.RGB)));
         for (int i = 0; i < 12; i++) {
             boolean largo = i % 2 == 0;
@@ -68,7 +68,7 @@ public class Sol2_by_Claude {
     }
 
     static geometria.Geometria discoG(double r, int centro, int borde) {
-        return geometria.composicion.Gota.de(GeomGota.lineal(new Point2D.Double(CX, CY), r, new Point2D.Double(CX + 0.5, CY), r, Perfil.recto()),
+        return pintable.composicion.Gota.de(GeomGota.lineal(new Point2D.Double(CX, CY), r, new Point2D.Double(CX + 0.5, CY), r, Perfil.recto()),
             Colores.cuatroColores(centro, centro, borde, borde, Mezcla.RGB));
     }
 

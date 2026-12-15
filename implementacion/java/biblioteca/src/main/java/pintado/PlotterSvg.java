@@ -1,9 +1,9 @@
 package pintado;
 
-import forma.Camino;
-import forma.GeomGota;
+import geometria.forma.Camino;
+import geometria.GeomGota;
 import geometria.Geometria;
-import geometria.Grupo;
+import pintable.Grupo;
 import geometria.Visitante;
 import java.awt.Shape;
 import java.awt.geom.PathIterator;
@@ -99,8 +99,8 @@ public final class PlotterSvg implements AutoCloseable {
                 for (Camino c : h.caminos()) cuerpo.append(paths(Trazos.trazos(c, aj)));
                 if (g) cuerpo.append("</g>\n");
             }
-            @Override public boolean entra(Grupo g) { abre(g.label()); return true; }
-            @Override public void sale(Grupo g) { cuerpo.append("</g>\n"); }
+            @Override public boolean entra(geometria.Geometria g) { abre(g.label()); return true; }
+            @Override public void sale(geometria.Geometria g) { cuerpo.append("</g>\n"); }
         });
         amplia(geometria.bounds());
     }

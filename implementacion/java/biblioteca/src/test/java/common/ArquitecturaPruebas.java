@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  */
 public class ArquitecturaPruebas {
     /** Paquetes de abajo a arriba; un paquete solo puede importar los de índice menor. */
-    static final List<String> CAPAS = List.of("forma", "coordenadas", "color", "geometria", "geometria.composicion", "pintado");
+    static final List<String> CAPAS = List.of("geometria.forma", "geometria.coordenadas", "geometria", "geometria.composicion", "color", "pintable", "pintable.composicion", "pintado");
     /** Paquetes que cualquiera puede usar y que no usan a ninguno del proyecto. */
     static final Set<String> TRANSVERSALES = Set.of("utils");
 

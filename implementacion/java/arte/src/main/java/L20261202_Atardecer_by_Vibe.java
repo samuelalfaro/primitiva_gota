@@ -1,12 +1,12 @@
-import coordenadas.Opciones;
+import geometria.coordenadas.Opciones;
 import espectral.AporteE;
 import espectral.Carga;
 import espectral.Espesor;
 import espectral.Paleta;
 import espectral.RejillaE;
-import forma.GeomGota;
-import forma.GeomGota.Vec;
-import forma.Perfil;
+import geometria.GeomGota;
+import geometria.GeomGota.Vec;
+import geometria.Perfil;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

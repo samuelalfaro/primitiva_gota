@@ -1,6 +1,6 @@
 package color;
 
-import coordenadas.Punto;
+import geometria.coordenadas.Punto;
 
 /**
  * Un {@link Relleno} que sabe dar su color en el modelo de la escena sin pasar por un ARGB de 8 bits: interpola en ese modelo

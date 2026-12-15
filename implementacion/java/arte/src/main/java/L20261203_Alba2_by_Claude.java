@@ -1,4 +1,4 @@
-import forma.GeomGota.Vec;
+import geometria.GeomGota.Vec;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

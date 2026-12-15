@@ -7,11 +7,11 @@ import color.Combinacion;
 import color.Degradado;
 import color.Mezcla;
 import color.Texturas;
-import coordenadas.Contorno;
-import coordenadas.Coordenadas;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import geometria.Aporte;
+import geometria.coordenadas.Contorno;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import pintable.Aporte;
 import geometria.Geometria;
 import geometria.composicion.GeomGrafo;
 import java.awt.Shape;
@@ -410,15 +410,15 @@ public final class PrototipoPintable {
     }
 
     /** Puente temporal para que un Pintable use el Plotter raster actual sin que su estilo reciba el modelo. */
-    public static geometria.Pintable paraPlotter(Pintable pintable) {
+    public static pintable.Pintable paraPlotter(Pintable pintable) {
         Objects.requireNonNull(pintable, "pintable");
         Forma forma = pintable.forma();
-        return new geometria.Pintable() {
+        return new pintable.Pintable() {
             @Override public Rectangle2D bounds() { return forma.bounds(); }
             @Override public Shape silueta() { return forma.silueta(); }
             @Override public String label() { return null; }
             @Override public double altura() { return 0; }
-            @Override public geometria.Preparado prepara(Modelo modelo) {
+            @Override public pintable.Preparado prepara(Modelo modelo) {
                 return (x, y, opciones, salida) -> pintable.aporta(x, y, opciones, m ->
                         salida.accept(Aporte.de(modelo, m.argb(), m.cobertura(), m.altura())));
             }

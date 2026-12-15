@@ -1,9 +1,9 @@
-import geometria.Pintable;
-import geometria.Grupo;
-import geometria.composicion.Grafo;
-import geometria.composicion.Gota;
-import forma.GeomGota;
-import forma.Perfil;
+import pintable.Pintable;
+import pintable.Grupo;
+import pintable.composicion.Grafo;
+import pintable.composicion.Gota;
+import geometria.GeomGota;
+import geometria.Perfil;
 import color.Colores;
 import java.awt.geom.Point2D;
 import pintado.Plotter;

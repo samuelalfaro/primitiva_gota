@@ -2,10 +2,10 @@ package pintado;
 
 import color.Modelo;
 import color.Oklab;
-import coordenadas.Opciones;
-import geometria.Aporte;
-import geometria.Pintable;
-import geometria.Preparado;
+import geometria.coordenadas.Opciones;
+import pintable.Aporte;
+import pintable.Pintable;
+import pintable.Preparado;
 import utils.Ordena;
 import utils.Zonas;
 import java.awt.geom.Rectangle2D;

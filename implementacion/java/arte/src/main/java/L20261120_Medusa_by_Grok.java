@@ -1,12 +1,12 @@
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
-import coordenadas.Solape;
+import geometria.coordenadas.Solape;
 import color.Mezcla;
 import color.Degradado;
 import color.Colores;
-import coordenadas.Opciones;
-import forma.Perfil;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.Perfil;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

@@ -1,12 +1,12 @@
 package common;
 
-import coordenadas.Costura;
-import coordenadas.Opciones;
+import geometria.coordenadas.Costura;
+import geometria.coordenadas.Opciones;
 import color.Texturas;
 import color.Combinacion;
-import coordenadas.Solape;
-import geometria.Pintable;
-import geometria.composicion.Grafo;
+import geometria.coordenadas.Solape;
+import pintable.Pintable;
+import pintable.composicion.Grafo;
 import java.awt.Shape;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

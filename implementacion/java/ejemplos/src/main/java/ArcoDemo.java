@@ -1,8 +1,8 @@
 import pintado.Plotter;
 import color.Mezcla;
 import color.Colores;
-import forma.Perfil;
-import forma.GeomGota;
+import geometria.Perfil;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

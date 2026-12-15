@@ -1,8 +1,8 @@
 package espectral;
 
-import coordenadas.Punto;
-import coordenadas.Opciones;
-import forma.GeomGota;
+import geometria.coordenadas.Punto;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
 import java.awt.geom.Rectangle2D;
 import java.util.function.Consumer;
 
@@ -63,14 +63,14 @@ public record AporteE(double[] r, double s, double espesor, double cobertura, do
         return new GeometriaE() {
             @Override public Rectangle2D bounds() { return gota.bounds(); }
             @Override public void aporta(double x, double y, Consumer<AporteE> out) {
-                op.solape().capas(gota, coordenadas.Coordenadas.de(gota, op), x, y, capa -> {
+                op.solape().capas(gota, geometria.coordenadas.Coordenadas.de(gota, op), x, y, capa -> {
                     ColorE c = color(capa.punto());
                     out.accept(new AporteE(c.r, c.s, c.espesor, capa.cobertura(), altura));
                 });
             }
             ColorE color(Punto p) {
                 var uv = p.uv();
-                double[] d = coordenadas.Coordenadas.discoTapa(uv, a1, a3);
+                double[] d = geometria.coordenadas.Coordenadas.discoTapa(uv, a1, a3);
                 if (d != null) {
                     boolean primera = d[2] == 0;
                     double s = Math.min(1, Math.hypot(d[0], d[1])), th = Math.atan2(d[1], d[0]);

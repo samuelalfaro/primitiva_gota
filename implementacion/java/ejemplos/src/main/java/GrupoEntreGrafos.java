@@ -1,7 +1,7 @@
 import color.Mezcla;
-import geometria.composicion.Grafo;
-import geometria.Grupo;
-import coordenadas.Opciones;
+import pintable.composicion.Grafo;
+import pintable.Grupo;
+import geometria.coordenadas.Opciones;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;

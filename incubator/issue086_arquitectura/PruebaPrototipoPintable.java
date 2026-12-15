@@ -6,12 +6,12 @@ import color.Degradado;
 import color.Relleno;
 import color.Mezcla;
 import color.Texturas;
-import coordenadas.Coordenadas;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import geometria.Aporte;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import pintable.Aporte;
 import geometria.composicion.GeomGrafo;
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -24,7 +24,7 @@ public final class PruebaPrototipoPintable {
 
     public static void main(String[] args) {
         GeomGota gota = GeomGota.lineal(new Point2D.Double(10, 20), 8,
-                new Point2D.Double(42, 20), 8, forma.Perfil.recto());
+                new Point2D.Double(42, 20), 8, geometria.Perfil.recto());
         Relleno relleno = Relleno.solido(0xCC336699);
         var envuelta = PrototipoPintable.envuelve(gota, relleno, 2);
         var capaz = new PrototipoPintable.GotaConRelleno(gota, relleno, 2);
@@ -209,7 +209,7 @@ public final class PruebaPrototipoPintable {
         });
         for (var caso : casos.entrySet())
             for (GeomGrafo.Reparto reparto : GeomGrafo.Reparto.values())
-                for (var op : List.of(Opciones.POR_DEFECTO, Opciones.POR_DEFECTO.conSolape(coordenadas.Solape.TRAZO))) {
+                for (var op : List.of(Opciones.POR_DEFECTO, Opciones.POR_DEFECTO.conSolape(geometria.coordenadas.Solape.TRAZO))) {
                     Grafo g = new Grafo().reparto(reparto);
                     caso.getValue().aplica(g, enGrafo(g));
                     Grafo h = new Grafo().reparto(reparto);

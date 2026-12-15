@@ -1,9 +1,9 @@
 package color;
 
-import coordenadas.Opciones;
-import coordenadas.Coordenadas;
-import coordenadas.Punto;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Punto;
+import geometria.GeomGota;
 
 /**
  * Cómo se colorea un píxel de una {@link GeomGota}: recibe el {@link Punto} y devuelve un color ARGB. El punto calcula su

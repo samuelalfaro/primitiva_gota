@@ -1,18 +1,18 @@
 package color;
 
-import geometria.composicion.GrafoPruebas;
-import geometria.composicion.Grafo;
+import pintable.composicion.GrafoPruebas;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
 import color.Relleno;
 import color.Mezcla;
 import color.Texturas;
 import color.Colores;
-import coordenadas.Opciones;
-import coordenadas.Cortes;
-import coordenadas.Tira;
-import coordenadas.Coordenadas;
-import forma.Perfil;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Cortes;
+import geometria.coordenadas.Tira;
+import geometria.coordenadas.Coordenadas;
+import geometria.Perfil;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -283,7 +283,7 @@ public class TapasDisco {
         for (int c = 0; c < 2; c++) {
             BufferedImage a = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB), b = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
             Plotter.raster(a).plot(cs[c]);
-            geometria.composicion.GrafoPruebas.pintaConTextura(cs[c], b, tex, Opciones.POR_DEFECTO);
+            pintable.composicion.GrafoPruebas.pintaConTextura(cs[c], b, tex, Opciones.POR_DEFECTO);
             int[] da = datos(a), db = datos(b);
             int difAlfa = 0, pintados = 0;
             for (int k = 0; k < da.length; k++) {

@@ -1,10 +1,10 @@
 package color;
 
-import coordenadas.Opciones;
-import coordenadas.Cortes;
-import coordenadas.Coordenadas;
-import coordenadas.Punto;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Cortes;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Punto;
+import geometria.GeomGota;
 import java.util.Objects;
 
 /**

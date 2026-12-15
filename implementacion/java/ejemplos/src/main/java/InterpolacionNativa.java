@@ -1,8 +1,8 @@
 import color.Mezcla;
 import color.Modelo;
-import geometria.Pintable;
-import geometria.Grupo;
-import geometria.composicion.Grafo;
+import pintable.Pintable;
+import pintable.Grupo;
+import pintable.composicion.Grafo;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;

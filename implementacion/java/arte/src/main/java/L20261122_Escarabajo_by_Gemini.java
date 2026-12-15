@@ -1,11 +1,11 @@
 import pintado.Plotter;
-import geometria.Pintable;
-import geometria.Grupo;
-import geometria.composicion.Grafo;
-import coordenadas.Solape;
+import pintable.Pintable;
+import pintable.Grupo;
+import pintable.composicion.Grafo;
+import geometria.coordenadas.Solape;
 import color.Mezcla;
-import coordenadas.Opciones;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.nio.file.Path;

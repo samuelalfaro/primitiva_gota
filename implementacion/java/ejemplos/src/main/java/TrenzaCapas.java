@@ -1,14 +1,14 @@
 import color.Colores;
 import color.Mezcla;
 import color.Modelo;
-import coordenadas.Coordenadas;
-import coordenadas.Opciones;
-import coordenadas.Solape;
-import forma.GeomGota;
-import geometria.Aporte;
-import geometria.Pintable;
-import geometria.Preparado;
-import geometria.composicion.Gota;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Solape;
+import geometria.GeomGota;
+import pintable.Aporte;
+import pintable.Pintable;
+import pintable.Preparado;
+import pintable.composicion.Gota;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
@@ -56,7 +56,7 @@ public class TrenzaCapas {
             return (x, y, op, out) -> pp.aporta(x, y, op, t -> {
                 double h = alt.applyAsDouble(g.fraccion(Coordenadas.porRho(g, x, y, Solape.TRAZO).t()));
                 // la regla del Grafo: entre las gotas que contienen el píxel manda primero la que lo tiene en su cuerpo (no en la tapa del nodo)
-                coordenadas.Cortes ck = op.tira().cortes(g);
+                geometria.coordenadas.Cortes ck = op.tira().cortes(g);
                 double v = Coordenadas.uv(g, x, y, op).v();
                 if (v >= ck.c1() && v <= ck.c3()) h += 1000;
                 out.accept(t.sube(h));

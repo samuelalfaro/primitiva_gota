@@ -1,11 +1,11 @@
 import color.Degradado;
 import color.Modelo;
 import color.Oklab;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.Perfil;
-import geometria.Pintable;
-import geometria.composicion.Grafo;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.Perfil;
+import pintable.Pintable;
+import pintable.composicion.Grafo;
 import pintado.Pigmento;
 import pintado.Rejilla;
 import pintado.RejillaF;

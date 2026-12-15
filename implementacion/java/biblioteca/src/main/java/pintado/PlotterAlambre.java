@@ -1,6 +1,6 @@
 package pintado;
 
-import forma.GeomGota;
+import geometria.GeomGota;
 import geometria.Geometria;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -9,7 +9,7 @@ import java.util.Objects;
 
 /**
  * Dibuja una gota en modo alambre. API propia, separada de {@link Plotter}: no usa {@link color.Relleno} ni
- * {@link coordenadas.Costura}; las opciones son las de {@link Trazos.Ajustes}.
+ * {@link geometria.coordenadas.Costura}; las opciones son las de {@link Trazos.Ajustes}.
  *
  * <p>Uso típico:
  * <pre>{@code

@@ -1,8 +1,8 @@
 import color.Oklab;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.GeomGota.Vec;
-import forma.Perfil;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.GeomGota.Vec;
+import geometria.Perfil;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;

@@ -1,6 +1,6 @@
 package geometria;
 
-import forma.Camino;
+import geometria.forma.Camino;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
@@ -17,13 +17,13 @@ public interface Geometria {
     String label();                  // metadato de depuración
     double altura();                 // nivel entre geometrías de un Grupo (0 por defecto)
     /**
-     * {@code true} si todos los aportes que emite al pintarse llevan exactamente su {@link #altura()}: entonces un {@link Grupo} puede
+     * {@code true} si todos los aportes que emite al pintarse llevan exactamente su {@link #altura()}: entonces un {@code Grupo} puede
      * ordenar esta geometría una sola vez entre sus hermanas en lugar de ordenar los aportes en cada punto. Por defecto {@code false}, que
      * siempre es correcto (el grupo ordena por punto); lo declaran {@code true} las geometrías que lo cumplen, que pueden cambiar
      * de altura entre consultas (el grupo lo comprueba) pero no dentro de una.
      */
     default boolean alturaUnica() { return false; }
-    /** Recorrido por visitante: una hoja se entrega a {@link Visitante#hoja}; {@link Grupo} lo redefine para descender. */
+    /** Recorrido por visitante: una hoja se entrega a {@link Visitante#hoja}; {@code Grupo} lo redefine para descender. */
     default void acepta(Visitante v) { v.hoja(this); }
 
     /** Los caminos de las gotas que forman esta geometría (vacío si no tiene), en orden. */
@@ -40,7 +40,7 @@ public interface Geometria {
      * Comprueba que la geometría y su estilo están bien definidos y lanza {@link IllegalStateException} si no, sin pintar nada ni
      * reservar buffers: sirve para que un error de configuración salga antes de crear el lienzo y no a mitad de una escena grande.
      * Es idempotente y barato si nada ha cambiado; el fallo se repite hasta que se corrige. Por defecto no hay nada que comprobar;
-     * {@link Grupo} lo pasa a todos sus miembros. Solo garantiza el estado en el momento de la llamada.
+     * {@code Grupo} lo pasa a todos sus miembros. Solo garantiza el estado en el momento de la llamada.
      */
     default void valida() {}
 

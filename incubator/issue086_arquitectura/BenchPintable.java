@@ -2,8 +2,8 @@ package issue086_arquitectura;
 
 import color.Degradado;
 import color.Mezcla;
-import coordenadas.Opciones;
-import geometria.composicion.Grafo;
+import geometria.coordenadas.Opciones;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

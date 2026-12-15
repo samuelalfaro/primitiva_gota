@@ -1,8 +1,8 @@
 import espectral.Paleta;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.GeomGota.Vec;
-import forma.Perfil;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.GeomGota.Vec;
+import geometria.Perfil;
 import espectral.AporteE;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -72,7 +72,7 @@ public class L20261202_PlumaSeca_by_Grok {
             @Override public java.awt.geom.Rectangle2D bounds() { return g.bounds(); }
 
             @Override public void aporta(double x, double y, java.util.function.Consumer<AporteE> out) {
-                Opciones.POR_DEFECTO.solape().capas(g, coordenadas.Coordenadas.de(g, Opciones.POR_DEFECTO), x, y, capa -> {
+                Opciones.POR_DEFECTO.solape().capas(g, geometria.coordenadas.Coordenadas.de(g, Opciones.POR_DEFECTO), x, y, capa -> {
                     var uv = capa.punto().uv();
                     double u = Math.max(0, Math.min(1, uv.u()));
                     double v = Math.max(0, Math.min(1, (uv.v() - a1) / (a3 - a1)));

@@ -1,8 +1,8 @@
 package espectral;
 
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.Perfil;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.Perfil;
 import java.awt.geom.Point2D;
 
 /**

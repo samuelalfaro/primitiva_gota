@@ -1,10 +1,10 @@
 // FIXME COPIA DUPLICADA: la lámina vive en arte como L20261108_BallenaV1_by_Grok; borrar esta copia más adelante.
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
 import color.Mezcla;
 import color.Colores;
-import forma.Perfil;
-import forma.GeomGota;
+import geometria.Perfil;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

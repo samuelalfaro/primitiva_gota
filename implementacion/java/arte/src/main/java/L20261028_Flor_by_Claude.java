@@ -1,9 +1,9 @@
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
 import color.Mezcla;
 import color.Colores;
-import forma.Perfil;
-import forma.GeomGota;
+import geometria.Perfil;
+import geometria.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import pintado.Exporta;

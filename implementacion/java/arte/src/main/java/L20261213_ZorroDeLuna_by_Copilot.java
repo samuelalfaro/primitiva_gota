@@ -1,6 +1,6 @@
 import color.Relleno;
-import forma.GeomGota;
-import forma.Perfil;
+import geometria.GeomGota;
+import geometria.Perfil;
 import pintado.Exporta;
 import pintado.Plotter;
 import java.awt.geom.Point2D;

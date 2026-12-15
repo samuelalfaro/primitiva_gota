@@ -1,14 +1,14 @@
 package color;
 
 import common.GrafoPruebas;
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
-import coordenadas.Opciones;
-import coordenadas.Cortes;
-import coordenadas.Tira;
-import coordenadas.Coordenadas;
-import forma.Perfil;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Cortes;
+import geometria.coordenadas.Tira;
+import geometria.coordenadas.Coordenadas;
+import geometria.Perfil;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

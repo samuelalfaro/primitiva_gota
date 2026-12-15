@@ -1,12 +1,12 @@
 package color;
 
-import coordenadas.Coordenadas;
-import coordenadas.Opciones;
-import coordenadas.Punto;
-import forma.GeomGota;
-import forma.Perfil;
-import geometria.Aporte;
-import geometria.composicion.Grafo;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Punto;
+import geometria.GeomGota;
+import geometria.Perfil;
+import pintable.Aporte;
+import pintable.composicion.Grafo;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,9 +1,9 @@
 import espectral.Paleta;
-import coordenadas.Coordenadas;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.GeomGota.Vec;
-import forma.Perfil;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.GeomGota.Vec;
+import geometria.Perfil;
 import espectral.AporteE;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

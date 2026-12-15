@@ -1,6 +1,6 @@
 import pintado.Plotter;
-import geometria.composicion.Grafo;
-import forma.GeomGota;
+import pintable.composicion.Grafo;
+import geometria.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import javax.imageio.ImageIO;

@@ -1,7 +1,7 @@
 // FIXME COPIA DUPLICADA: la lámina vive en arte como L20261028_Hoja_by_Claude; borrar esta copia más adelante.
 import pintado.Plotter;
-import geometria.composicion.Grafo;
-import forma.GeomGota;
+import pintable.composicion.Grafo;
+import geometria.GeomGota;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

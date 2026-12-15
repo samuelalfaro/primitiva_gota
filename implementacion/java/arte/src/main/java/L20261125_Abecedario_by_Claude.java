@@ -1,4 +1,4 @@
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import pintado.Plotter;
 import color.Mezcla;
 import java.awt.image.BufferedImage;

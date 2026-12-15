@@ -1,11 +1,11 @@
 // FIXME COPIA DUPLICADA: la lámina vive en arte como L20261120_Trebol_by_Claude; borrar esta copia más adelante.
 import pintado.Plotter;
-import geometria.composicion.Grafo;
-import coordenadas.Solape;
+import pintable.composicion.Grafo;
+import geometria.coordenadas.Solape;
 import color.Mezcla;
 import color.Degradado;
-import coordenadas.Opciones;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.File;

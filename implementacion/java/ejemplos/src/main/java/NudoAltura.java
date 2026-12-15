@@ -1,8 +1,8 @@
 import pintado.Plotter;
-import geometria.composicion.Grafo;
-import coordenadas.Solape;
+import pintable.composicion.Grafo;
+import geometria.coordenadas.Solape;
 import color.Mezcla;
-import coordenadas.Opciones;
+import geometria.coordenadas.Opciones;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;

@@ -1,15 +1,14 @@
 package geometria.composicion;
 
-import color.Relleno;
-import coordenadas.Solape;
+import geometria.coordenadas.Solape;
 import geometria.Geometria;
-import coordenadas.Opciones;
-import coordenadas.Cortes;
-import coordenadas.Tira;
-import coordenadas.Coordenadas;
-import forma.Perfil;
-import forma.GeomGota;
-import coordenadas.Punto;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Cortes;
+import geometria.coordenadas.Tira;
+import geometria.coordenadas.Coordenadas;
+import geometria.Perfil;
+import geometria.GeomGota;
+import geometria.coordenadas.Punto;
 import java.awt.Shape;
 import java.awt.geom.Area;
 import java.awt.geom.Point2D;
@@ -86,7 +85,8 @@ public final class GeomGrafo implements Geometria {
         public double x() { return x; }
         public double y() { return y; }
         public double radio() { return radio; }
-        int id() { return id; }
+        /** Posición de creación (para quien ordene o indexe por nodo/arista). */
+        public int id() { return id; }
 
         /**
          * Declara que las aristas e1 y e2, que llegan a este nodo, se continúan por él: su tangente en el nodo es la de
@@ -127,7 +127,8 @@ public final class GeomGrafo implements Geometria {
 
         public Nodo a() { return a; }
         public Nodo b() { return b; }
-        int id() { return id; }
+        /** Posición de creación (para quien ordene o indexe por nodo/arista). */
+        public int id() { return id; }
 
         /**
          * Tiradores explícitos, relativos a cada extremo (null = automático en ese extremo). Una arista con algún
@@ -252,7 +253,10 @@ public final class GeomGrafo implements Geometria {
     private void invalida() { construido = false; gotas = null; bounds = null; invertida = null; opsPorClave.clear(); version++; }
 
     /** Se incrementa con cada cambio de geometría: lo que se derive de las gotas (rellenos, preparados) se rehace si no coincide. */
-    volatile int version;
+    private volatile int version;
+
+    /** Contador de cambios de geometría (para derivar caches, como hace {@code Grafo}). */
+    public int version() { return version; }
 
     // ---------- Consulta ----------
 
@@ -281,7 +285,7 @@ public final class GeomGrafo implements Geometria {
     public Shape silueta() {
         construye();
         Area a = new Area();
-        for (GeomGota g : gotas) a.add(new Area(Gota.de(g, Relleno.solido(0)).silueta()));
+        for (GeomGota g : gotas) a.add(new Area(g.silueta()));
         return a;
     }
 
@@ -318,7 +322,8 @@ public final class GeomGrafo implements Geometria {
         return impacto(x, y, opciones(op, reparto));
     }
 
-    Impacto impacto(double x, double y, Opciones[] ops) {
+    /** Con las opciones ya resueltas por gota ({@link #opciones(Opciones)}). Para quien pinta el grafo. */
+    public Impacto impacto(double x, double y, Opciones[] ops) {
         double[] ev = evalua(x, y, ops[0], ops);
         if (ev[1] < 0) return null;
         int k = (int) ev[1];
@@ -329,7 +334,8 @@ public final class GeomGrafo implements Geometria {
                 Coordenadas.punto(gotas.get(k), x, y, ops[k]), ev[0], altura, ops[k]);
     }
 
-    Opciones[] opciones(Opciones op) { return opciones(op, reparto); }
+    /** Las opciones que corresponden a cada gota para unas opciones de pintado y el reparto actual. */
+    public Opciones[] opciones(Opciones op) { return opciones(op, reparto); }
 
     private Opciones[] opciones(Opciones op, Reparto reparto) {
         Objects.requireNonNull(op, "opciones");
@@ -390,7 +396,7 @@ public final class GeomGrafo implements Geometria {
     public List<Arista> rigidas() {
         construye();
         List<Arista> r = new ArrayList<>();
-        for (Arista e : aristas) if (gotas.get(e.id).silueta() != null) r.add(e);
+        for (Arista e : aristas) if (gotas.get(e.id).rigida() != null) r.add(e);
         return r;
     }
 
@@ -784,7 +790,8 @@ public final class GeomGrafo implements Geometria {
      * rejilla), así que solo uno construye y los demás esperan: nadie ve un estado a medio hacer. Si la construcción falla, queda
      * sin construir y la siguiente consulta repite el fallo.
      */
-    void construye() {
+    /** Construye lo derivado (gotas, límites, orden) si hace falta; lanza si la geometría es incorrecta. */
+    public void construye() {
         if (construido) return;
         synchronized (this) {
             if (construido) return;

@@ -13,7 +13,7 @@ public final class NodosDesconectadosException extends IllegalStateException {
     private static final long serialVersionUID = 1L;
     private final transient List<List<Integer>> componentes;
 
-    NodosDesconectadosException(List<List<Integer>> componentes) {
+    public NodosDesconectadosException(List<List<Integer>> componentes) {
         super("nodos desconectados: " + componentes.size() + " componentes " + componentes
               + "; un Grafo es conexo, varias partes sin unir son un Grupo de grafos o de gotas");
         this.componentes = componentes;

@@ -1,10 +1,10 @@
 package pintado;
 
 import color.Modelo;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.Perfil;
-import geometria.Aporte;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.Perfil;
+import pintable.Aporte;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;

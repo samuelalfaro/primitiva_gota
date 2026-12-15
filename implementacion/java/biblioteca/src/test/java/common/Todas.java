@@ -28,19 +28,19 @@ public class Todas {
          ,"pintado.PigmentoPruebas"
          ,"utils.OrdenaPruebas"
          ,"utils.ZonasPruebas"
-         ,"geometria.composicion.GrafoPruebas"
-         ,"coordenadas.ContornoPruebas"
-         ,"geometria.composicion.GotaPruebas"
-         //FIXME ,"geometria.composicion.GrafoGeometriaPruebas"
-         ,"geometria.composicion.GrafoConcurrenciaPruebas"
-         ,"geometria.GrupoPruebas"
+         ,"pintable.composicion.GrafoPruebas"
+         ,"geometria.coordenadas.ContornoPruebas"
+         ,"pintable.composicion.GotaPruebas"
+         //FIXME ,"pintable.composicion.GrafoGeometriaPruebas"
+         ,"pintable.composicion.GrafoConcurrenciaPruebas"
+         ,"pintable.GrupoPruebas"
          ,"pintado.AlambreSvgGeometriaPruebas"
         },
          //FIXME "SiluetaPruebas" y "SiluetaCurvaPruebas" irían aquí: la primera pasa (136/0), la segunda tiene un
          //FIXME fallo preexistente y documentado (#54, relajo LOCAL del camino en S).
          // Pintados de casos concretos contra referencias: menos de 1 minuto.
         { "regresion"
-         ,"forma.GotaRegresion"
+         ,"geometria.GotaRegresion"
          ,"color.GotaCombina"
          ,"color.TexturaReferencia"
          ,"color.TapasDisco"
@@ -50,11 +50,11 @@ public class Todas {
          // Matrices y esquema: casi 9 minutos de render en hardware modesto; en máquinas potentes, menos de 1.
         { "estudio"
          ,"pintado.EsquemaPruebas"
-         ,"forma.SuiteMatriz_01_Alambre"
-         ,"forma.SuiteMatriz_02_Siluetas"
-         ,"forma.SuiteMatriz_03_Colores"
-         ,"forma.SuiteMatriz_04_Limites"
-         ,"forma.SuiteMatriz_05_Acercamiento"
+         ,"geometria.SuiteMatriz_01_Alambre"
+         ,"geometria.SuiteMatriz_02_Siluetas"
+         ,"geometria.SuiteMatriz_03_Colores"
+         ,"geometria.SuiteMatriz_04_Limites"
+         ,"geometria.SuiteMatriz_05_Acercamiento"
         }
     };
 

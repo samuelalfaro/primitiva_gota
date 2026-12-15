@@ -1,5 +1,5 @@
 import pintado.Plotter;
-import geometria.composicion.Grafo;
+import pintable.composicion.Grafo;
 import color.Mezcla;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

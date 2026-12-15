@@ -1,9 +1,9 @@
 import pintado.Plotter;
-import geometria.Grupo;
-import geometria.Pintable;
-import geometria.composicion.Grafo;
-import coordenadas.Solape;
-import coordenadas.Opciones;
+import pintable.Grupo;
+import pintable.Pintable;
+import pintable.composicion.Grafo;
+import geometria.coordenadas.Solape;
+import geometria.coordenadas.Opciones;
 import color.Mezcla;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

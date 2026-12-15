@@ -1,8 +1,8 @@
 package color;
 
-import coordenadas.Opciones;
-import coordenadas.Punto;
-import forma.GeomGota;
+import geometria.coordenadas.Opciones;
+import geometria.coordenadas.Punto;
+import geometria.GeomGota;
 import java.util.Objects;
 
 /**

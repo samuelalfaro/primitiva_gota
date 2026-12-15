@@ -1,6 +1,6 @@
 package color;
 
-import geometria.Aporte;
+import pintable.Aporte;
 
 /** Pruebas de {@link Modelo} y del puente {@link Aporte#de}: conversiones, ida y vuelta, recorte y sube. */
 public class ModeloPruebas {

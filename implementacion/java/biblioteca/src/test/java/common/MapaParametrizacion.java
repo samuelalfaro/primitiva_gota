@@ -1,9 +1,9 @@
 package common;
 
-import coordenadas.Coordenadas;
-import coordenadas.Opciones;
-import forma.GeomGota;
-import forma.Perfil;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
+import geometria.Perfil;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;

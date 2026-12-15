@@ -1,10 +1,10 @@
 package pintado;
 
-import coordenadas.Contorno;
-import coordenadas.Costura;
-import coordenadas.Tira;
-import coordenadas.Zonas;
-import forma.Camino;
+import geometria.coordenadas.Contorno;
+import geometria.coordenadas.Costura;
+import geometria.coordenadas.Tira;
+import geometria.coordenadas.Zonas;
+import geometria.forma.Camino;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -31,7 +31,7 @@ import java.awt.Graphics2D;
  * Solo conoce {@link Camino}: no depende de GeomGota, de Grafo ni del render sólido. La envolvente sale de los
  * puntos de contacto de la familia (los que usa {@code Zonas}, visibles en el paquete de forma provisional) y de los
  * arcos de los extremos; no de una malla. De ella, la silueta ({@link Rol#CONTORNO}) son los tramos que
- * {@link forma.Mascara#contiene} confirma como borde real: un punto de la envolvente es borde si un punto apenas más hacia
+ * {@link geometria.forma.Mascara#contiene} confirma como borde real: un punto de la envolvente es borde si un punto apenas más hacia
  * fuera queda fuera de la gota. El resto (la parte de la envolvente que queda dentro, en lazos, cuellos y pliegues) es
  * {@link Rol#OCULTA}, opcional. Donde no hay contacto (casos degenerados) se ve lo que hace hoy el modelo.
  */

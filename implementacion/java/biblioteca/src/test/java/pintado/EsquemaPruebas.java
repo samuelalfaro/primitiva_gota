@@ -1,11 +1,11 @@
 package pintado;
 
-import forma.SuiteMatriz_01_Alambre;
+import geometria.SuiteMatriz_01_Alambre;
 import common.Fuentes;
 import color.Relleno;
-import forma.Perfil;
-import forma.Camino;
-import forma.GeomGota;
+import geometria.Perfil;
+import geometria.forma.Camino;
+import geometria.GeomGota;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

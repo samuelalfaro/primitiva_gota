@@ -4,9 +4,9 @@ import espectral.RejillaE;
 import pintado.Rejilla;
 import utils.Ruido2D;
 import utils.Ruido3D;
-import coordenadas.Coordenadas;
-import coordenadas.Opciones;
-import forma.GeomGota;
+import geometria.coordenadas.Coordenadas;
+import geometria.coordenadas.Opciones;
+import geometria.GeomGota;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -20,7 +20,7 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 import java.util.function.DoubleBinaryOperator;
 import javax.imageio.ImageIO;
-import forma.Perfil;
+import geometria.Perfil;
 
 /**
  * Estudio #86 (lluvia de ideas de Samuel): la diferencia entre el ruido en uv y el mismo ruido en el plano (marco de la muestra), que vale cero en
