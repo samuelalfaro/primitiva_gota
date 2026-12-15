@@ -57,6 +57,9 @@ public final class Grafo implements Geometria {
         public double radio() { return n.radio(); }
         int id() { return n.id(); }
 
+        /** El nodo de la parte geométrica. */
+        public GeomGrafo.Nodo geom() { return n; }
+
         /** Ver {@link GeomGrafo.Nodo#paso(GeomGrafo.Arista, GeomGrafo.Arista)}. */
         public Nodo paso(Arista e1, Arista e2) {
             Objects.requireNonNull(e1, "paso: arista nula"); Objects.requireNonNull(e2, "paso: arista nula");
@@ -137,6 +140,9 @@ public final class Grafo implements Geometria {
         final GeomGrafo.Arista e;
 
         private Arista(Grafo dueña, GeomGrafo.Arista e) { this.dueña = dueña; this.e = e; }
+
+        /** La arista de la parte geométrica. */
+        public GeomGrafo.Arista geom() { return e; }
 
         public Nodo a() { return dueña.vista(e.a()); }
         public Nodo b() { return dueña.vista(e.b()); }
@@ -247,21 +253,24 @@ public final class Grafo implements Geometria {
     public List<Nodo> nodos() { return Collections.unmodifiableList(nodos); }
     public List<Arista> aristas() { return Collections.unmodifiableList(aristas); }
     public int grado(Nodo n) { return geom.grado(n.n); }
-    public boolean invertida(Arista e) { return geom.invertida(e.e); }
-    public List<GeomGota> gotas() { return geom.gotas(); }
-    public GeomGota gota(Arista e) { return geom.gota(e.e); }
-    public boolean contiene(double x, double y) { return geom.contiene(x, y); }
-    public double sdf(double x, double y) { return geom.sdf(x, y); }
-    public double quiebro(Nodo n) { return geom.quiebro(n.n); }
-    public double orden(Nodo n) { return geom.orden(n.n); }
-    public boolean cierra(Arista e) { return geom.cierra(e.e); }
-    public Cortes cortes(Arista e, Opciones op) { return geom.cortes(e.e, op); }
-    public List<Arista> rigidas() { return vistas(geom.rigidas()); }
-    public List<Arista> plegadas() { return vistas(geom.plegadas()); }
+    public boolean invertida(Arista e) { return g().invertida(e.e); }
+    public List<GeomGota> gotas() { return g().gotas(); }
+    public GeomGota gota(Arista e) { return g().gota(e.e); }
+    public boolean contiene(double x, double y) { return g().contiene(x, y); }
+    public double sdf(double x, double y) { return g().sdf(x, y); }
+    public double quiebro(Nodo n) { return g().quiebro(n.n); }
+    public double orden(Nodo n) { return g().orden(n.n); }
+    public boolean cierra(Arista e) { return g().cierra(e.e); }
+    public Cortes cortes(Arista e, Opciones op) { return g().cortes(e.e, op); }
+    public List<Arista> rigidas() { return vistas(g().rigidas()); }
+    public List<Arista> plegadas() { return vistas(g().plegadas()); }
     /** Ver {@link GeomGrafo#impacto(double, double, Opciones)}; el resultado es de la parte geométrica. */
-    public GeomGrafo.Impacto impacto(double x, double y, Opciones op) { return geom.impacto(x, y, op); }
-    public GeomGrafo.Impacto impacto(double x, double y, Opciones op, GeomGrafo.Reparto reparto) { return geom.impacto(x, y, op, reparto); }
+    public GeomGrafo.Impacto impacto(double x, double y, Opciones op) { return g().impacto(x, y, op); }
+    public GeomGrafo.Impacto impacto(double x, double y, Opciones op, GeomGrafo.Reparto reparto) { return g().impacto(x, y, op, reparto); }
     public List<GeomGrafo.Rama> ramas(Nodo n) { return geom.ramas(n.n); }
+
+    /** La geometría, tras construirlo todo (también valida el estilo, como antes de la división). */
+    private GeomGrafo g() { construye(); return geom; }
 
     private List<Arista> vistas(List<GeomGrafo.Arista> es) {
         List<Arista> r = new ArrayList<>(es.size());
@@ -271,12 +280,12 @@ public final class Grafo implements Geometria {
 
     // ---------- Geometria ----------
 
-    @Override public Rectangle2D bounds() { return geom.bounds(); }
-    @Override public Shape silueta() { return geom.silueta(); }
+    @Override public Rectangle2D bounds() { return g().bounds(); }
+    @Override public Shape silueta() { return g().silueta(); }
     @Override public String label() { return geom.label(); }
     @Override public double altura() { return geom.altura(); }
     @Override public boolean alturaUnica() { return true; }
-    @Override public List<GeomGota> caminos() { return geom.gotas(); }
+    @Override public List<GeomGota> caminos() { return g().gotas(); }
 
     /**
      * Comprueba la geometría y el estilo (conexión, lazos sin tiradores, alturas por nodo, disco, sectores por rama...) y deja

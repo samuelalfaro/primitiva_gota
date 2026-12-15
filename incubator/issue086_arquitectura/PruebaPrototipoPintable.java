@@ -10,6 +10,7 @@ import coordenadas.Coordenadas;
 import coordenadas.Opciones;
 import forma.GeomGota;
 import geometria.Aporte;
+import geometria.composicion.GeomGrafo;
 import geometria.composicion.Grafo;
 import pintado.Plotter;
 import java.awt.image.BufferedImage;
@@ -58,7 +59,7 @@ public final class PruebaPrototipoPintable {
         Grafo.Arista arista = grafo.arista(a, b);
         Relleno relleno = Colores.cadenaLateral(Colores.Lateral.uniforme(rojo),
                 Colores.Lateral.uniforme(azul), Mezcla.RGB);
-        var separado = new PrototipoPintable.PintableGrafo(grafo).arista(arista, relleno);
+        var separado = new PrototipoPintable.PintableGrafo(grafo.geom()).arista(arista.geom(), relleno);
         var op = Opciones.POR_DEFECTO;
 
         for (double x = 12; x < 42; x += 3) {
@@ -74,8 +75,8 @@ public final class PruebaPrototipoPintable {
 
         Texturas.Textura textura = (u, v) -> (u < 0.5 ? 0xFF33AA55 : 0xFFEEBB22);
         grafo.textura(textura);
-        var conTextura = new PrototipoPintable.PintableGrafo(grafo)
-                .arista(arista, relleno).textura(textura);
+        var conTextura = new PrototipoPintable.PintableGrafo(grafo.geom())
+                .arista(arista.geom(), relleno).textura(textura);
         for (double x = 12; x < 42; x += 3) {
             List<Aporte> actual = new ArrayList<>(), externo = new ArrayList<>();
             grafo.aporta(x, 70, op, Modelo.SRGB, actual::add);
@@ -96,9 +97,9 @@ public final class PruebaPrototipoPintable {
         Grafo.Nodo a = grafo.nodo(10, 70, 8).radio(f0);
         Grafo.Nodo b = grafo.nodo(42, 70, 8).radio(f1);
         grafo.arista(a, b);
-        var separado = new PrototipoPintable.PintableGrafo(grafo).mezcla(Mezcla.RGB);
-        separado.nodo(a).radio(f0);
-        separado.nodo(b).radio(f1);
+        var separado = new PrototipoPintable.PintableGrafo(grafo.geom()).mezcla(Mezcla.RGB);
+        separado.nodo(a.geom()).radio(f0);
+        separado.nodo(b.geom()).radio(f1);
 
         for (double x = 4; x <= 48; x += 2) {
             for (double y = 62; y <= 78; y += 2) {
@@ -148,15 +149,15 @@ public final class PruebaPrototipoPintable {
 
     private static Estilo enPintable(PrototipoPintable.PintableGrafo p) {
         return new Estilo() {
-            public void color(Grafo.Nodo n, int c) { p.nodo(n).color(c); }
-            public void centro(Grafo.Nodo n, int c) { p.nodo(n).centro(c); }
-            public void lados(Grafo.Nodo n, int contra, int normal) { p.nodo(n).lados(contra, normal); }
-            public void sectores(Grafo.Nodo n, int... c) { p.nodo(n).sectores(c); }
-            public void radio(Grafo.Nodo n, Degradado f) { p.nodo(n).radio(f); }
-            public void radios(Grafo.Nodo n, Degradado normal, Degradado contra) { p.nodo(n).radios(normal, contra); }
-            public void ajusteLateral(Grafo.Nodo n, double ajuste) { p.nodo(n).ajusteLateral(ajuste); }
-            public void ajusteArco(Grafo.Nodo n, double ajuste) { p.nodo(n).ajusteArco(ajuste); }
-            public void espina(Grafo.Arista e, Degradado f) { p.espina(e, f); }
+            public void color(Grafo.Nodo n, int c) { p.nodo(n.geom()).color(c); }
+            public void centro(Grafo.Nodo n, int c) { p.nodo(n.geom()).centro(c); }
+            public void lados(Grafo.Nodo n, int contra, int normal) { p.nodo(n.geom()).lados(contra, normal); }
+            public void sectores(Grafo.Nodo n, int... c) { p.nodo(n.geom()).sectores(c); }
+            public void radio(Grafo.Nodo n, Degradado f) { p.nodo(n.geom()).radio(f); }
+            public void radios(Grafo.Nodo n, Degradado normal, Degradado contra) { p.nodo(n.geom()).radios(normal, contra); }
+            public void ajusteLateral(Grafo.Nodo n, double ajuste) { p.nodo(n.geom()).ajusteLateral(ajuste); }
+            public void ajusteArco(Grafo.Nodo n, double ajuste) { p.nodo(n.geom()).ajusteArco(ajuste); }
+            public void espina(Grafo.Arista e, Degradado f) { p.espina(e.geom(), f); }
             public void mezcla(Mezcla m) { p.mezcla(m); }
         };
     }
@@ -207,12 +208,12 @@ public final class PruebaPrototipoPintable {
             e.color(a, rojo); e.lados(b, verde, oro); e.sectores(c, azul, gris); e.mezcla(Mezcla.RGB);
         });
         for (var caso : casos.entrySet())
-            for (Grafo.Reparto reparto : Grafo.Reparto.values())
+            for (GeomGrafo.Reparto reparto : GeomGrafo.Reparto.values())
                 for (var op : List.of(Opciones.POR_DEFECTO, Opciones.POR_DEFECTO.conSolape(coordenadas.Solape.TRAZO))) {
                     Grafo g = new Grafo().reparto(reparto);
                     caso.getValue().aplica(g, enGrafo(g));
                     Grafo h = new Grafo().reparto(reparto);
-                    var p = new PrototipoPintable.PintableGrafo(h).reparto(reparto);
+                    var p = new PrototipoPintable.PintableGrafo(h.geom()).reparto(reparto);
                     caso.getValue().aplica(h, enPintable(p));
                     String etiqueta = caso.getKey() + " [" + reparto + ", " + op.solape() + "]";
                     var r = g.bounds();
@@ -251,12 +252,12 @@ public final class PruebaPrototipoPintable {
                 : v < 0.6 ? 0xFFFFFF00
                 : v < 0.8 ? 0xFFFF8800
                 : 0xFFFF0000;
-        Grafo global = cadenaTexturada(textura, Grafo.Reparto.GLOBAL);
-        Grafo porTramo = cadenaTexturada(textura, Grafo.Reparto.POR_GOTA);
-        var estiloGlobal = new PrototipoPintable.PintableGrafo(global)
-                .textura(textura).reparto(Grafo.Reparto.GLOBAL);
-        var estiloPorTramo = new PrototipoPintable.PintableGrafo(porTramo)
-                .textura(textura).reparto(Grafo.Reparto.POR_GOTA);
+        Grafo global = cadenaTexturada(textura, GeomGrafo.Reparto.GLOBAL);
+        Grafo porTramo = cadenaTexturada(textura, GeomGrafo.Reparto.POR_GOTA);
+        var estiloGlobal = new PrototipoPintable.PintableGrafo(global.geom())
+                .textura(textura).reparto(GeomGrafo.Reparto.GLOBAL);
+        var estiloPorTramo = new PrototipoPintable.PintableGrafo(porTramo.geom())
+                .textura(textura).reparto(GeomGrafo.Reparto.POR_GOTA);
 
         for (var caso : List.of(
                 new Object[] { global, estiloGlobal },
@@ -291,7 +292,7 @@ public final class PruebaPrototipoPintable {
         }
     }
 
-    private static Grafo cadenaTexturada(Texturas.Textura textura, Grafo.Reparto reparto) {
+    private static Grafo cadenaTexturada(Texturas.Textura textura, GeomGrafo.Reparto reparto) {
         Grafo grafo = new Grafo().reparto(reparto);
         Grafo.Nodo n1 = grafo.nodo(10, 70, 8);
         Grafo.Nodo n2 = grafo.nodo(42, 70, 8);

@@ -13,7 +13,7 @@ import coordenadas.Opciones;
 import forma.GeomGota;
 import geometria.Aporte;
 import geometria.Geometria;
-import geometria.composicion.Grafo;
+import geometria.composicion.GeomGrafo;
 import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -132,31 +132,31 @@ public final class PrototipoPintable {
     /**
      * Apariencia externa del Grafo: el Grafo decide la cinta, las coordenadas y la topología (ramas y sectores, solo lectura);
      * aquí viven rellenos, color de nodos, funciones radiales, color de eje y textura. Reproduce el color lateral de
-     * {@link Grafo.Nodo} (color, centro, lados, sectores, radio, radios y ajustes heredados) y {@link Grafo.Arista#espina}.
+     * {@link GeomGrafo.Nodo} (color, centro, lados, sectores, radio, radios y ajustes heredados) y {@link GeomGrafo.Arista#espina}.
      * Los rellenos se preparan una sola vez por (arista, opciones).
      */
     public static final class PintableGrafo implements Pintable {
-        private final Grafo grafo;
-        private final Map<Grafo.Arista, Relleno> rellenos = new IdentityHashMap<>();
-        private final Map<Grafo.Arista, Degradado> espinas = new IdentityHashMap<>();
-        private final Map<Grafo.Nodo, EstiloNodo> estilos = new IdentityHashMap<>();
+        private final GeomGrafo grafo;
+        private final Map<GeomGrafo.Arista, Relleno> rellenos = new IdentityHashMap<>();
+        private final Map<GeomGrafo.Arista, Degradado> espinas = new IdentityHashMap<>();
+        private final Map<GeomGrafo.Nodo, EstiloNodo> estilos = new IdentityHashMap<>();
         private Relleno disco = Relleno.solido(0xFFCCCCCC);
         private Texturas.Textura textura;
         private Combinacion.Modo modo;
         private int entorno = 0xFF000000;
         private Mezcla mezcla = Mezcla.LCH;
-        private Grafo.Reparto reparto = Grafo.Reparto.GLOBAL;
+        private GeomGrafo.Reparto reparto = GeomGrafo.Reparto.GLOBAL;
         private final Map<Object, Relleno> cache = new ConcurrentHashMap<>();
-        private final Map<Grafo.Arista, Relleno> lateralesCache = new ConcurrentHashMap<>();
+        private final Map<GeomGrafo.Arista, Relleno> lateralesCache = new ConcurrentHashMap<>();
         private boolean nativa;
 
-        private record Clave(Grafo.Arista arista, Opciones opciones) {}
+        private record Clave(GeomGrafo.Arista arista, Opciones opciones) {}
 
-        public PintableGrafo(Grafo grafo) {
+        public PintableGrafo(GeomGrafo grafo) {
             this.grafo = Objects.requireNonNull(grafo, "grafo");
         }
 
-        /** Color de un nodo, con la misma semántica que {@link Grafo.Nodo}. */
+        /** Color de un nodo, con la misma semántica que {@link GeomGrafo.Nodo}. */
         public final class EstiloNodo {
             private Integer centro, contra, normal;
             private int[] sectores;
@@ -169,7 +169,7 @@ public final class PrototipoPintable {
             public EstiloNodo centro(int argb) { centro = argb; return cambia(); }
             /** Colores de los lados de un nodo de grado 2, relativos al avance de la primera arista añadida al nodo. */
             public EstiloNodo lados(int contra, int normal) { this.contra = contra; this.normal = normal; sectores = null; return cambia(); }
-            /** Un color por rama, en orden de ángulo creciente (el de {@link Grafo#ramas}). */
+            /** Un color por rama, en orden de ángulo creciente (el de {@link GeomGrafo#ramas}). */
             public EstiloNodo sectores(int... colores) { sectores = colores.clone(); contra = normal = null; return cambia(); }
             /** Misma función de color a los dos lados, del centro (x = 0) al contorno (x = 1), en cualquier grado. */
             public EstiloNodo radio(Degradado f) { fNormal = fContra = Objects.requireNonNull(f, "radio"); return cambia(); }
@@ -198,20 +198,20 @@ public final class PrototipoPintable {
             private EstiloNodo cambia() { cache.clear(); lateralesCache.clear(); return this; }
         }
 
-        public EstiloNodo nodo(Grafo.Nodo nodo) {
+        public EstiloNodo nodo(GeomGrafo.Nodo nodo) {
             if (!grafo.nodos().contains(nodo)) throw new IllegalArgumentException("nodo ajeno al Grafo");
             return estilos.computeIfAbsent(nodo, n -> new EstiloNodo());
         }
 
         /** Relleno explícito de la arista: manda sobre el color de los nodos. */
-        public PintableGrafo arista(Grafo.Arista arista, Relleno relleno) {
+        public PintableGrafo arista(GeomGrafo.Arista arista, Relleno relleno) {
             if (!grafo.aristas().contains(arista)) throw new IllegalArgumentException("arista ajena al Grafo");
             rellenos.put(arista, Objects.requireNonNull(relleno, "relleno"));
             return limpia();
         }
 
-        /** Función de color a lo largo del eje, de {@link Grafo.Arista#a()} (x = 0) a {@link Grafo.Arista#b()} (x = 1). */
-        public PintableGrafo espina(Grafo.Arista arista, Degradado f) {
+        /** Función de color a lo largo del eje, de {@link GeomGrafo.Arista#a()} (x = 0) a {@link GeomGrafo.Arista#b()} (x = 1). */
+        public PintableGrafo espina(GeomGrafo.Arista arista, Degradado f) {
             if (!grafo.aristas().contains(arista)) throw new IllegalArgumentException("arista ajena al Grafo");
             espinas.put(arista, Objects.requireNonNull(f, "espina"));
             return limpia();
@@ -222,7 +222,7 @@ public final class PrototipoPintable {
             return limpia();
         }
 
-        /** Una textura común al Grafo; {@link #reparto(Grafo.Reparto)} controla si continúa o se repite por arista. */
+        /** Una textura común al Grafo; {@link #reparto(GeomGrafo.Reparto)} controla si continúa o se repite por arista. */
         public PintableGrafo textura(Texturas.Textura textura) {
             this.textura = Objects.requireNonNull(textura, "textura");
             modo = null;
@@ -237,7 +237,7 @@ public final class PrototipoPintable {
         }
 
         /** Reparte la misma textura de forma continua por el Grafo o la reinicia en cada tramo entre nodos. */
-        public PintableGrafo reparto(Grafo.Reparto reparto) {
+        public PintableGrafo reparto(GeomGrafo.Reparto reparto) {
             this.reparto = Objects.requireNonNull(reparto, "reparto");
             return limpia();
         }
@@ -264,7 +264,7 @@ public final class PrototipoPintable {
             if (!nativa) return Pintable.super.prepara(modelo);
             Objects.requireNonNull(modelo, "modelo");
             return (x, y, opciones, salida) -> {
-                Grafo.Impacto impacto = grafo.impacto(x, y, opciones, reparto);
+                GeomGrafo.Impacto impacto = grafo.impacto(x, y, opciones, reparto);
                 if (impacto == null) return;
                 Relleno preparado = cache.computeIfAbsent(new Clave(impacto.arista(), impacto.opciones()), k -> prepara(impacto));
                 if (preparado instanceof color.RellenoModelo rm) {
@@ -277,7 +277,7 @@ public final class PrototipoPintable {
         }
 
         @Override public void aporta(double x, double y, Opciones opciones, Consumer<Muestra> salida) {
-            Grafo.Impacto impacto = grafo.impacto(x, y, opciones, reparto);
+            GeomGrafo.Impacto impacto = grafo.impacto(x, y, opciones, reparto);
             if (impacto == null) return;
             Relleno preparado = cache.computeIfAbsent(new Clave(impacto.arista(), impacto.opciones()),
                     k -> prepara(impacto));
@@ -285,7 +285,7 @@ public final class PrototipoPintable {
         }
 
         /** Relleno de la gota listo para unas opciones: lateral (o textura, o ambos combinados), una sola vez. */
-        private Relleno prepara(Grafo.Impacto impacto) {
+        private Relleno prepara(GeomGrafo.Impacto impacto) {
             Relleno base = rellenoBase(impacto);
             return textura == null
                     ? base.para(impacto.gota(), impacto.opciones())
@@ -296,8 +296,8 @@ public final class PrototipoPintable {
         }
 
         /** Relleno lateral sin preparar de la arista (null = disco). */
-        private Relleno rellenoBase(Grafo.Impacto impacto) {
-            Grafo.Arista e = impacto.arista();
+        private Relleno rellenoBase(GeomGrafo.Impacto impacto) {
+            GeomGrafo.Arista e = impacto.arista();
             if (e == null) {
                 EstiloNodo n = estilos.get(grafo.nodos().get(0));
                 if (n == null || (n.centro == null && n.sectores == null)) return disco;
@@ -310,9 +310,9 @@ public final class PrototipoPintable {
         }
 
         /** Replica de la construcción del color lateral de {@link Grafo}: rellenos[i] de la gota de la arista. */
-        private Relleno lateralDe(Grafo.Arista e) {
+        private Relleno lateralDe(GeomGrafo.Arista e) {
             boolean inv = grafo.invertida(e);
-            Grafo.Nodo a = inv ? e.b() : e.a(), b = inv ? e.a() : e.b();
+            GeomGrafo.Nodo a = inv ? e.b() : e.a(), b = inv ? e.a() : e.b();
             Lado la = lado(a, e, !inv, inv), lb = lado(b, e, inv, inv);
             Degradado espina = espinas.get(e);
             if (la.normal == null && la.contra == null && lb.normal == null && lb.contra == null && espina == null)
@@ -336,20 +336,20 @@ public final class PrototipoPintable {
                  : (n.sectores != null && n.sectores.length > 0 ? n.sectores[0] : 0xFFCCCCCC);
         }
 
-        /** Replica de {@code Grafo.lateralDe}, con las ramas y los sectores que da {@link Grafo#ramas}. */
-        private Lado lado(Grafo.Nodo n, Grafo.Arista e, boolean inicio, boolean invertida) {
+        /** Replica de {@code Grafo.lateralDe}, con las ramas y los sectores que da {@link GeomGrafo#ramas}. */
+        private Lado lado(GeomGrafo.Nodo n, GeomGrafo.Arista e, boolean inicio, boolean invertida) {
             EstiloNodo s = estilos.get(n);
             if (s == null) s = new EstiloNodo();
             int centro = centroDe(s);
-            List<Grafo.Rama> br = grafo.ramas(n);
+            List<GeomGrafo.Rama> br = grafo.ramas(n);
             int d = br.size();
             int[] col = new int[d];
             java.util.Arrays.fill(col, centro);
             Degradado[] fun = new Degradado[d];
             if (s.fNormal != null && s.fNormal != s.fContra && d != 2)
                 throw new IllegalStateException("radios() solo en nodos de grado 2 (nodo " + grafo.nodos().indexOf(n) + "); con radio(f) vale cualquier grado");
-            Grafo.Arista primera = null;
-            for (Grafo.Arista f : grafo.aristas()) if (f.a() == n || f.b() == n) { primera = f; break; }
+            GeomGrafo.Arista primera = null;
+            for (GeomGrafo.Arista f : grafo.aristas()) if (f.a() == n || f.b() == n) { primera = f; break; }
             if (s.sectores != null) {
                 if (s.sectores.length != d)
                     throw new IllegalStateException("nodo " + grafo.nodos().indexOf(n) + ": sectores() recibió " + s.sectores.length
@@ -375,7 +375,7 @@ public final class PrototipoPintable {
                         }
             }
             for (int k = 0; k < d; k++) {
-                Grafo.Rama r = br.get(k);
+                GeomGrafo.Rama r = br.get(k);
                 if (r.arista() == e && r.inicio() == inicio) {
                     int sc0 = r.sectorContra(), sc1 = r.sectorNormal();
                     return invertida

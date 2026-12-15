@@ -280,7 +280,7 @@ public class GrafoPruebas {
         comprueba("tira: la v pintada no salta en los nodos (máx. salto <= 6/255)", sj <= 6, "salto " + sj);
 
         // Reparto POR_GOTA: cada gota vuelve a usar su tira, v se reinicia en cada arista y el orden no cambia
-        Grafo pg = cadena().reparto(Grafo.Reparto.POR_GOTA);
+        Grafo pg = cadena().reparto(GeomGrafo.Reparto.POR_GOTA);
         boolean tiras = true;
         for (int i = 0; i < 3; i++) {
             Cortes kk = pg.cortes(pg.aristas().get(i), op);
@@ -536,6 +536,15 @@ public class GrafoPruebas {
         c.arista(b, d);
         comprueba("modificar la composición reconstruye las gotas", n1 == 1 && c.gotas().size() == 2, "");
         comprueba("tras añadir un nodo la unión cubre el nuevo extremo", !antes && c.contiene(150, 150), "");
+        // Grafo = GeomGrafo (geometría) + estilo: la parte geométrica es la misma, no sabe de color y los cambios de geometría se pintan.
+        var gg = c.geom();
+        comprueba("geom() da las mismas gotas que el Grafo", gg.gotas().equals(c.gotas()) && gg.nodos().size() == 3 && gg.aristas().size() == 2, "");
+        comprueba("la vista del nodo y el nodo geométrico coinciden", a.geom() == gg.nodos().get(0) && a.x() == 50 && a.radio() == 10, "");
+        int[] antesColor = datos(pinta(c));
+        var e = c.nodo(50, 150, 10).color(0xFFFFFF00);
+        c.arista(d, e);
+        int[] trasGeometria = datos(pinta(c));
+        comprueba("una gota nueva (geometría) se pinta con su color", antesColor[150 * W + 50] == FONDO && trasGeometria[150 * W + 50] != FONDO, "");
         Grafo f = new Grafo();
         var centro = f.nodo(210, 225, 34).color(0xFFF2A33A);
         double a0 = Math.toRadians(-100);
@@ -624,7 +633,7 @@ public class GrafoPruebas {
         final int R = 0xFFD02020, B = 0xFF2040D0;
         Grafo c = new Grafo().mezcla(Mezcla.RGB);
         c.arista(c.nodo(80, 220, 30).color(R), c.nodo(320, 80, 20).color(B)).tiradores(new GeomGota.Vec(100, -150), new GeomGota.Vec(100, 100));
-        BufferedImage glob = pinta(c.reparto(Grafo.Reparto.GLOBAL)), pg = pinta(c.reparto(Grafo.Reparto.POR_GOTA));
+        BufferedImage glob = pinta(c.reparto(GeomGrafo.Reparto.GLOBAL)), pg = pinta(c.reparto(GeomGrafo.Reparto.POR_GOTA));
         BufferedImage gota = new BufferedImage(glob.getWidth(), glob.getHeight(), BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(datos(gota), datos(glob)[0]);
         Plotter.raster(gota).plot(Gota.de(c.gotas().get(0), color.Colores.dosColores(R, B)));

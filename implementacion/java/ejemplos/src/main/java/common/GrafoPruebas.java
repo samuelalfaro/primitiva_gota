@@ -13,6 +13,7 @@ import coordenadas.Tira;
 import coordenadas.Coordenadas;
 import forma.GeomGota;
 import geometria.composicion.Grafo;
+import geometria.composicion.GeomGrafo;
 import geometria.composicion.NodosDesconectadosException;
 import geometria.composicion.Gota;
 import java.awt.geom.Point2D;
@@ -283,7 +284,7 @@ public class GrafoPruebas {
         comprueba("tira: la v pintada no salta en los nodos (máx. salto <= 6/255)", sj <= 6, "salto " + sj);
 
         // Reparto POR_GOTA: cada gota vuelve a usar su tira, v se reinicia en cada arista y el orden no cambia
-        Grafo pg = cadena().reparto(Grafo.Reparto.POR_GOTA);
+        Grafo pg = cadena().reparto(GeomGrafo.Reparto.POR_GOTA);
         boolean tiras = true;
         for (int i = 0; i < 3; i++) {
             Cortes kk = pg.cortes(pg.aristas().get(i), op);
@@ -596,7 +597,7 @@ public class GrafoPruebas {
         final int R = 0xFFD02020, B = 0xFF2040D0;
         Grafo c = new Grafo().mezcla(Mezcla.RGB);
         c.arista(c.nodo(80, 220, 30).color(R), c.nodo(320, 80, 20).color(B)).tiradores(new GeomGota.Vec(100, -150), new GeomGota.Vec(100, 100));
-        BufferedImage glob = pinta(c.reparto(Grafo.Reparto.GLOBAL)), pg = pinta(c.reparto(Grafo.Reparto.POR_GOTA));
+        BufferedImage glob = pinta(c.reparto(GeomGrafo.Reparto.GLOBAL)), pg = pinta(c.reparto(GeomGrafo.Reparto.POR_GOTA));
         BufferedImage gota = new BufferedImage(glob.getWidth(), glob.getHeight(), BufferedImage.TYPE_INT_ARGB);
         java.util.Arrays.fill(datos(gota), datos(glob)[0]);
         Plotter.raster(gota).plot(Gota.de(c.gotas().get(0), color.Colores.dosColores(R, B)));
