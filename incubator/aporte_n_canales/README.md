@@ -49,3 +49,16 @@ Lo anterior apila las tintas con src-over, que promedia: una gota sin cian le qu
 ![trama acumulativa](trama_acumula.png)
 
     java -cp $O PruebaTrama .
+
+## Exportación a TIFF CMYK (`PruebaTiff`, `TiffCmyk`)
+
+`Estampa.tintas` devuelve la cobertura de C, M, Y y K por píxel (trama y desajuste incluidos, sin pasar por RGB) y `TiffCmyk`
+la escribe como TIFF de 8 bits, LZW, con el perfil ICC incrustado. El perfil **no** va en el repo: se pasa la ruta (la prueba se
+ha hecho con `FOGRA39L_coated.icc` del paquete `colorprofiles` de TeX Live, licencia zlib/libpng).
+
+Arriba, la simulación en RGB; abajo, los TIFF vistos a través de su perfil. El papel ya no es crema (en CMYK no hay papel), el
+cian de la simulación queda fuera de gamut sRGB y se ve más apagado, y el K al 100 % solo es un negro algo pardo.
+
+![comparación](comparacion_tiff.png)
+
+    java -cp $O PruebaTiff <carpeta> <perfil_cmyk.icc>

@@ -29,6 +29,33 @@ public final class Estampa {
 
     public static void cmyk(float[][] placas, int n, BufferedImage dst, Ajuste... ajustes) { cmyk(placas, n, dst, null, ajustes); }
 
+    /**
+     * Lo mismo que {@code cmyk}, pero sin pasar por RGB: la cobertura de tinta de cada placa en cada píxel (promedio de las n×n muestras
+     * ya con trama y desajuste), en [0, 1]. Es lo que se escribe en un TIFF CMYK. No incluye el papel.
+     */
+    public static float[][] tintas(float[][] placas, int n, int w, int h, Trama[] tramas, Ajuste... ajustes) {
+        final int W = w * n, H = h * n;
+        final float[][] out = new float[4][w * h];
+        IntStream.range(0, h).parallel().forEach(j -> {
+            for (int i = 0; i < w; i++) {
+                double[] suma = new double[4];
+                for (int q = 0; q < n * n; q++) {
+                    double x = i * n + q % n + 0.5 - W / 2.0, y = j * n + q / n + 0.5 - H / 2.0;
+                    for (int k = 0; k < 4; k++) {
+                        Ajuste a = ajustes[k];
+                        double g = -Math.toRadians(a.giro()), px = x - a.dx() * n, py = y - a.dy() * n;
+                        int u = (int) Math.floor(px * Math.cos(g) - py * Math.sin(g) + W / 2.0);
+                        int v = (int) Math.floor(px * Math.sin(g) + py * Math.cos(g) + H / 2.0);
+                        double t = u < 0 || v < 0 || u >= W || v >= H ? 0 : placas[k][v * W + u];
+                        suma[k] += tramas != null ? (tramas[k].entinta((u + 0.5) / n, (v + 0.5) / n, t) ? 1 : 0) : t;
+                    }
+                }
+                for (int k = 0; k < 4; k++) out[k][j * w + i] = (float) (suma[k] / (n * n));
+            }
+        });
+        return out;
+    }
+
     /** Las tintas son transparentes: multiplican el color del papel. Se promedian las n×n muestras en lineal. */
     public static void cmyk(float[][] placas, int n, BufferedImage dst, Trama[] tramas, Ajuste... ajustes) {
         final int w = dst.getWidth(), h = dst.getHeight(), W = w * n, H = h * n;
