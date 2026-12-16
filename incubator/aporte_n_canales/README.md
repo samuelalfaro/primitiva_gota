@@ -73,3 +73,14 @@ La salida es un TIFF CMYK con perfil; la imagen PNG es solo una vista, convertid
 ![medusas](20261216_Medusas_render01_by_Claude_vista.png)
 
     java -Xmx1400m -cp $O L20261216_Medusas_by_Claude <carpeta> <perfil_cmyk.icc>   # ~1,5 min
+
+## Lámina duotono sin tramas (`L20261216_ClaroDeSelva_by_Claude`)
+
+Misma maquinaria que Medusas, pero con tintas planas (sin trama) y mandando las formas: un teal y un ocre cuyas hojas se superponen
+(donde se cruzan nace el verde profundo) y cuyas nervaduras calan y dejan ver el papel. Una hoja ancha en el medio y en punta por los
+dos lados no sale de una sola gota (el radio de una gota es monótono), así que cada hoja son dos gotas que comparten el vientre;
+`union` las junta en una sola capa, en cada punto la de mayor cobertura, para que ese vientre no se imprima dos veces.
+
+![claro de selva](20261216_ClaroDeSelva_render01_by_Claude_vista.png)
+
+    java -Xmx1400m -cp $O L20261216_ClaroDeSelva_by_Claude <carpeta> <perfil_cmyk.icc>
