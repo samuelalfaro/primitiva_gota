@@ -86,4 +86,34 @@ public final class Estampa {
             }
         });
     }
+
+    /**
+     * Duotono: dos placas (una por tinta), cada una con su trama y su desajuste, que se estampan como tintas transparentes y se
+     * expresan en CMYK mediante la «receta» de cada tinta (su cobertura de C, M, Y, K a plena carga). Devuelve la cobertura CMYK por píxel.
+     */
+    public static float[][] duotono(float[][] placas, int n, int w, int h, Trama[] tramas, Ajuste[] ajustes, float[] recetaA, float[] recetaB) {
+        final int W = w * n, H = h * n;
+        final float[][] out = new float[4][w * h];
+        final float[][] receta = { recetaA, recetaB };
+        IntStream.range(0, h).parallel().forEach(j -> {
+            for (int i = 0; i < w; i++) {
+                double[] suma = new double[4];
+                for (int q = 0; q < n * n; q++) {
+                    double x = i * n + q % n + 0.5 - W / 2.0, y = j * n + q / n + 0.5 - H / 2.0;
+                    double[] punto = new double[2];
+                    for (int k = 0; k < 2; k++) {
+                        Ajuste a = ajustes[k];
+                        double g = -Math.toRadians(a.giro()), px = x - a.dx() * n, py = y - a.dy() * n;
+                        int u = (int) Math.floor(px * Math.cos(g) - py * Math.sin(g) + W / 2.0);
+                        int v = (int) Math.floor(px * Math.sin(g) + py * Math.cos(g) + H / 2.0);
+                        double t = u < 0 || v < 0 || u >= W || v >= H ? 0 : placas[k][v * W + u];
+                        punto[k] = tramas != null ? (tramas[k].entinta((u + 0.5) / n, (v + 0.5) / n, t) ? 1 : 0) : t;
+                    }
+                    for (int c = 0; c < 4; c++) suma[c] += 1 - (1 - punto[0] * receta[0][c]) * (1 - punto[1] * receta[1][c]);
+                }
+                for (int c = 0; c < 4; c++) out[c][j * w + i] = (float) (suma[c] / (n * n));
+            }
+        });
+        return out;
+    }
 }

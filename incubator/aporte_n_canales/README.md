@@ -62,3 +62,14 @@ cian de la simulación queda fuera de gamut sRGB y se ve más apagado, y el K al
 ![comparación](comparacion_tiff.png)
 
     java -cp $O PruebaTiff <carpeta> <perfil_cmyk.icc>
+
+## Lámina duotono para imprenta (`L20261216_Medusas_by_Claude`)
+
+Dos tintas (azul de Prusia y coral), dos placas con trama a 45° y 15° y un pequeño desajuste, expresadas en CMYK mediante una receta
+por tinta (`PRUSIA`, `CORAL`: son los únicos parámetros de color). Las medusas **calan** el fondo (la capa sustituye lo que hay
+debajo) y las costillas y gónadas **sobreimprimen**; `Modelo.Placas` admite las dos cosas según el signo de la cantidad.
+La salida es un TIFF CMYK con perfil; la imagen PNG es solo una vista, convertida con el perfil a sRGB.
+
+![medusas](20261216_Medusas_render01_by_Claude_vista.png)
+
+    java -Xmx1400m -cp $O L20261216_Medusas_by_Claude <carpeta> <perfil_cmyk.icc>   # ~1,5 min
