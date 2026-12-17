@@ -108,7 +108,12 @@ coincide con el de una más clara):
   desajuste da un flequillo de color, nunca un hueco de papel. Solo en el contorno exterior terminan dos planchas a la vez.
 - **El choke de esta prueba no resuelve los vértices**, donde se juntan los arcos exteriores: allí el desajuste ya deja un hueco blanco
   (`trebol_vertice.png`, izquierda) y el choke lo agranda (derecha). En los arcos solo ensancha el flequillo de la tinta clara.
-  Lo que haría falta ahí es extender la tinta clara por debajo de la oscura (spread), no encoger la oscura. Sin probar.
+  Lo que hace falta ahí es extender la tinta clara por debajo de la oscura (spread, `TrebolSpread`): con 1,5 px el hueco se reduce
+  a un píxel y con 3 px se cierra, a costa de una mota verde (C e Y por debajo de una M que se ha retirado) y de cambiar el color
+  nominal en una banda del mismo ancho junto a cada borde. El resto del papel que asoma tras el desajuste está en el contorno
+  exterior, contra el papel, y ninguna trampa de tintas lo arregla: es error de registro puro.
+
+![spread](trebol_spread.png)
 
 ![planchas](trebol_planchas.png)
 ![zoom](trebol_zoom.png)
