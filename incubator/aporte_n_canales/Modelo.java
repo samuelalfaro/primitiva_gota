@@ -143,8 +143,9 @@ public interface Modelo {
         public void inicia(int papel, double[] m) { java.util.Arrays.fill(m, 0); }
         public void apila(double[] m, float[] c, int o, double q, double cob) {
             double sa = Math.abs(q) * cob;
-            if (q >= 0) for (int i = 0; i < n; i++) m[i] += c[o + i] * sa * (1 - m[i]);
-            else for (int i = 0; i < n; i++) m[i] += (c[o + i] - m[i]) * sa;
+            // NaN = "este aporte no toca ese canal" (cada plancha puede sumar o calar por separado)
+            if (q >= 0) for (int i = 0; i < n; i++) { if (!Float.isNaN(c[o + i])) m[i] += c[o + i] * sa * (1 - m[i]); }
+            else for (int i = 0; i < n; i++) { if (!Float.isNaN(c[o + i])) m[i] += (c[o + i] - m[i]) * sa; }
         }
         public void acumula(double[] m, double[] p, int i) { throw new UnsupportedOperationException("solo para entinta"); }
         public int resuelve(double[] p, int i, int k2, int papel) { throw new UnsupportedOperationException("solo para entinta"); }

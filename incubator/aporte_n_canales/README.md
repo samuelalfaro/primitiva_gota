@@ -84,3 +84,35 @@ dos lados no sale de una sola gota (el radio de una gota es monótono), así que
 ![claro de selva](20261216_ClaroDeSelva_render01_by_Claude_vista.png)
 
     java -Xmx1400m -cp $O L20261216_ClaroDeSelva_by_Claude <carpeta> <perfil_cmyk.icc>
+
+## Trébol RGB → planchas CMY (`Trebol`)
+
+Tres discos de luz (R, G, B) en trébol, centro blanco. Sus planchas ideales son los complementos: C = ¬R, M = ¬G, Y = ¬B; dentro de la
+figura, plancha k = (disco a ∪ disco b) \ disco k. Fondo negro (luz) y fondo blanco (tinta) son lo mismo: aporte neutro, nada que sumar.
+Cuatro caminos para obtenerlas, con la misma comprobación: con tintas ideales, `compuesto_canal = luz_canal + (1 − u)`, siendo `u` la
+fracción cubierta por la unión de los discos.
+
+| camino | cómo | resultado |
+|---|---|---|
+| 1. raster con calados | `RejillaN` + `Modelo.Placas`: sumar los discos a y b, calar el k (aporte con canales `NaN` = "no toca este canal") | error máx. 0,07 (borde, cobertura con antialias) |
+| 2. campo implícito | unión = min, diferencia = max(a, −b) | identidad exacta (error 0) |
+| 3. `java.awt.geom.Area` | `add`, `subtract`, `intersect` sobre `Ellipse2D` | diferencias ≤ 1 muestra de 6 en el borde (el `Ellipse2D` es de 4 cúbicas, no un círculo exacto: ~0,05 px) |
+| 4. SVG | tres `<path>` (salidos de `Area`) con `mix-blend-mode:multiply` sobre blanco, renderizado en Chromium | igual al camino 3 salvo antialias del borde (máx. 87–104/255 en unos pocos px, ninguno > 128) |
+
+No hay ninguna operación booleana propia: las hace `Area` (o el renderizador, en el caso del SVG).
+
+Desajuste de planchas (C −2,−1,5; M +2,5,+1,5; Y 0,−3 px) y un choke simple (la plancha más oscura retrocede 5 px donde su borde
+coincide con el de una más clara):
+
+- Dentro de la figura ninguna región cambia de tinta al cruzar un borde: en cada borde interior solo acaba una plancha, y el
+  desajuste da un flequillo de color, nunca un hueco de papel. Solo en el contorno exterior terminan dos planchas a la vez.
+- **El choke de esta prueba no resuelve los vértices**, donde se juntan los arcos exteriores: allí el desajuste ya deja un hueco blanco
+  (`trebol_vertice.png`, izquierda) y el choke lo agranda (derecha). En los arcos solo ensancha el flequillo de la tinta clara.
+  Lo que haría falta ahí es extender la tinta clara por debajo de la oscura (spread), no encoger la oscura. Sin probar.
+
+![planchas](trebol_planchas.png)
+![zoom](trebol_zoom.png)
+
+SVG: `trebol_planchas.svg`, `trebol_planchas_desajuste.svg`, `trebol_planchas_choke.svg`.
+
+    java -cp $O Trebol <carpeta>
